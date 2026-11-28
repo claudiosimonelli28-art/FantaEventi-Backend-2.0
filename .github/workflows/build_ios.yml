@@ -1,4 +1,4 @@
-name: Build Releases (APK & IPA)
+name: Build Releases (APK, IPA & TestFlight)
 
 on:
   workflow_dispatch:
@@ -39,7 +39,7 @@ jobs:
       - name: Build Android APK
         run: |
           cd mobile
-          flutter build apk --release
+          flutter build apk --release --build-number=${{ github.run_number }}
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -49,6 +49,11 @@ jobs:
 
   build-ios:
     runs-on: macos-15
+    env:
+      APPLE_SIGNING_BUNDLE: ${{ secrets.APPLE_SIGNING_BUNDLE }}
+      ASC_KEY_ID: "WKQ6AX3NS9"
+      ASC_ISSUER_ID: "94dc9805-4f0f-4e32-adeb-295dcaa5940d"
+      APPLE_TEAM_ID: "D57U68QUGM"
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -64,28 +69,85 @@ jobs:
         run: |
           flutter config --no-enable-swift-package-manager
 
-      - name: Install Flutter Dependencies
+      - name: Install Flutter Dependencies & CocoaPods
         run: |
           mkdir -p mobile/build/ios/SourcePackages
           cd mobile
           flutter pub get
+          cd ios
+          pod install --repo-update || pod install || true
 
-      - name: Install CocoaPods
+      - name: Build & Upload Signed IPA to TestFlight (or Unsigned Fallback)
         run: |
-          cd mobile/ios
-          pod install || true
+          if [ -n "$APPLE_SIGNING_BUNDLE" ]; then
+            echo "🔐 Configurazione certificato Apple Distribution e profilo App Store..."
+            SIGN_DIR="$RUNNER_TEMP/apple_signing"
+            mkdir -p "$SIGN_DIR"
+            echo "$APPLE_SIGNING_BUNDLE" | base64 --decode > "$SIGN_DIR/bundle.tar.gz"
+            tar -xzf "$SIGN_DIR/bundle.tar.gz" -C "$SIGN_DIR"
 
-      - name: Build iOS (No Codesign)
-        run: |
-          cd mobile
-          flutter build ios --release --no-codesign
+            KEYCHAIN_PATH="$RUNNER_TEMP/fantaeventi-signing.keychain-db"
+            KEYCHAIN_PASS="FantaEventiCIKeychain2026!"
+            P12_PASS="FantaEventiTempP12!"
 
-      - name: Create IPA Package
-        run: |
-          cd mobile/build/ios/iphoneos
-          mkdir -p Payload
-          cp -r Runner.app Payload/
-          zip -r FantaEventi.ipa Payload
+            security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+            security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+
+            openssl x509 -inform DER -in "$SIGN_DIR/distribution.cer" -out "$SIGN_DIR/distribution.pem"
+            openssl pkcs12 -export -legacy -inkey "$SIGN_DIR/ios_distribution.key" -in "$SIGN_DIR/distribution.pem" -out "$SIGN_DIR/dist.p12" -passout pass:"$P12_PASS" || \
+            openssl pkcs12 -export -inkey "$SIGN_DIR/ios_distribution.key" -in "$SIGN_DIR/distribution.pem" -out "$SIGN_DIR/dist.p12" -passout pass:"$P12_PASS"
+
+            security import "$SIGN_DIR/dist.p12" -P "$P12_PASS" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH" -T /usr/bin/codesign -T /usr/bin/security
+            security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+
+            PP_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+            mkdir -p "$PP_DIR"
+            cp "$SIGN_DIR/FantaEventi_AppStore.mobileprovision" "$PP_DIR/94ff41f4-1846-49fc-a43d-c101289c6cc4.mobileprovision"
+
+            cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>teamID</key>
+            <string>D57U68QUGM</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>signingCertificate</key>
+            <string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.fantaeventi.mobile</key>
+              <string>FantaEventi AppStore</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+            cd mobile
+            flutter build ipa --release --build-number=${{ github.run_number }} --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
+
+            mkdir -p build/ios/iphoneos
+            IPA_BUILT=$(ls build/ios/ipa/*.ipa | head -n 1)
+            cp "$IPA_BUILT" build/ios/iphoneos/FantaEventi.ipa
+
+            echo "🚀 Invio automatico di FantaEventi.ipa ad Apple TestFlight..."
+            mkdir -p "$HOME/.appstoreconnect/private_keys"
+            cp "$SIGN_DIR/AuthKey_WKQ6AX3NS9.p8" "$HOME/.appstoreconnect/private_keys/AuthKey_WKQ6AX3NS9.p8"
+            xcrun altool --upload-app --type ios -f build/ios/iphoneos/FantaEventi.ipa --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          else
+            echo "⚠️ APPLE_SIGNING_BUNDLE non configurato: eseguo build iOS non firmata."
+            cd mobile
+            flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+            cd build/ios/iphoneos
+            mkdir -p Payload
+            cp -r Runner.app Payload/
+            zip -r FantaEventi.ipa Payload
+          fi
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
@@ -110,18 +172,8 @@ jobs:
           tag_name: v1.0.0
           name: "FantaEventi Release v1.0.0 (APK & IPA)"
           body: |
-            ## 🚀 FantaEventi Release v1.0.0 (Notifiche Push & Guide Contestuali)
-            Nuova versione con supporto completo per notifiche push di sistema e guide contestuali interattive!
-
-            ### ✨ Novità principali:
-            - 🔔 **Notifiche Push a Tendina (FCM v1)**: Ricezione notifiche in tempo reale anche con app chiusa/terminata, con suono e vibrazione.
-            - 🎯 **Routing Intelligente**: Toccando la notifica atterri direttamente nella schermata corretta (o subito dopo il login se disconnesso).
-            - ℹ️ **Pannelli Informativi Contestuali**: Dettagli completi in ogni schermata (Crea Evento, Dettaglio Evento con Quorum dinamico e storico bonus/malus con storno per organizzatore, Proposta Bonus, Profilo Giocatore e Richiesta VAR).
-            - 🛡️ **Miglioramenti Creazione Evento**: Organizzatore protetto dalla rimozione e penalità VAR di default a -10pt evidenziata.
-
-            ### 📥 Download Diretti:
-            - 🤖 **Android**: Scarica e installa `app-release.apk` direttamente sul tuo smartphone.
-            - 🍏 **iOS (iPhone)**: Scarica `FantaEventi.ipa` e installalo tramite Sideloadly o AltStore.
+            ## 🚀 FantaEventi Release v1.0.0 (Android APK & iOS TestFlight/IPA)
+            Pacchetti aggiornati generati automaticamente da GitHub Actions (Build #${{ github.run_number }}).
           files: release_artifacts/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

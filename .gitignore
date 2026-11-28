@@ -4,6 +4,14 @@
 app_config.json
 *.key
 *.pem
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.certSigningRequest
+*.jks
+*.keystore
+apple_signing_local/
 backend/bin/test_*.dart
 backend/bin/check_*.dart
 backend/bin/inspect_*.dart

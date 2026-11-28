@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyBkrZcx99Z1gpeUPnOUB_PF0I8DiXYgafM</string>
+	<string>AIzaSyAexm4lhZxnfiUNexrSGs_dEabPubPHPro</string>
 	<key>GCM_SENDER_ID</key>
 	<string>525807124499</string>
 	<key>PLIST_VERSION</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true/>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:525807124499:ios:0c0e1885d87039dbc7bfe6</string>
+	<string>1:525807124499:ios:bf05d273d0987719c7bfe6</string>
 </dict>
 </plist>
