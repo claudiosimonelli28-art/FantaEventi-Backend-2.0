@@ -4,6 +4,7 @@ import 'package:mongo_dart/mongo_dart.dart';
 import 'package:shelf/shelf.dart';
 import '../db/db_service.dart';
 import '../services/fcm_service.dart';
+import '../utils/auth_token_helper.dart';
 import '../utils/italian_time.dart';
 import '../utils/nickname_helper.dart';
 import 'utente_controller.dart';
@@ -368,6 +369,35 @@ class NotificaController {
     } catch (e) {
       return Response.internalServerError(
         body: jsonEncode({'error': e.toString()}),
+        headers: {'content-type': 'application/json'},
+      );
+    }
+  }
+
+  // POST /api/notifiche/test-push-reale
+  Future<Response> testPushReale(Request request) async {
+    try {
+      final body = await request.readAsString();
+      final data = body.isNotEmpty ? (jsonDecode(body) as Map<String, dynamic>) : <String, dynamic>{};
+      final verified = AuthTokenHelper.getVerifiedNickname(request);
+      final target = (verified != null && verified.isNotEmpty)
+          ? verified
+          : (data['utente'] ?? '').toString().trim();
+      final delay = (data['delaySeconds'] as num?)?.toInt() ?? 4;
+      final channelType = (data['tipo'] ?? 'invito').toString();
+
+      final diag = await FcmService.instance.inviaTestPushConDiagnostica(
+        target,
+        delaySeconds: delay,
+        channelType: channelType,
+      );
+      return Response.ok(
+        jsonEncode(diag),
+        headers: {'content-type': 'application/json'},
+      );
+    } catch (e) {
+      return Response.internalServerError(
+        body: jsonEncode({'success': false, 'error': e.toString()}),
         headers: {'content-type': 'application/json'},
       );
     }

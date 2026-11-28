@@ -104,16 +104,66 @@ private final class SoundPickerCoordinator: NSObject, UIDocumentPickerDelegate {
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var activeSoundPicker: SoundPickerCoordinator?
+  private var lastApnsTokenData: Data?
+  private var lastApnsError: String?
+
+  private func applyApnsTokenToFirebase(_ tokenData: Data) {
+    #if DEBUG
+      Messaging.messaging().setAPNSToken(tokenData, type: .sandbox)
+    #else
+      Messaging.messaging().setAPNSToken(tokenData, type: .prod)
+    #endif
+  }
 
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    if FirebaseApp.app() == nil {
+      FirebaseApp.configure()
+    }
+    // Obbligatorio su Flutter 3.41+ con ciclo di vita UIScene per agganciare il centro notifiche prima del termine del lancio
+    FLTFirebaseMessagingPlugin.configureNotificationCenterDelegate()
+    application.registerForRemoteNotifications()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  override func application(
+    _ application: UIApplication,
+    didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+  ) {
+    lastApnsTokenData = deviceToken
+    lastApnsError = nil
+    applyApnsTokenToFirebase(deviceToken)
+    super.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)
+  }
+
+  override func application(
+    _ application: UIApplication,
+    didFailToRegisterForRemoteNotificationsWithError error: Error
+  ) {
+    lastApnsError = error.localizedDescription
+    super.application(application, didFailToRegisterForRemoteNotificationsWithError: error)
+  }
+
+  override func application(
+    _ application: UIApplication,
+    didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+    fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+  ) {
+    Messaging.messaging().appDidReceiveMessage(userInfo)
+    super.application(
+      application,
+      didReceiveRemoteNotification: userInfo,
+      fetchCompletionHandler: completionHandler
+    )
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let tokenData = lastApnsTokenData {
+      applyApnsTokenToFirebase(tokenData)
+    }
 
     let settingsChannel = FlutterMethodChannel(
       name: "com.fantaeventi.mobile/settings",
@@ -124,9 +174,20 @@ private final class SoundPickerCoordinator: NSObject, UIDocumentPickerDelegate {
       switch call.method {
       case "registerAPNs":
         DispatchQueue.main.async {
+          if let existing = self?.lastApnsTokenData {
+            self?.applyApnsTokenToFirebase(existing)
+          }
           UIApplication.shared.registerForRemoteNotifications()
           result(true)
         }
+
+      case "getPushDiagnostics":
+        let hasApns = self?.lastApnsTokenData != nil
+        let errStr = self?.lastApnsError ?? ""
+        result([
+          "hasApnsToken": hasApns,
+          "apnsError": errStr,
+        ])
 
       case "openNotificationSettings":
         DispatchQueue.main.async {

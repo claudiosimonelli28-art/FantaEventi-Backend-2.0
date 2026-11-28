@@ -247,7 +247,7 @@ void main() async {
   final segnalazioneCtrl = SegnalazioneController();
 
   // Health Check
-  app.get('/api/health', (Request req) => Response.ok('OK v2.5-secure'));
+  app.get('/api/health', (Request req) => Response.ok('OK v2.6-apns'));
 
   // Rotte Utenti
   app.post('/api/login', utenteCtrl.login);
@@ -289,6 +289,7 @@ void main() async {
   // Rotte Notifiche & Inviti
   app.get('/api/notifiche', notificaCtrl.getNotificheUtente);
   app.post('/api/notifiche/push', notificaCtrl.inviaPush);
+  app.post('/api/notifiche/test-push-reale', notificaCtrl.testPushReale);
   app.post('/api/notifiche/rispondi', notificaCtrl.rispondiNotifica);
   app.post('/api/notifiche/segna-letta', notificaCtrl.segnaLetta);
   app.post('/api/notifiche/segna-tutte-lette', notificaCtrl.segnaTutteLette);

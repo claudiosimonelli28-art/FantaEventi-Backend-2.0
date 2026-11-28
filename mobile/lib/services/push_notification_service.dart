@@ -258,6 +258,70 @@ class PushNotificationService {
     await _persistIosCustomSounds();
   }
 
+  /// Forza la sincronizzazione del token push e invia una vera push remota dal server Render (con ritardo di 4s per chiudere/bloccare lo schermo)
+  Future<Map<String, dynamic>> testServerRemotePush({int delaySeconds = 4, String channelType = 'invito'}) async {
+    String clientDiag = '';
+    if (Platform.isIOS) {
+      try {
+        await _settingsMethodChannel.invokeMethod('registerAPNs');
+      } catch (_) {}
+    }
+
+    await syncCurrentDeviceToken(forceRefresh: false);
+
+    if (Platform.isIOS) {
+      try {
+        final nativeDiag = await _settingsMethodChannel.invokeMethod<dynamic>('getPushDiagnostics');
+        if (nativeDiag is Map) {
+          final hasApns = nativeDiag['hasApnsToken'] == true;
+          final apnsErr = (nativeDiag['apnsError'] ?? '').toString().trim();
+          String? fcmErr;
+          String? localTk;
+          try {
+            localTk = await _messaging?.getToken();
+          } catch (e) {
+            fcmErr = e.toString();
+          }
+          if (!hasApns || localTk == null || localTk.isEmpty) {
+            clientDiag = ' [APNs=${hasApns ? "OK" : "NO"}'
+                '${apnsErr.isNotEmpty ? ", apnsErr=$apnsErr" : ""}'
+                '${fcmErr != null ? ", fcmErr=$fcmErr" : ""}]';
+          }
+        }
+      } catch (_) {}
+    }
+
+    final cur = ApiService().currentUser;
+    if (cur == null) {
+      return {'success': false, 'error': 'Utente non autenticato$clientDiag'};
+    }
+    for (final url in ApiService().baseUrls) {
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/notifiche/test-push-reale'),
+              headers: ApiService().defaultHeaders,
+              body: jsonEncode({
+                'utente': cur.nickname.isNotEmpty ? cur.nickname : cur.nome,
+                'delaySeconds': delaySeconds,
+                'tipo': channelType,
+              }),
+            )
+            .timeout(const Duration(seconds: 12));
+        if (res.body.isNotEmpty) {
+          final map = Map<String, dynamic>.from(jsonDecode(res.body) as Map);
+          if (map['success'] != true && clientDiag.isNotEmpty) {
+            map['error'] = '${map['error'] ?? 'Errore push'}$clientDiag';
+          }
+          return map;
+        }
+      } catch (e) {
+        return {'success': false, 'error': '$e$clientDiag'};
+      }
+    }
+    return {'success': false, 'error': 'Server non raggiungibile$clientDiag'};
+  }
+
   /// Canali di notifica nativi Android categorizzati (permettono la personalizzazione del suono nel sistema)
   static const AndroidNotificationChannel channelBonus = AndroidNotificationChannel(
     'fantaeventi_bonus',

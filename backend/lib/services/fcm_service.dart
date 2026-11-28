@@ -17,6 +17,7 @@ class FcmService {
   DateTime? _tokenExpiry;
   final Set<String> _verifiedValidTokens = {};
   final Map<String, DateTime> _recentPushFingerprints = {};
+  String lastDeliveryError = '';
 
   String _getChannelIdForType(String? tipo) {
     final t = (tipo ?? '').toLowerCase().trim();
@@ -344,6 +345,10 @@ class FcmService {
             },
             'payload': {
               'aps': {
+                'alert': {
+                  'title': titolo,
+                  'body': messaggio,
+                },
                 'sound': apnsSound.isNotEmpty ? apnsSound : 'default',
                 'badge': 1,
               },
@@ -364,8 +369,11 @@ class FcmService {
           .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
+        lastDeliveryError = '';
         return true;
       } else {
+        lastDeliveryError = 'HTTP ${response.statusCode}: ${response.body}';
+        print('❌ [FCM Backend] Errore consegna push (${response.statusCode}): ${response.body}');
         if (response.statusCode == 404 ||
             response.body.contains('UNREGISTERED') ||
             response.body.contains('NotRegistered')) {
@@ -384,8 +392,121 @@ class FcmService {
         return false;
       }
     } catch (e) {
+      lastDeliveryError = e.toString();
       print('⚠️ Errore invio FCM v1 su Backend: $e');
       return false;
     }
+  }
+
+  /// Esegue un test reale end-to-end (con eventuale ritardo per testare a schermo bloccato) e restituisce diagnostica precisa
+  Future<Map<String, dynamic>> inviaTestPushConDiagnostica(
+    String targetNickname, {
+    int delaySeconds = 4,
+    String channelType = 'invito',
+  }) async {
+    final uDocs = await UtenteController.getCachedUtentiDocs(forceRefresh: true);
+    final resolved = NicknameHelper.resolve(targetNickname, uDocs);
+    List<String> tokens = [];
+    String userSound = 'default';
+    final chId = _getChannelIdForType(channelType);
+
+    for (final u in uDocs) {
+      final raw = (u['nickname'] ?? u['username'] ?? u['nome'] ?? '').toString();
+      if (NicknameHelper.isSame(raw, resolved, uDocs)) {
+        tokens = List<String>.from(u['fcmTokens'] ?? []).where((t) => t.trim().isNotEmpty).toList();
+        if (u['customNotificationSounds'] is Map) {
+          final sMap = u['customNotificationSounds'] as Map;
+          final cand = (sMap[chId] ?? '').toString().trim();
+          if (cand.isNotEmpty) userSound = cand;
+        }
+        break;
+      }
+    }
+
+    if (tokens.isEmpty) {
+      return {
+        'success': false,
+        'tokensCount': 0,
+        'error': 'Nessun token push registrato sul server per @$resolved. Attendi 3 secondi o riapri l\'app.',
+      };
+    }
+
+    final accessToken = await _getAccessToken();
+    if (accessToken == null || accessToken.isEmpty) {
+      return {
+        'success': false,
+        'tokensCount': tokens.length,
+        'error': 'Credenziali OAuth2 Firebase mancanti sul server.',
+      };
+    }
+
+    final sa = await _loadServiceAccount();
+    final projectId = sa?['project_id'] ?? 'fantaeventi-dd26a';
+    final url = 'https://fcm.googleapis.com/v1/projects/$projectId/messages:send';
+    final tk = tokens.first.trim();
+
+    final dryRunRes = await http
+        .post(
+          Uri.parse(url),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $accessToken',
+          },
+          body: jsonEncode({
+            'validate_only': true,
+            'message': {
+              'token': tk,
+              'notification': {
+                'title': '🔔 Test Push Reale FantaEventi',
+                'body': 'Connessione Push Server + Apple APNs attiva al 100%!',
+              },
+              'apns': {
+                'headers': {
+                  'apns-push-type': 'alert',
+                  'apns-priority': '10',
+                },
+                'payload': {
+                  'aps': {
+                    'sound': userSound,
+                    'badge': 1,
+                  },
+                },
+              },
+            },
+          }),
+        )
+        .timeout(const Duration(seconds: 8));
+
+    if (dryRunRes.statusCode != 200) {
+      return {
+        'success': false,
+        'tokensCount': tokens.length,
+        'httpStatus': dryRunRes.statusCode,
+        'error': 'FCM/APNs (${dryRunRes.statusCode}): ${dryRunRes.body}',
+      };
+    }
+
+    unawaited(
+      Future.delayed(Duration(seconds: delaySeconds < 0 ? 0 : delaySeconds), () async {
+        _recentPushFingerprints.clear();
+        await _sendFcmV1(
+          token: tk,
+          titolo: '🚀 Push Reale Server Attiva!',
+          messaggio: 'Le notifiche push in tempo reale funzionano anche a telefono bloccato!',
+          data: {
+            'tipo': channelType,
+            'testTs': DateTime.now().millisecondsSinceEpoch.toString(),
+          },
+          apnsSound: userSound,
+        );
+      }),
+    );
+
+    return {
+      'success': true,
+      'tokensCount': tokens.length,
+      'soundUsed': userSound,
+      'delaySeconds': delaySeconds,
+    };
   }
 }

@@ -3629,7 +3629,7 @@ class _ProfileViewState extends State<ProfileView> {
               minChildSize: 0.5,
               maxChildSize: 0.95,
               expand: false,
-              builder: (context, scrollController) {
+              builder: (scrollCtx, scrollController) {
                 return SingleChildScrollView(
                   controller: scrollController,
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -3807,6 +3807,50 @@ class _ProfileViewState extends State<ProfileView> {
                     onStateChanged: () => setSoundModalState(() {}),
                   ),
                   const SizedBox(height: 22),
+
+                  // Tasto Test Push Reale dal Server (4s per provare anche a schermo bloccato!)
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      icon: const Icon(Icons.bolt_rounded, color: Color(0xFF0F172A), size: 20),
+                      label: Text(
+                        'Prova Push Reale dal Server (tra 4s)',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF10B981),
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      onPressed: () async {
+                        AppToast.showInfo(
+                          context,
+                          'Verifica Push Server... 📡',
+                          'Controllo connessione token e invio push reale tra 4 secondi (puoi bloccare lo schermo ora!)...',
+                        );
+                        final diag = await PushNotificationService.instance.testServerRemotePush(delaySeconds: 4);
+                        if (!mounted) return;
+                        if (diag['success'] == true) {
+                          AppToast.showSuccess(
+                            context,
+                            'Push Server Partita! 🚀',
+                            'Blocca pure lo schermo: arriverà tra ~4 secondi!',
+                          );
+                        } else {
+                          AppToast.showError(
+                            context,
+                            'Diagnosi Push',
+                            (diag['error'] ?? 'Errore sconosciuto').toString(),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
 
                   // Tasto impostazioni generali app
                   SizedBox(
