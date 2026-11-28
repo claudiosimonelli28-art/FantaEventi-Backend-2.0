@@ -126,6 +126,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      PushNotificationService.instance.syncCurrentDeviceToken();
       _viewModel.loadData(forceRefresh: true, silent: true);
     }
   }

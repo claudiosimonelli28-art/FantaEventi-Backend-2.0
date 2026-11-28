@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -165,6 +166,98 @@ class PushNotificationService {
 
   static const MethodChannel _settingsMethodChannel = MethodChannel('com.fantaeventi.mobile/settings');
 
+  final Map<String, String> _iosCustomSoundFiles = {};
+  final Map<String, String> _iosCustomSoundLabels = {};
+
+  String? getCustomIosSoundFile(String channelId) => _iosCustomSoundFiles[channelId];
+  String? getCustomIosSoundLabel(String channelId) => _iosCustomSoundLabels[channelId];
+
+  Future<void> _loadSavedIosCustomSounds() async {
+    if (!Platform.isIOS) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final rawFiles = prefs.getString('ios_custom_sounds_files_v1');
+      final rawLabels = prefs.getString('ios_custom_sounds_labels_v1');
+      if (rawFiles != null && rawFiles.isNotEmpty) {
+        final decoded = jsonDecode(rawFiles) as Map<String, dynamic>;
+        _iosCustomSoundFiles
+          ..clear()
+          ..addAll(decoded.map((k, v) => MapEntry(k, v.toString())));
+      }
+      if (rawLabels != null && rawLabels.isNotEmpty) {
+        final decoded = jsonDecode(rawLabels) as Map<String, dynamic>;
+        _iosCustomSoundLabels
+          ..clear()
+          ..addAll(decoded.map((k, v) => MapEntry(k, v.toString())));
+      }
+      if (_iosCustomSoundFiles.isNotEmpty) {
+        unawaited(_syncIosCustomSoundsToBackend());
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _persistIosCustomSounds() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('ios_custom_sounds_files_v1', jsonEncode(_iosCustomSoundFiles));
+      await prefs.setString('ios_custom_sounds_labels_v1', jsonEncode(_iosCustomSoundLabels));
+    } catch (_) {}
+    unawaited(_syncIosCustomSoundsToBackend());
+  }
+
+  Future<void> _syncIosCustomSoundsToBackend() async {
+    if (!Platform.isIOS) return;
+    final cur = ApiService().currentUser;
+    if (cur == null) return;
+    for (final url in ApiService().baseUrls) {
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/utenti/suoni-notifiche'),
+              headers: ApiService().defaultHeaders,
+              body: jsonEncode({
+                'utente': cur.nickname.isNotEmpty ? cur.nickname : cur.nome,
+                'suoni': _iosCustomSoundFiles,
+              }),
+            )
+            .timeout(const Duration(seconds: 8));
+        if (res.statusCode == 200) break;
+      } catch (_) {}
+    }
+  }
+
+  /// Seleziona e converte in .caf un file audio dall'iPhone salvandolo in Library/Sounds
+  Future<String?> pickCustomIosSound(String channelId) async {
+    if (!Platform.isIOS) return null;
+    final res = await _settingsMethodChannel.invokeMethod<dynamic>('pickCustomNotificationSound', {
+      'channelId': channelId,
+    });
+    if (res is Map) {
+      final fileName = (res['fileName'] ?? '').toString().trim();
+      final displayName = (res['displayName'] ?? fileName).toString().trim();
+      if (fileName.isNotEmpty) {
+        _iosCustomSoundFiles[channelId] = fileName;
+        _iosCustomSoundLabels[channelId] = displayName;
+        await _persistIosCustomSounds();
+        return displayName;
+      }
+    }
+    return null;
+  }
+
+  /// Ripristina il suono predefinito di iPhone per una specifica categoria
+  Future<void> resetCustomIosSound(String channelId) async {
+    if (!Platform.isIOS) return;
+    try {
+      await _settingsMethodChannel.invokeMethod('resetCustomNotificationSound', {
+        'channelId': channelId,
+      });
+    } catch (_) {}
+    _iosCustomSoundFiles.remove(channelId);
+    _iosCustomSoundLabels.remove(channelId);
+    await _persistIosCustomSounds();
+  }
+
   /// Canali di notifica nativi Android categorizzati (permettono la personalizzazione del suono nel sistema)
   static const AndroidNotificationChannel channelBonus = AndroidNotificationChannel(
     'fantaeventi_bonus',
@@ -317,6 +410,9 @@ class PushNotificationService {
         },
       );
 
+      // Carica eventuali suoni personalizzati salvati su iOS
+      await _loadSavedIosCustomSounds();
+
       // Richiede i permessi di sistema (Android 13+ e iOS)
       await requestPermissions();
 
@@ -389,12 +485,26 @@ class PushNotificationService {
   Future<void> requestPermissions() async {
     try {
       if (_messaging != null) {
-        await _messaging!.requestPermission(
+        final settings = await _messaging!.requestPermission(
           alert: true,
           badge: true,
           sound: true,
           provisional: false,
         );
+        if (Platform.isIOS) {
+          await _messaging!.setForegroundNotificationPresentationOptions(
+            alert: true,
+            badge: true,
+            sound: true,
+          );
+          if (settings.authorizationStatus == AuthorizationStatus.authorized ||
+              settings.authorizationStatus == AuthorizationStatus.provisional) {
+            try {
+              await _settingsMethodChannel.invokeMethod('registerAPNs');
+            } catch (_) {}
+            unawaited(syncCurrentDeviceToken());
+          }
+        }
       }
 
       await _localNotifications
@@ -407,6 +517,9 @@ class PushNotificationService {
 
   /// Mostra la notifica heads-up nella tendina quando l'app è in primo piano
   void _showForegroundNotification(RemoteMessage message) {
+    // Su iOS la presentazione nativa APNs (alert + badge + suono .caf) è già attiva tramite setForegroundNotificationPresentationOptions
+    if (Platform.isIOS) return;
+
     final notification = message.notification;
     final title = notification?.title ?? message.data['titolo'] ?? 'FantaEventi';
     final body = notification?.body ?? message.data['messaggio'] ?? '';
@@ -465,6 +578,8 @@ class PushNotificationService {
     if (channelId == channelInvites.id) ch = channelInvites;
     if (channelId == channelRules.id) ch = channelRules;
 
+    final iosSoundFile = Platform.isIOS ? _iosCustomSoundFiles[ch.id] : null;
+
     await _localNotifications.show(
       id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       title: title,
@@ -481,10 +596,11 @@ class PushNotificationService {
           enableVibration: true,
           color: const Color(0xFFFACC15),
         ),
-        iOS: const DarwinNotificationDetails(
+        iOS: DarwinNotificationDetails(
           presentAlert: true,
           presentBadge: true,
           presentSound: true,
+          sound: (iosSoundFile != null && iosSoundFile.isNotEmpty) ? iosSoundFile : null,
         ),
       ),
       payload: jsonEncode({'tipo': 'test', 'channelId': ch.id}),
@@ -539,11 +655,33 @@ class PushNotificationService {
 
       String? token = overrideToken;
       if (token == null || token.isEmpty) {
-        token = await _messaging!.getToken();
-        if (token == null || token.isEmpty) {
-          await Future.delayed(const Duration(milliseconds: 1000));
-          token = await _messaging!.getToken();
+        if (Platform.isIOS) {
+          // Su iOS attendiamo che Apple consegni il token APNs prima di chiedere il token FCM
+          try {
+            await _settingsMethodChannel.invokeMethod('registerAPNs');
+          } catch (_) {}
+          for (int i = 0; i < 10; i++) {
+            try {
+              final apns = await _messaging!.getAPNSToken();
+              if (apns != null && apns.isNotEmpty) break;
+            } catch (_) {}
+            await Future.delayed(const Duration(milliseconds: 700));
+          }
         }
+
+        for (int attempt = 0; attempt < 4; attempt++) {
+          try {
+            token = await _messaging!.getToken();
+            if (token != null && token.isNotEmpty) break;
+          } catch (e) {
+            debugPrint('Attesa emissione token FCM (tentativo ${attempt + 1}): $e');
+          }
+          await Future.delayed(const Duration(milliseconds: 1000));
+        }
+      }
+
+      if (Platform.isIOS && _iosCustomSoundFiles.isNotEmpty) {
+        unawaited(_syncIosCustomSoundsToBackend());
       }
 
       if (token != null && token.isNotEmpty) {

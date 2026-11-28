@@ -124,16 +124,47 @@ class FcmService {
     Map<String, dynamic>? data,
   }) async {
     if (destinatariNicknames.isEmpty) return 0;
-    final tokens = await getTokensForUsers(destinatariNicknames);
-    if (tokens.isEmpty) return 0;
+
+    final channelId = _getChannelIdForType(data?['tipo']?.toString());
+    final Map<String, String> tokenToApnsSound = {};
+
+    try {
+      final uDocs = await UtenteController.getCachedUtentiDocs();
+      final resolvedTargets = destinatariNicknames.map((n) => NicknameHelper.resolve(n, uDocs)).toSet();
+
+      for (final u in uDocs) {
+        final raw = (u['nickname'] ?? u['username'] ?? u['nome'] ?? '').toString();
+        for (final target in resolvedTargets) {
+          if (NicknameHelper.isSame(raw, target, uDocs)) {
+            final tokens = List<String>.from(u['fcmTokens'] ?? []).where((t) => t.trim().isNotEmpty);
+            String userSound = 'default';
+            if (u['customNotificationSounds'] is Map) {
+              final sMap = u['customNotificationSounds'] as Map;
+              final candidate = (sMap[channelId] ?? '').toString().trim();
+              if (candidate.isNotEmpty) {
+                userSound = candidate;
+              }
+            }
+            for (final tk in tokens) {
+              tokenToApnsSound[tk.trim()] = userSound;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print('⚠️ Errore recupero destinatari push per $destinatariNicknames: $e');
+    }
+
+    if (tokenToApnsSound.isEmpty) return 0;
 
     int sentCount = 0;
-    for (final token in tokens) {
+    for (final entry in tokenToApnsSound.entries) {
       final ok = await _sendFcmV1(
-        token: token,
+        token: entry.key,
         titolo: titolo,
         messaggio: messaggio,
         data: data ?? {},
+        apnsSound: entry.value,
       );
       if (ok) sentCount++;
     }
@@ -253,6 +284,7 @@ class FcmService {
     required String titolo,
     required String messaggio,
     required Map<String, dynamic> data,
+    String apnsSound = 'default',
   }) async {
     try {
       // Guardia anti-duplicato (12 secondi) nel caso in cui sia il server sia il client richiedano il push
@@ -306,11 +338,14 @@ class FcmService {
             },
           },
           'apns': {
+            'headers': {
+              'apns-push-type': 'alert',
+              'apns-priority': '10',
+            },
             'payload': {
               'aps': {
-                'sound': 'default',
+                'sound': apnsSound.isNotEmpty ? apnsSound : 'default',
                 'badge': 1,
-                'content-available': 1,
               },
             },
           },

@@ -2112,5 +2112,58 @@ class UtenteController {
       );
     }
   }
+
+  /// Salva la mappa dei suoni notifica personalizzati (es. file .caf su iOS in Library/Sounds) per categoria
+  Future<Response> aggiornaSuoniNotifiche(Request request) async {
+    try {
+      final body = await request.readAsString();
+      final data = jsonDecode(body) as Map<String, dynamic>;
+      final verifiedNick = AuthTokenHelper.getVerifiedNickname(request);
+      final rawNick = (verifiedNick != null && verifiedNick.isNotEmpty)
+          ? verifiedNick
+          : (data['utente'] ?? data['nickname'] ?? '').toString().trim();
+
+      if (rawNick.isEmpty) {
+        return Response.badRequest(
+          body: jsonEncode({'error': 'Utente obbligatorio'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final rawSounds = data['suoni'] is Map ? Map<String, dynamic>.from(data['suoni'] as Map) : <String, dynamic>{};
+      final Map<String, String> cleanSounds = {};
+      rawSounds.forEach((k, v) {
+        final key = k.toString().trim();
+        final val = (v ?? '').toString().trim();
+        if (key.isNotEmpty && val.isNotEmpty && val != 'default') {
+          cleanSounds[key] = val;
+        }
+      });
+
+      final uDocs = await getCachedUtentiDocs();
+      final resolvedNick = NicknameHelper.resolve(rawNick, uDocs);
+      for (final d in uDocs) {
+        final uNick = (d['nickname'] ?? d['username'] ?? d['nome'] ?? '').toString().trim();
+        if (NicknameHelper.isSame(uNick, resolvedNick, uDocs) && d['_id'] is ObjectId) {
+          await DbService.instance.utentiCollection.update(
+            where.id(d['_id'] as ObjectId),
+            modify.set('customNotificationSounds', cleanSounds),
+          );
+          invalidateCache();
+          break;
+        }
+      }
+
+      return Response.ok(
+        jsonEncode({'success': true, 'suoni': cleanSounds}),
+        headers: {'content-type': 'application/json'},
+      );
+    } catch (e) {
+      return Response.internalServerError(
+        body: jsonEncode({'error': e.toString()}),
+        headers: {'content-type': 'application/json'},
+      );
+    }
+  }
 }
 

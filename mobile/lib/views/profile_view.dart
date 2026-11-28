@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -3621,18 +3622,20 @@ class _ProfileViewState extends State<ProfileView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.88,
-          minChildSize: 0.5,
-          maxChildSize: 0.95,
-          expand: false,
-          builder: (context, scrollController) {
-            return SingleChildScrollView(
-              controller: scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+        return StatefulBuilder(
+          builder: (sheetCtx, setSoundModalState) {
+            return DraggableScrollableSheet(
+              initialChildSize: 0.88,
+              minChildSize: 0.5,
+              maxChildSize: 0.95,
+              expand: false,
+              builder: (context, scrollController) {
+                return SingleChildScrollView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                   Center(
                     child: Container(
                       width: 44,
@@ -3726,6 +3729,7 @@ class _ProfileViewState extends State<ProfileView> {
                     channelId: 'fantaeventi_bonus',
                     testTitle: '🏆 Bonus Assegnato! (+50 PT)',
                     testBody: 'Hai ricevuto un nuovo bonus per l\'evento di stasera!',
+                    onStateChanged: () => setSoundModalState(() {}),
                   ),
                   const SizedBox(height: 12),
 
@@ -3740,6 +3744,7 @@ class _ProfileViewState extends State<ProfileView> {
                     channelId: 'fantaeventi_malus',
                     testTitle: '💀 Malus Assegnato! (-30 PT)',
                     testBody: 'Ti è stata inflitta una penalità durante la festa!',
+                    onStateChanged: () => setSoundModalState(() {}),
                   ),
                   const SizedBox(height: 12),
 
@@ -3754,6 +3759,7 @@ class _ProfileViewState extends State<ProfileView> {
                     channelId: 'fantaeventi_var',
                     testTitle: '📺 Chiamata al VAR!',
                     testBody: 'Sei stato nominato Giudice per una contestazione!',
+                    onStateChanged: () => setSoundModalState(() {}),
                   ),
                   const SizedBox(height: 12),
 
@@ -3768,6 +3774,7 @@ class _ProfileViewState extends State<ProfileView> {
                     channelId: 'fantaeventi_rules',
                     testTitle: '🎉 Nuova Regola Approvata!',
                     testBody: 'La regola proposta ha raggiunto il quorum ed è ora attiva nel catalogo!',
+                    onStateChanged: () => setSoundModalState(() {}),
                   ),
                   const SizedBox(height: 12),
 
@@ -3782,6 +3789,7 @@ class _ProfileViewState extends State<ProfileView> {
                     channelId: 'fantaeventi_channel',
                     testTitle: '⚡ Nuova Proposta da Votare!',
                     testBody: 'Cloud ha proposto un nuovo Bonus da votare nella tua lega!',
+                    onStateChanged: () => setSoundModalState(() {}),
                   ),
                   const SizedBox(height: 12),
 
@@ -3796,6 +3804,7 @@ class _ProfileViewState extends State<ProfileView> {
                     channelId: 'fantaeventi_invites',
                     testTitle: '🎉 Nuovo Invito ad Evento!',
                     testBody: 'Cloud ti ha invitato ad una nuova sfida FantaEventi!',
+                    onStateChanged: () => setSoundModalState(() {}),
                   ),
                   const SizedBox(height: 22),
 
@@ -3828,6 +3837,146 @@ class _ProfileViewState extends State<ProfileView> {
             );
           },
         );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _apriSelettoreSuonoIOS({
+    required String channelId,
+    required String channelTitle,
+    VoidCallback? onUpdated,
+  }) async {
+    final currentLabel = PushNotificationService.instance.getCustomIosSoundLabel(channelId);
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1E293B),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sCtx) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF64748B),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  const Icon(Icons.music_note_rounded, color: Color(0xFFFACC15), size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Suono: $channelTitle',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                currentLabel != null && currentLabel.isNotEmpty
+                    ? 'Attivo ora: 🎵 $currentLabel'
+                    : 'Attivo ora: 🔔 Suono predefinito iPhone',
+                style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  icon: const Icon(Icons.library_music_rounded, color: Color(0xFF0F172A), size: 18),
+                  label: Text(
+                    'Scegli file audio dal tuo iPhone',
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFF0F172A),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFACC15),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () async {
+                    Navigator.of(sCtx).pop();
+                    try {
+                      final pickedName = await PushNotificationService.instance.pickCustomIosSound(channelId);
+                      if (pickedName != null && pickedName.isNotEmpty) {
+                        onUpdated?.call();
+                        if (mounted) {
+                          AppToast.showSuccess(
+                            context,
+                            'Suono Impostato! 🎵',
+                            '"$pickedName" attivato per $channelTitle!',
+                          );
+                        }
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        AppToast.showError(
+                          context,
+                          'Formato non supportato',
+                          'Scegli un file audio valido (.mp3, .m4a, .wav o .caf).',
+                        );
+                      }
+                    }
+                  },
+                ),
+              ),
+              if (currentLabel != null && currentLabel.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.restore_rounded, color: Color(0xFFCBD5E1), size: 18),
+                    label: Text(
+                      'Ripristina suono predefinito iPhone',
+                      style: GoogleFonts.poppins(
+                        color: const Color(0xFFCBD5E1),
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Color(0xFF475569)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: () async {
+                      Navigator.of(sCtx).pop();
+                      await PushNotificationService.instance.resetCustomIosSound(channelId);
+                      onUpdated?.call();
+                      if (mounted) {
+                        AppToast.showInfo(
+                          context,
+                          'Suono Ripristinato 🔔',
+                          'Ripristinato il suono predefinito iPhone per $channelTitle.',
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
       },
     );
   }
@@ -3842,7 +3991,11 @@ class _ProfileViewState extends State<ProfileView> {
     required String channelId,
     required String testTitle,
     required String testBody,
+    VoidCallback? onStateChanged,
   }) {
+    final iosSoundLabel = Platform.isIOS
+        ? PushNotificationService.instance.getCustomIosSoundLabel(channelId)
+        : null;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -3906,6 +4059,23 @@ class _ProfileViewState extends State<ProfileView> {
                         color: const Color(0xFF94A3B8),
                       ),
                     ),
+                    if (Platform.isIOS) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        (iosSoundLabel != null && iosSoundLabel.isNotEmpty)
+                            ? '🎵 Suono attivo: $iosSoundLabel'
+                            : '🔔 Suono predefinito iPhone',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: (iosSoundLabel != null && iosSoundLabel.isNotEmpty)
+                              ? const Color(0xFF10B981)
+                              : const Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -3931,7 +4101,15 @@ class _ProfileViewState extends State<ProfileView> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                   onPressed: () {
-                    PushNotificationService.instance.openChannelSettings(channelId);
+                    if (Platform.isIOS) {
+                      _apriSelettoreSuonoIOS(
+                        channelId: channelId,
+                        channelTitle: title,
+                        onUpdated: onStateChanged,
+                      );
+                    } else {
+                      PushNotificationService.instance.openChannelSettings(channelId);
+                    }
                   },
                 ),
               ),
