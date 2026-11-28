@@ -48,7 +48,7 @@ jobs:
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
 
   build-ios:
-    runs-on: macos-15
+    runs-on: macos-26
     env:
       APPLE_SIGNING_BUNDLE: ${{ secrets.APPLE_SIGNING_BUNDLE }}
       ASC_KEY_ID: "WKQ6AX3NS9"
