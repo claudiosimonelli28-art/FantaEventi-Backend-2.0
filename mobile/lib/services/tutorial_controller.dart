@@ -38,6 +38,9 @@ class TutorialController extends ChangeNotifier {
   bool isReplay = false;
   String? tutorialCreatedEventId;
 
+  /// Consente di saltare il tutorial SOLO quando è un ripasso volontario (mai al primo accesso di un nuovo iscritto)
+  bool get canSkip => isReplay;
+
   String? _getUserKey() {
     final u = ApiService().currentUser;
     if (u == null) return null;
@@ -89,7 +92,7 @@ class TutorialController extends ChangeNotifier {
   void startTutorial({bool? isReplay}) {
     _stage = TutorialStage.step1_tap_plus;
     final user = ApiService().currentUser;
-    final nick = user?.nome ?? 'Cloud';
+    final nick = (user?.nickname.isNotEmpty == true ? user!.nickname : user?.nome) ?? 'Cloud';
     
     final bool alreadyDone = ApiService().hasRedeemedTutorialLocally || (user?.haVistoGuida ?? false);
     this.isReplay = isReplay ?? alreadyDone;
@@ -146,20 +149,31 @@ class TutorialController extends ChangeNotifier {
     return isTitleMatch;
   }
 
+  void _cleanUpTutorialTrialEvent(String? evId) {
+    if (evId == null || evId.trim().isEmpty) return;
+    final user = ApiService().currentUser;
+    final nick = (user?.nickname.isNotEmpty == true ? user!.nickname : user?.nome) ?? 'Cloud';
+    ApiService().eliminaEvento(evId.trim(), nick).catchError((_) {});
+  }
+
   void skipTutorial() {
+    final evToClean = tutorialCreatedEventId;
     _stage = TutorialStage.idle;
     tutorialCreatedEventId = null;
     isReplay = false;
     _persistState();
+    _cleanUpTutorialTrialEvent(evToClean);
     ApiService().segnaGuidaRegoleCompletata(awardXp: false);
     notifyListeners();
   }
 
   void completeTutorial(BuildContext context) {
+    final evToClean = tutorialCreatedEventId;
     _stage = TutorialStage.idle;
     tutorialCreatedEventId = null;
     isReplay = false;
     _persistState();
+    _cleanUpTutorialTrialEvent(evToClean);
     notifyListeners();
   }
 }

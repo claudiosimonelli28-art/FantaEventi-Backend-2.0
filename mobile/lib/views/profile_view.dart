@@ -400,23 +400,6 @@ class _ProfileViewState extends State<ProfileView> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Center(
-            child: TextButton(
-              onPressed: () async {
-                TutorialController.instance.skipTutorial();
-                await _viewModel.saltaTutorialDefinitivamente();
-              },
-              child: Text(
-                'Salta tutorial definitivamente',
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  color: const Color(0xFF94A3B8),
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -1915,10 +1898,12 @@ class _ProfileViewState extends State<ProfileView> {
                     stepTag: 'Tappa 4 di 4 • Profilo & Codice Amico',
                     title: 'Personalizza il tuo Profilo & Connettiti!',
                     description: '1) FOTO: Tocca la fotocamera qui sotto per scattare un selfie reale con la fotocamera, caricare dalla galleria o scegliere un avatar!\n2) CODICE AMICO: È il tuo codice personale univoco. Copialo per inviarlo agli amici su WhatsApp, e incolla il loro codice per aggiungerli!',
-                    onSkip: () {
-                      TutorialController.instance.skipTutorial();
-                      setState(() {});
-                    },
+                    onSkip: TutorialController.instance.canSkip
+                        ? () {
+                            TutorialController.instance.skipTutorial();
+                            setState(() {});
+                          }
+                        : null,
                   ),
                   Container(
                     width: double.infinity,
@@ -3807,50 +3792,6 @@ class _ProfileViewState extends State<ProfileView> {
                     onStateChanged: () => setSoundModalState(() {}),
                   ),
                   const SizedBox(height: 22),
-
-                  // Tasto Test Push Reale dal Server (4s per provare anche a schermo bloccato!)
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      icon: const Icon(Icons.bolt_rounded, color: Color(0xFF0F172A), size: 20),
-                      label: Text(
-                        'Prova Push Reale dal Server (tra 4s)',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F172A),
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF10B981),
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
-                      onPressed: () async {
-                        AppToast.showInfo(
-                          context,
-                          'Verifica Push Server... 📡',
-                          'Controllo connessione token e invio push reale tra 4 secondi (puoi bloccare lo schermo ora!)...',
-                        );
-                        final diag = await PushNotificationService.instance.testServerRemotePush(delaySeconds: 4);
-                        if (!mounted) return;
-                        if (diag['success'] == true) {
-                          AppToast.showSuccess(
-                            context,
-                            'Push Server Partita! 🚀',
-                            'Blocca pure lo schermo: arriverà tra ~4 secondi!',
-                          );
-                        } else {
-                          AppToast.showError(
-                            context,
-                            'Diagnosi Push',
-                            (diag['error'] ?? 'Errore sconosciuto').toString(),
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 12),
 
                   // Tasto impostazioni generali app
                   SizedBox(

@@ -501,12 +501,14 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                       stepTag: 'Tappa 2 di 4 • Proposta Regola',
                       title: 'Proponi una Regola Goliardica!',
                       description: 'Siccome questa regola la stai proponendo tu, il tuo voto è già automaticamente a favore (PRO)! Quando giocherai con i tuoi amici, la proposta apparirà a tutti loro nelle Votazioni Live per essere convalidata.',
-                      onSkip: () {
-                        TutorialController.instance.skipTutorial();
-                        if (mounted) {
-                          Navigator.of(context).pop();
-                        }
-                      },
+                      onSkip: TutorialController.instance.canSkip
+                          ? () {
+                              TutorialController.instance.skipTutorial();
+                              if (mounted) {
+                                Navigator.of(context).pop();
+                              }
+                            }
+                          : null,
                     ),
                 // Event Banner
                 if (_eventoSelezionato != null)

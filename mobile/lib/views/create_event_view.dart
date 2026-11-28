@@ -266,8 +266,9 @@ class _CreateEventViewState extends State<CreateEventView> {
         : (curUser?.nome.isNotEmpty == true ? curUser!.nome : 'Cloud')).trim();
     final creatore = _apiService.resolveNickname(rawCreatore);
 
+      final bool isTutorial = TutorialController.instance.stage == TutorialStage.step3_in_create_event;
       final invitatiAmici = _partecipantiSelezionati.where((p) => !_apiService.isSamePerson(p, creatore)).toList();
-      if (invitatiAmici.isEmpty) {
+      if (!isTutorial && invitatiAmici.isEmpty) {
         AppToast.showWarning(
           context,
           'Invita almeno 1 amico',
@@ -303,7 +304,6 @@ class _CreateEventViewState extends State<CreateEventView> {
       );
 
       try {
-        final bool isTutorial = TutorialController.instance.stage == TutorialStage.step3_in_create_event;
         final savedEvento = await _apiService.creaEvento(nuovoEvento, awardXp: !isTutorial);
 
         if (isTutorial) {
@@ -376,13 +376,15 @@ class _CreateEventViewState extends State<CreateEventView> {
                     TutorialStepBanner(
                       stepTag: 'Tappa 1 di 4 • Creazione Evento',
                       title: 'Crea il tuo Evento di Prova!',
-                      description: 'I campi sono già precompilati per questa prova. Puoi selezionare i tuoi amici dalla lista oppure procedere da solo. Tocca "CREA EVENTO" in fondo per confermare!',
-                      onSkip: () {
-                        TutorialController.instance.skipTutorial();
-                        if (mounted) {
-                          Navigator.of(context).pop();
-                        }
-                      },
+                      description: 'I campi sono già precompilati per questa simulazione iniziale (non serve ancora avere amici in lista, a fine tutorial questo evento di prova verrà rimosso automaticamente!). Scorri in fondo e tocca "CREA EVENTO (TUTORIAL)"!',
+                      onSkip: TutorialController.instance.canSkip
+                          ? () {
+                              TutorialController.instance.skipTutorial();
+                              if (mounted) {
+                                Navigator.of(context).pop();
+                              }
+                            }
+                          : null,
                     ),
                 Text(
                   'Crea una nuova esperienza',
@@ -862,7 +864,9 @@ class _CreateEventViewState extends State<CreateEventView> {
                           ? Padding(
                               padding: const EdgeInsets.all(16.0),
                               child: Text(
-                                'Nessun utente trovato con questo Nickname.',
+                                isTutorial
+                                    ? '🎓 Modalità Tutorial: per questo evento di prova puoi procedere direttamente senza amici! Nell\'ultima tappa scoprirai il tuo Codice Amico per aggiungerli.'
+                                    : 'Nessun amico trovato. Aggiungi prima i tuoi amici tramite il Codice Amico nel Profilo!',
                                 style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 13),
                               ),
                             )

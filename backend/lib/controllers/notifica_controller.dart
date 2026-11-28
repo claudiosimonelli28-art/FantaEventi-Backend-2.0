@@ -39,18 +39,6 @@ class NotificaController {
 
       final cleanNick = dest.isNotEmpty ? NicknameHelper.resolve(dest, uDocs).trim() : '';
 
-      Map<String, dynamic>? targetUserDoc;
-      if (cleanNick.isNotEmpty) {
-        for (var u in uDocs) {
-          final uNick = (u['nickname'] ?? u['username'] ?? u['nome'] ?? '').toString().trim();
-          if (NicknameHelper.isSame(uNick, cleanNick, uDocs)) {
-            targetUserDoc = u;
-            break;
-          }
-        }
-      }
-      final bool isTargetVeterano = _isVeteranoUser(targetUserDoc);
-
       // Mappa delle RichiesteVar per ID hex / String
       final Map<String, Map<String, dynamic>> varMap = {};
       for (var v in varDocs) {
@@ -117,16 +105,6 @@ class NotificaController {
         if (idStr.isEmpty || seenKeys.contains(idStr)) continue;
 
         final tipo = (d['tipo'] ?? '').toString().toLowerCase();
-
-        // Se l'utente è già veterano e c'è una notifica di benvenuto non letta rigenerata per errore, rimuovila
-        if (tipo == 'benvenuto' && isTargetVeterano && d['letto'] != true) {
-          if (d['_id'] is ObjectId) {
-            try {
-              await DbService.instance.notificheCollection.remove(where.id(d['_id'] as ObjectId));
-            } catch (_) {}
-          }
-          continue;
-        }
 
         final evId = (d['eventoId'] ?? '').toString().trim();
         final evIdLower = evId.toLowerCase();

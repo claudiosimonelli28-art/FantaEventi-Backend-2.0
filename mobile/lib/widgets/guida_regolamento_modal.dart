@@ -10,9 +10,14 @@ class GuidaRegolamentoModal extends StatefulWidget {
     return await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      isDismissible: !isFirstAccess,
+      enableDrag: !isFirstAccess,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black87,
-      builder: (ctx) => GuidaRegolamentoModal(isFirstAccess: isFirstAccess),
+      builder: (ctx) => PopScope(
+        canPop: !isFirstAccess,
+        child: GuidaRegolamentoModal(isFirstAccess: isFirstAccess),
+      ),
     );
   }
 
@@ -115,24 +120,23 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                   }),
                 ),
 
-                // Tasto Salta / Chiudi
-                TextButton(
-                  onPressed: () => _chiudiGuida(startTutorial: false),
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  child: Text(
-                    _currentPage == 4
-                        ? (widget.isFirstAccess ? 'Salta' : 'Chiudi')
-                        : 'Salta',
-                    style: GoogleFonts.inter(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF94A3B8),
+                // Tasto Chiudi (visibile solo quando si riapre la guida volontariamente, mai al primo accesso)
+                if (!widget.isFirstAccess)
+                  TextButton(
+                    onPressed: () => _chiudiGuida(startTutorial: false),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    child: Text(
+                      'Chiudi',
+                      style: GoogleFonts.inter(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF94A3B8),
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

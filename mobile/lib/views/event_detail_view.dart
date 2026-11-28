@@ -192,12 +192,14 @@ class _EventDetailViewState extends State<EventDetailView> {
                       stepTag: 'Tappa 2 di 4 • Dettaglio Evento',
                       title: 'Proponi la prima Regola di Gioco!',
                       description: 'Scorri fino in fondo a questa pagina e tocca "PROPONI BONUS" per proporre una regola per questa serata!',
-                      onSkip: () {
-                        TutorialController.instance.skipTutorial();
-                        if (mounted) {
-                          Navigator.of(context).pop();
-                        }
-                      },
+                      onSkip: TutorialController.instance.canSkip
+                          ? () {
+                              TutorialController.instance.skipTutorial();
+                              if (mounted) {
+                                Navigator.of(context).pop();
+                              }
+                            }
+                          : null,
                     ),
                   // Info Organizzatore e Stato
                   Row(

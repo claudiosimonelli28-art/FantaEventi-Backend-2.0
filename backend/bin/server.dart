@@ -247,7 +247,7 @@ void main() async {
   final segnalazioneCtrl = SegnalazioneController();
 
   // Health Check
-  app.get('/api/health', (Request req) => Response.ok('OK v2.6-apns'));
+  app.get('/api/health', (Request req) => Response.ok('OK v2.7-tutorial'));
 
   // Rotte Utenti
   app.post('/api/login', utenteCtrl.login);

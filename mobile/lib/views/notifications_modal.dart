@@ -624,10 +624,12 @@ class _NotificationsModalState extends State<NotificationsModal> {
               stepTag: 'Tappa 3 di 4 • Centro Notifiche',
               title: 'Ecco la tua prima Notifica!',
               description: 'La Redazione ti dà il benvenuto! Da qui gestirai gli inviti agli eventi e le chiamate al VAR. Puoi eliminare le notifiche vecchie toccando la "X" sulla card. Chiudi questo pannello con la "X" in alto per proseguire verso il tuo Profilo!',
-              onSkip: () {
-                TutorialController.instance.skipTutorial();
-                setState(() {});
-              },
+              onSkip: TutorialController.instance.canSkip
+                  ? () {
+                      TutorialController.instance.skipTutorial();
+                      setState(() {});
+                    }
+                  : null,
             ),
 
           _isLoading

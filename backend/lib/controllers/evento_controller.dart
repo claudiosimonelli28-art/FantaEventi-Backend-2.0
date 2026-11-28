@@ -572,6 +572,7 @@ class EventoController {
       final dtInizio = data['data'] != null ? DateTime.parse(data['data']) : now;
       final dtFine = data['dataFine'] != null ? DateTime.parse(data['dataFine']) : dtInizio.add(const Duration(hours: 4));
 
+      final bool isTutorialSim = data['awardXp'] == false;
       final eventoMap = {
         'titolo': titolo,
         'nome': titolo,
@@ -586,6 +587,7 @@ class EventoController {
         'creatore': propostoDa,
         'partecipanti': partecipantiConfermati,
         'invitati': invitatiFinali,
+        'isTutorial': isTutorialSim,
         'xpCreatoreAssegnati': false, // Deferito a quando l'evento parte in corso
         'penalitaFalsaTestimonianza': data['penalitaFalsaTestimonianza'] ?? -10,
         'copertinaUrl': data['copertinaUrl'] ?? '',
@@ -606,17 +608,19 @@ class EventoController {
       final res = await DbService.instance.eventiCollection.insertOne(eventoMap);
       final insertedId = res.id?.oid ?? '';
 
-      // Aggiungi voce storico al creatore senza accreditare XP (in attesa di avvio effettivo)
-      for (var uDoc in utentiDocs) {
-        if (NicknameHelper.isSame(uDoc['nickname'] ?? uDoc['username'] ?? '', propostoDa, utentiDocs)) {
-          final List<dynamic> curStorico = List.from(uDoc['storicoVoti'] ?? []);
-          curStorico.insert(0, logVoce);
-          await DbService.instance.utentiCollection.update(
-            where.id(uDoc['_id'] as ObjectId),
-            modify.set('storicoVoti', curStorico),
-          );
-          UtenteController.invalidateCache();
-          break;
+      // Aggiungi voce storico al creatore senza accreditare XP (escluso l'evento simulato del tutorial)
+      if (!isTutorialSim) {
+        for (var uDoc in utentiDocs) {
+          if (NicknameHelper.isSame(uDoc['nickname'] ?? uDoc['username'] ?? '', propostoDa, utentiDocs)) {
+            final List<dynamic> curStorico = List.from(uDoc['storicoVoti'] ?? []);
+            curStorico.insert(0, logVoce);
+            await DbService.instance.utentiCollection.update(
+              where.id(uDoc['_id'] as ObjectId),
+              modify.set('storicoVoti', curStorico),
+            );
+            UtenteController.invalidateCache();
+            break;
+          }
         }
       }
 

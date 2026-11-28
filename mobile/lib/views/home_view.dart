@@ -141,8 +141,16 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
       await Future.delayed(const Duration(milliseconds: 600));
       if (mounted) {
         final startTutorial = await GuidaRegolamentoModal.mostra(context, isFirstAccess: true);
-        if (startTutorial == true && mounted) {
+        if ((startTutorial == true || !(_viewModel.currentUser?.haVistoGuida ?? false)) && mounted) {
           _avviaTutorialGuidato();
+        }
+      }
+    } else if (mounted && !TutorialController.instance.isActive) {
+      final savedStage = await TutorialController.instance.getSavedStage();
+      if (savedStage != null && savedStage != TutorialStage.idle) {
+        await Future.delayed(const Duration(milliseconds: 700));
+        if (mounted && !TutorialController.instance.isActive) {
+          await _riprendiTutorialDaHome();
         }
       }
     }
@@ -912,6 +920,8 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
     final tutorial = TutorialController.instance;
     if (!tutorial.isActive) return null;
 
+    final skipCallback = tutorial.canSkip ? () => tutorial.skipTutorial() : null;
+
     switch (tutorial.stage) {
       case TutorialStage.step1_tap_plus:
         return InteractiveSpotlightOverlay(
@@ -922,7 +932,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           title: 'Tocca il pulsante ➕ in basso',
           description: 'Questo è l\'hub rapido delle azioni di gioco. Da qui puoi creare nuovi Eventi o proporre nuove regole Bonus & Malus.',
           onTargetTapped: () => _toggleFabMenu(),
-          onSkip: () => tutorial.skipTutorial(),
+          onSkip: skipCallback,
         );
 
       case TutorialStage.step2_tap_crea_evento:
@@ -935,9 +945,9 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           padding: 6,
           stepTag: 'Tappa 1 di 4 • Crea Evento',
           title: 'Tocca "Crea Evento"',
-          description: 'Apri la schermata per impostare il tuo primo evento di gioco e scoprire come invitare i tuoi compagni.',
+          description: 'Apri la schermata per impostare il tuo primo evento di prova e scoprire come funziona il gioco.',
           onTargetTapped: () => _apriCreaEvento(),
-          onSkip: () => tutorial.skipTutorial(),
+          onSkip: skipCallback,
         );
 
       case TutorialStage.step4_tap_event_card:
@@ -947,9 +957,9 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           padding: 4,
           stepTag: 'Tappa 2 di 4 • Entra nell\'Evento',
           title: 'Tocca la Scheda dell\'Evento!',
-          description: 'Ottimo lavoro! Il tuo evento è ora nel feed. Toccalo per aprire i dettagli, visualizzare la classifica e proporre la prima regola.',
+          description: 'Ottimo lavoro! Il tuo evento di prova è ora nel feed. Toccalo per aprire i dettagli e proporre la prima regola.',
           onTargetTapped: () => _apriPrimoEvento(),
-          onSkip: () => tutorial.skipTutorial(),
+          onSkip: skipCallback,
         );
 
       case TutorialStage.step7_view_votazioni:
@@ -964,7 +974,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           title: 'Tocca il Campanellino 🔔',
           description: 'Hai 1 notifica ufficiale! Tocca il campanellino per leggere il messaggio di benvenuto della Redazione e scoprire come gestire gli avvisi.',
           onTargetTapped: () => _apriNotifiche(),
-          onSkip: () => tutorial.skipTutorial(),
+          onSkip: skipCallback,
         );
 
       case TutorialStage.step9_tap_profile:
@@ -976,7 +986,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           title: 'Tocca il tuo Profilo 📸',
           description: 'Ci siamo quasi! Tocca il tuo profilo in alto a destra per scoprire il tuo Codice Amico, impostare la tua foto e riscuotere la ricompensa (+100 XP)!',
           onTargetTapped: () => _apriProfilo(),
-          onSkip: () => tutorial.skipTutorial(),
+          onSkip: skipCallback,
         );
 
       default:
@@ -1101,23 +1111,25 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    Center(
-                      child: TextButton(
-                        onPressed: () => TutorialController.instance.skipTutorial(),
-                        style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF94A3B8),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        child: Text(
-                          'Salta Tutorial',
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            decoration: TextDecoration.underline,
+                    if (TutorialController.instance.canSkip) ...[
+                      const SizedBox(height: 10),
+                      Center(
+                        child: TextButton(
+                          onPressed: () => TutorialController.instance.skipTutorial(),
+                          style: TextButton.styleFrom(
+                            foregroundColor: const Color(0xFF94A3B8),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          child: Text(
+                            'Salta Tutorial',
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              decoration: TextDecoration.underline,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

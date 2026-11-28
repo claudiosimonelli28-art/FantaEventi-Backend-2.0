@@ -503,6 +503,24 @@ class UtenteController {
       if (res.id is ObjectId && avatar.isNotEmpty) {
         _cachedAvatars[(res.id as ObjectId).oid] = avatar;
       }
+
+      // Crea immediatamente la Notifica Ufficiale di Benvenuto alla nascita dell'account
+      try {
+        await DbService.instance.notificheCollection.insertOne({
+          'mittente': 'Redazione FantaEventi 👑',
+          'destinatario': username,
+          'titolo': 'Benvenuto in FantaEventi! 🎉',
+          'messaggio':
+              'Ciao $username! Benvenuto nella community ufficiale di FantaEventi. Da qui riceverai tutti gli inviti ad eventi dei tuoi amici, le notifiche del VAR e gli aggiornamenti di classifica. Puoi eliminare qualsiasi notifica toccando la \'X\' in alto a destra nella card!',
+          'tipo': 'benvenuto',
+          'stato': 'in_attesa',
+          'letto': false,
+          'data': now.toIso8601String(),
+        });
+      } catch (e) {
+        print('⚠️ Errore creazione notifica di benvenuto iniziale per $username: $e');
+      }
+
       invalidateCache();
 
       print('✅ [MongoDB] NUOVO UTENTE REGISTRATO CON PASSWORD! ID: ${res.id}');
@@ -1668,6 +1686,16 @@ class UtenteController {
 
       final badge = curLiv >= 2 ? '🎓 Pioniero FantaEventi' : '🌱 Recluta FantaEventi';
 
+      final List<String> cleanedStorico = List<dynamic>.from(targetDoc['storicoVoti'] ?? [])
+          .map((e) => e.toString())
+          .where((s) => !s.toLowerCase().contains('festa di benvenuto'))
+          .toList();
+      if (shouldAward) {
+        final now = ItalianTime.now();
+        final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+        cleanedStorico.insert(0, '[${now.toIso8601String().substring(0, 10)} $timeStr] Completato Tutorial Guidato (+100 XP)');
+      }
+
       await DbService.instance.utentiCollection.update(
         where.id(uId),
         modify
@@ -1678,8 +1706,42 @@ class UtenteController {
           .set('xp', prog.xp)
           .set('xpProssimoLivello', prog.xpProssimoLivello)
           .set('xpTotali', prog.xpTotali)
+          .set('storicoVoti', cleanedStorico)
           .addToSet('badgeList', badge),
       );
+
+      // Pulizia automatica dell'evento simulato del tutorial ("Festa di Benvenuto 🎉") e relative regole di prova
+      try {
+        final allEv = await DbService.instance.eventiCollection.find().toList();
+        for (final ev in allEv) {
+          final evCreator = (ev['propostoDa'] ?? ev['creatore'] ?? '').toString().trim();
+          final evTitolo = (ev['titolo'] ?? ev['nome'] ?? '').toString().trim().toLowerCase();
+          final bool isTutorialEv = ev['isTutorial'] == true || evTitolo.contains('festa di benvenuto');
+          if (isTutorialEv && NicknameHelper.isSame(evCreator, cleanNick, uDocs)) {
+            final evObjId = ev['_id'] is ObjectId ? ev['_id'] as ObjectId : null;
+            final evIdStr = evObjId != null ? evObjId.oid : (ev['_id']?.toString() ?? '');
+            if (evObjId != null) {
+              await DbService.instance.eventiCollection.remove(where.id(evObjId));
+            }
+            if (evIdStr.isNotEmpty) {
+              final bmDocs = await DbService.instance.bonusMalusCollection.find(where.eq('eventoId', evIdStr)).toList();
+              for (final bm in bmDocs) {
+                final bmHex = bm['_id'] is ObjectId ? (bm['_id'] as ObjectId).oid : '';
+                if (bmHex.isNotEmpty) {
+                  await DbService.instance.votazioniCollection.remove(
+                    where.eq('votazioneId', bmHex).or(where.eq('bonusId', bmHex)),
+                  );
+                }
+              }
+              await DbService.instance.votazioniCollection.remove(where.eq('eventoId', evIdStr));
+              await DbService.instance.bonusMalusCollection.remove(where.eq('eventoId', evIdStr));
+              await DbService.instance.notificheCollection.remove(where.eq('eventoId', evIdStr));
+            }
+          }
+        }
+      } catch (e) {
+        print('⚠️ Notice pulizia evento tutorial per $cleanNick: $e');
+      }
 
       invalidateCache();
       final updatedDoc = await DbService.instance.utentiCollection.findOne(where.id(uId));
