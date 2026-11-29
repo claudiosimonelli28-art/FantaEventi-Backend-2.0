@@ -41,6 +41,9 @@ class TutorialController extends ChangeNotifier {
   /// Consente di saltare il tutorial SOLO quando è un ripasso volontario (mai al primo accesso di un nuovo iscritto)
   bool get canSkip => isReplay;
 
+  bool get hasUserAlreadyCompletedTutorial =>
+      ApiService().hasRedeemedTutorialLocally || (ApiService().currentUser?.haVistoGuida ?? false);
+
   String? _getUserKey() {
     final u = ApiService().currentUser;
     if (u == null) return null;
@@ -87,6 +90,12 @@ class TutorialController extends ChangeNotifier {
       return prefs.getString('tutorial_saved_event_id_$userKey');
     } catch (_) {}
     return null;
+  }
+
+  Future<void> clearSavedState() async {
+    _stage = TutorialStage.idle;
+    tutorialCreatedEventId = null;
+    await _persistState();
   }
 
   void startTutorial({bool? isReplay}) {

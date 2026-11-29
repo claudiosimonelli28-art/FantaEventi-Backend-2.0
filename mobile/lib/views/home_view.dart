@@ -146,11 +146,17 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
         }
       }
     } else if (mounted && !TutorialController.instance.isActive) {
-      final savedStage = await TutorialController.instance.getSavedStage();
-      if (savedStage != null && savedStage != TutorialStage.idle) {
-        await Future.delayed(const Duration(milliseconds: 700));
-        if (mounted && !TutorialController.instance.isActive) {
-          await _riprendiTutorialDaHome();
+      if (TutorialController.instance.hasUserAlreadyCompletedTutorial) {
+        await TutorialController.instance.clearSavedState();
+      } else {
+        final savedStage = await TutorialController.instance.getSavedStage();
+        if (savedStage != null && savedStage != TutorialStage.idle) {
+          await Future.delayed(const Duration(milliseconds: 700));
+          if (mounted &&
+              !TutorialController.instance.isActive &&
+              !TutorialController.instance.hasUserAlreadyCompletedTutorial) {
+            await _riprendiTutorialDaHome();
+          }
         }
       }
     }
