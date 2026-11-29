@@ -3799,6 +3799,21 @@ class _ProfileViewState extends State<ProfileView> {
                     testBody: 'Cloud ti ha invitato ad una nuova sfida FantaEventi!',
                     onStateChanged: () => setSoundModalState(() {}),
                   ),
+                  const SizedBox(height: 12),
+
+                  // 7. GENERALI (Ultimi 10 minuti, Evento concluso e tutti gli altri avvisi)
+                  _buildSoundChannelCard(
+                    title: 'Generali',
+                    badge: 'GENERALI',
+                    badgeColor: const Color(0xFF0EA5E9),
+                    subtitle: 'Tutti gli altri tipi di notifiche',
+                    icon: Icons.notifications_active_rounded,
+                    iconColor: const Color(0xFF38BDF8),
+                    channelId: 'fantaeventi_general',
+                    testTitle: '⏳ Ultimi 10 Minuti di Evento!',
+                    testBody: 'Affrettati a fare più bonus possibili ed evita i malus per scalare la classifica!',
+                    onStateChanged: () => setSoundModalState(() {}),
+                  ),
                   const SizedBox(height: 22),
 
                   // Tasto impostazioni generali app

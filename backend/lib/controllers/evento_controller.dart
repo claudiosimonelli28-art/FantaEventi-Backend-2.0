@@ -11,7 +11,689 @@ import '../utils/italian_time.dart';
 import '../utils/nickname_helper.dart';
 import 'utente_controller.dart';
 
+class _ProcessedEventRecord {
+  final Map<String, dynamic> doc;
+  final String stato;
+  final String creatorNick;
+  final List<String> cleanPart;
+  final List<String> cleanInv;
+  final List<String> cleanRifiutati;
+  final List<String> rawRifiutati;
+  final DateTime dtStart;
+  final DateTime dtEnd;
+  final bool isConcluso;
+
+  const _ProcessedEventRecord({
+    required this.doc,
+    required this.stato,
+    required this.creatorNick,
+    required this.cleanPart,
+    required this.cleanInv,
+    required this.cleanRifiutati,
+    required this.rawRifiutati,
+    required this.dtStart,
+    required this.dtEnd,
+    required this.isConcluso,
+  });
+}
+
 class EventoController {
+  static Future<void> _lifecycleQueue = Future.value();
+
+  /// Esegue in modo serializzato (senza race condition tra il Timer Always-On e GET /api/eventi)
+  /// tutte le transizioni di stato degli eventi, il calcolo finale dei titoli/premi e l'invio
+  /// delle notifiche automatiche (-10 minuti e conclusione evento).
+  static Future<({List<_ProcessedEventRecord> records, List<Map<String, dynamic>> utentiDocs})> _runSerializedLifecycleSync() {
+    final completer = Completer<({List<_ProcessedEventRecord> records, List<Map<String, dynamic>> utentiDocs})>();
+    final prev = _lifecycleQueue;
+    _lifecycleQueue = completer.future.then((_) {}, onError: (_) {});
+
+    return () async {
+      try {
+        await prev;
+      } catch (_) {}
+      try {
+        final res = await _executeLifecycleSync();
+        completer.complete(res);
+        return res;
+      } catch (e, st) {
+        completer.completeError(e, st);
+        rethrow;
+      }
+    }();
+  }
+
+  /// Entry-point pubblico per lo scheduler periodico del server (Render Always-On)
+  static Future<void> runBackgroundLifecycleTick() async {
+    await _runSerializedLifecycleSync();
+  }
+
+  static Future<({List<_ProcessedEventRecord> records, List<Map<String, dynamic>> utentiDocs})> _executeLifecycleSync() async {
+    final now = ItalianTime.now();
+    final docs = await DbService.instance.eventiCollection.find().toList();
+    final utentiDocs = await UtenteController.getCachedUtentiDocs();
+    final List<_ProcessedEventRecord> records = [];
+
+    for (var d in docs) {
+      final evId = d['_id'] is ObjectId ? (d['_id'] as ObjectId) : null;
+      final titolo = (d['titolo'] ?? d['nome'] ?? 'Evento').toString().trim();
+      final bool isTutorialEv = d['isTutorial'] == true ||
+          titolo.toLowerCase().contains('festa di benvenuto');
+
+      final dtStart = d['data'] is DateTime
+          ? d['data'] as DateTime
+          : (d['data'] != null ? DateTime.tryParse(d['data'].toString()) ?? now : now);
+      final dtEnd = d['dataFine'] is DateTime
+          ? d['dataFine'] as DateTime
+          : (d['dataFine'] != null ? DateTime.tryParse(d['dataFine'].toString()) ?? dtStart.add(const Duration(hours: 4)) : dtStart.add(const Duration(hours: 4)));
+
+      final rawCreator = (d['propostoDa'] ?? d['creatore'] ?? '').toString().trim();
+      final creatorNick = NicknameHelper.resolve(rawCreator, utentiDocs);
+
+      final rawPart = (d['partecipanti'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
+      final cleanPart = rawPart.map((p) => NicknameHelper.resolve(p, utentiDocs)).toList();
+
+      final rawInv = (d['invitati'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
+      final rawRifiutati = (d['rifiutati'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
+      final cleanRifiutati = rawRifiutati
+          .where((r) => r.isNotEmpty)
+          .map((r) => NicknameHelper.resolve(r, utentiDocs))
+          .toSet()
+          .toList();
+      final cleanInv = rawInv
+          .map((i) => NicknameHelper.resolve(i, utentiDocs))
+          .where((i) => !rawRifiutati.any((r) => NicknameHelper.isSame(r, i, utentiDocs)))
+          .toList();
+
+      final List<String> destinatariConfermati = [];
+      for (final p in cleanPart) {
+        final pTrim = p.trim();
+        if (pTrim.isEmpty) continue;
+        if (cleanRifiutati.any((r) => NicknameHelper.isSame(r, pTrim, utentiDocs))) continue;
+        if (!destinatariConfermati.any((x) => NicknameHelper.isSame(x, pTrim, utentiDocs))) {
+          destinatariConfermati.add(pTrim);
+        }
+      }
+
+      final bool haAltriPartecipanti = cleanPart.any((p) => p.isNotEmpty && !NicknameHelper.isSame(p, creatorNick, utentiDocs));
+      String stato = (d['stato'] ?? 'in_programma').toString().toLowerCase();
+
+      // 1. Logica di Transizione & Anti-farming
+      if (stato == 'annullato') {
+        // Rimane annullato
+      } else if (now.isAfter(dtEnd)) {
+        if (!haAltriPartecipanti && d['xpCreatoreAssegnati'] != true) {
+          if (evId != null) {
+            stato = 'annullato';
+            d['stato'] = 'annullato';
+            await DbService.instance.eventiCollection.update(
+              where.id(evId),
+              modify.set('stato', 'annullato').set('xpCreatoreAssegnati', false),
+            );
+          }
+        } else if (stato != 'concluso' && evId != null) {
+          stato = 'concluso';
+          d['stato'] = 'concluso';
+          await DbService.instance.eventiCollection.update(
+            where.id(evId),
+            modify.set('stato', 'concluso'),
+          );
+        }
+      } else if (now.isAfter(dtStart)) {
+        if (!haAltriPartecipanti) {
+          // Orario di inizio scattato ma nessun altro partecipante oltre l'organizzatore: l'evento si annulla!
+          if (stato != 'annullato' && evId != null) {
+            stato = 'annullato';
+            d['stato'] = 'annullato';
+            await DbService.instance.eventiCollection.update(
+              where.id(evId),
+              modify.set('stato', 'annullato').set('xpCreatoreAssegnati', false),
+            );
+          }
+        } else {
+          if (stato != 'in_corso' && evId != null && d['xpCreatoreAssegnati'] == true) {
+            await DbService.instance.eventiCollection.update(
+              where.id(evId),
+              modify.set('stato', 'in_corso'),
+            );
+          }
+          stato = 'in_corso';
+          d['stato'] = 'in_corso';
+          // Accredito +100 XP una tantum al creatore solo quando l'evento parte regolarmente con amici
+          if (d['xpCreatoreAssegnati'] != true && evId != null) {
+            await DbService.instance.eventiCollection.update(
+              where.id(evId),
+              modify.set('stato', 'in_corso').set('xpCreatoreAssegnati', true),
+            );
+            d['xpCreatoreAssegnati'] = true;
+
+            final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+            final logVoce = '[${now.toIso8601String().substring(0, 10)} $timeStr] 🏆 Evento "$titolo" avviato con successo (+100 XP)';
+
+            for (var uDoc in utentiDocs) {
+              if (NicknameHelper.isSame(uDoc['nickname'] ?? uDoc['username'] ?? '', creatorNick, utentiDocs)) {
+                final curXp = (uDoc['xp'] as num?)?.toInt() ?? 0;
+                final curLiv = (uDoc['livello'] as num?)?.toInt() ?? 1;
+                final curTot = (uDoc['xpTotali'] as num?)?.toInt() ?? XpProgression.calcolaXpTotaliDaLivello(curLiv, curXp);
+                final prog = XpProgression.aggiungiXp(
+                  livelloAttuale: curLiv,
+                  xpLivelloAttuale: curXp,
+                  deltaXp: 100,
+                  xpTotaliAttuali: curTot,
+                );
+
+                final List<dynamic> curStorico = List.from(uDoc['storicoVoti'] ?? []);
+                curStorico.insert(0, logVoce);
+
+                await DbService.instance.utentiCollection.update(
+                  where.id(uDoc['_id'] as ObjectId),
+                  modify
+                    .set('xp', prog.xp)
+                    .set('livello', prog.livello)
+                    .set('xpProssimoLivello', prog.xpProssimoLivello)
+                    .set('xpTotali', prog.xpTotali)
+                    .set('storicoVoti', curStorico),
+                );
+                UtenteController.invalidateCache();
+                break;
+              }
+            }
+          }
+
+          // 1b. Avviso "Rush Finale" (-10 minuti alla fine dell'evento) per tutti i partecipanti confermati
+          final int remainingSec = dtEnd.difference(now).inSeconds;
+          final int totalMinutes = dtEnd.difference(dtStart).inMinutes;
+          if (!isTutorialEv &&
+              haAltriPartecipanti &&
+              evId != null &&
+              d['notificaDieciMinInviata'] != true &&
+              totalMinutes >= 12 &&
+              remainingSec <= 600 &&
+              remainingSec > 60 &&
+              destinatariConfermati.isNotEmpty) {
+            try {
+              await DbService.instance.eventiCollection.update(
+                where.id(evId),
+                modify.set('notificaDieciMinInviata', true),
+              );
+              d['notificaDieciMinInviata'] = true;
+
+              final evIdStr = evId.oid;
+              final evTitolo = titolo.isNotEmpty ? titolo : 'Evento Fanta';
+              final nowIso = now.toIso8601String();
+              for (final dest in destinatariConfermati) {
+                await DbService.instance.notificheCollection.insert({
+                  'mittente': 'Regia FantaEventi ⏳',
+                  'destinatario': dest,
+                  'titolo': '⏳ Ultimi 10 minuti: $evTitolo!',
+                  'messaggio': 'L\'evento "$evTitolo" sta per finire! Affrettati a fare più bonus possibili ed evita di prendere malus per scalare la classifica!',
+                  'eventoId': evIdStr,
+                  'tipo': 'evento_in_scadenza',
+                  'stato': 'consegnato',
+                  'letto': false,
+                  'data': nowIso,
+                });
+              }
+
+              unawaited(
+                FcmService.instance.inviaPushAUtenti(
+                  destinatariConfermati,
+                  titolo: '⏳ Ultimi 10 minuti: $evTitolo!',
+                  messaggio: 'Affrettati a fare più bonus possibili ed evita i malus per scalare la classifica!',
+                  data: {
+                    'tipo': 'evento_in_scadenza',
+                    'eventoId': evIdStr,
+                  },
+                ),
+              );
+            } catch (e) {
+              print('⚠️ Errore invio notifica -10 min ($evId): $e');
+            }
+          }
+        }
+      }
+
+      // Auto-eliminazione definitiva dal feed e dal DB dopo 5 giorni dalla conclusione
+      final bool isConcluso = stato != 'annullato' && (now.isAfter(dtEnd) || stato == 'concluso');
+      if (isConcluso && now.difference(dtEnd).inDays >= 5) {
+        if (evId != null) {
+          try {
+            final evIdStr = evId.oid;
+            await DbService.instance.eventiCollection.remove(where.id(evId));
+            final bmDocs = await DbService.instance.bonusMalusCollection.find(where.eq('eventoId', evIdStr)).toList();
+            for (var bm in bmDocs) {
+              final bmId = bm['_id'] is ObjectId
+                  ? (bm['_id'] as ObjectId).oid
+                  : (bm['_id']?.toString() ?? '');
+              if (bmId.isNotEmpty) {
+                await DbService.instance.votazioniCollection.remove(
+                  where.eq('votazioneId', bmId).or(where.eq('bonusId', bmId)),
+                );
+              }
+            }
+            await DbService.instance.votazioniCollection.remove(where.eq('eventoId', evIdStr));
+            await DbService.instance.bonusMalusCollection.remove(where.eq('eventoId', evIdStr));
+            await DbService.instance.notificheCollection.remove(where.eq('eventoId', evIdStr));
+          } catch (e) {
+            print('⚠️ Errore auto-eliminazione evento scaduto ($evId): $e');
+          }
+        }
+        continue;
+      }
+
+      final bool wasAlreadyFinalizedBefore =
+          d['badgeVincitoreAssegnato'] == true && d['titoliAssegnati'] == true;
+
+      // Se l'evento è appena finito (negli ultimi 5 giorni), assegna premi/badge/titoli una sola volta
+      if (isConcluso && (d['badgeVincitoreAssegnato'] != true || d['titoliAssegnati'] != true)) {
+        try {
+          final evTitolo = titolo.isNotEmpty ? titolo : 'Evento Fanta';
+          final evIdStr = evId?.oid ?? (d['_id']?.toString() ?? d['id']?.toString() ?? '');
+          final dateStr = '${dtEnd.day.toString().padLeft(2, '0')}/${dtEnd.month.toString().padLeft(2, '0')}/${dtEnd.year}';
+          final partBadge = '🎉 Partecipato a "$evTitolo" ($dateStr)';
+
+          final bmList = await DbService.instance.bonusMalusCollection.find(
+            where.eq('eventoId', evIdStr).or(where.eq('eventoId', evTitolo)),
+          ).toList();
+          final allVotazioni = await DbService.instance.votazioniCollection.find().toList();
+          final uDocs = await UtenteController.getCachedUtentiDocs(forceRefresh: true);
+
+          final Map<String, int> punteggi = {for (var p in cleanPart) p: 0};
+          final Map<String, int> malusPerUtente = {for (var p in cleanPart) p.trim().toLowerCase(): 0};
+          final Map<String, int> attivitaPerUtente = {for (var p in cleanPart) p.trim().toLowerCase(): 0};
+          final Map<String, int> azioniTotaliPerUtente = {for (var p in cleanPart) p.trim().toLowerCase(): 0};
+
+          String? findPartKeyLower(String rawUser) {
+            final resolved = NicknameHelper.resolve(rawUser, uDocs).trim().toLowerCase();
+            if (attivitaPerUtente.containsKey(resolved)) return resolved;
+            for (var k in attivitaPerUtente.keys) {
+              if (NicknameHelper.isSame(k, rawUser, uDocs)) return k;
+            }
+            return null;
+          }
+
+          String? findPunteggiKey(String rawUser) {
+            final resolved = NicknameHelper.resolve(rawUser, uDocs);
+            if (punteggi.containsKey(resolved)) return resolved;
+            for (var k in punteggi.keys) {
+              if (NicknameHelper.isSame(k, rawUser, uDocs)) return k;
+            }
+            return null;
+          }
+
+          final Set<String> bmIds = {};
+          for (var bm in bmList) {
+            final bmIdStr = (bm['_id'] is ObjectId
+                    ? (bm['_id'] as ObjectId).oid
+                    : (bm['_id']?.toString() ?? bm['id']?.toString() ?? ''))
+                .toLowerCase();
+            if (bmIdStr.isNotEmpty) bmIds.add(bmIdStr);
+            final nomeBm = (bm['nome'] ?? bm['titolo'] ?? '').toString().toLowerCase();
+            if (nomeBm.isNotEmpty) bmIds.add(nomeBm);
+
+            final bool isVarSanzione = (bm['categoria'] ?? '').toString().toUpperCase() == 'VAR' ||
+                nomeBm.contains('falsa testimonianza') ||
+                (bm['descrizione'] ?? '').toString().toLowerCase().contains('sanzione per denuncia');
+
+            final prop = (bm['propostoDa'] ?? '').toString().trim();
+            final propKey = prop.isNotEmpty ? findPartKeyLower(prop) : null;
+            if (!isVarSanzione && propKey != null) {
+              attivitaPerUtente[propKey] = (attivitaPerUtente[propKey] ?? 0) + 1;
+              azioniTotaliPerUtente[propKey] = (azioniTotaliPerUtente[propKey] ?? 0) + 1;
+            }
+
+            final ass = (bm['assegnatoA'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
+            final pt = (bm['punti'] as num?)?.toInt() ?? 0;
+            final bool approvato = bm['approvato'] == true || bm['stato'] == 'approvato';
+
+            for (var u in ass) {
+              final uLowerKey = findPartKeyLower(u);
+              if (uLowerKey != null) {
+                azioniTotaliPerUtente[uLowerKey] = (azioniTotaliPerUtente[uLowerKey] ?? 0) + 1;
+              }
+              if (approvato) {
+                final pKey = findPunteggiKey(u) ?? NicknameHelper.resolve(u, uDocs);
+                punteggi[pKey] = (punteggi[pKey] ?? 0) + pt;
+                if (pt < 0 && uLowerKey != null) {
+                  malusPerUtente[uLowerKey] = (malusPerUtente[uLowerKey] ?? 0) + pt.abs();
+                }
+              }
+            }
+          }
+
+          for (var v in allVotazioni) {
+            final vEvId = (v['eventoId'] ?? v['bonusMalus']?['eventoId'] ?? '').toString().trim().toLowerCase();
+            final vBonusId = (v['bonusId'] ?? v['votazioneId'] ?? '').toString().trim().toLowerCase();
+            final vBonusTit = (v['bonusTitolo'] ?? '').toString().trim().toLowerCase();
+
+            final bool isForThisEvent =
+                (vEvId.isNotEmpty && (vEvId == evIdStr.toLowerCase() || vEvId == evTitolo.toLowerCase())) ||
+                (vBonusId.isNotEmpty && bmIds.contains(vBonusId)) ||
+                (vBonusTit.isNotEmpty && bmIds.contains(vBonusTit));
+
+            if (!isForThisEvent) continue;
+
+            if (v['utente'] != null) {
+              final voterKey = findPartKeyLower(v['utente'].toString());
+              if (voterKey != null) {
+                attivitaPerUtente[voterKey] = (attivitaPerUtente[voterKey] ?? 0) + 1;
+                azioniTotaliPerUtente[voterKey] = (azioniTotaliPerUtente[voterKey] ?? 0) + 1;
+              }
+            } else if (v['votiUtenti'] is Map) {
+              final votiMap = v['votiUtenti'] as Map;
+              for (var voter in votiMap.keys) {
+                final voterKey = findPartKeyLower(voter.toString());
+                if (voterKey != null) {
+                  attivitaPerUtente[voterKey] = (attivitaPerUtente[voterKey] ?? 0) + 1;
+                  azioniTotaliPerUtente[voterKey] = (azioniTotaliPerUtente[voterKey] ?? 0) + 1;
+                }
+              }
+            }
+          }
+
+          bool usersUpdated = false;
+          final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+
+          // 1. Assegna badge al 1° in classifica
+          String? vincitoreNick;
+          if (punteggi.isNotEmpty) {
+            final sorted = punteggi.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+            vincitoreNick = NicknameHelper.resolve(sorted.first.key, uDocs);
+            final badgeMap = {
+              'titolo': '🏆 Vincitore Evento',
+              'evento': evTitolo,
+              'punti': sorted.first.value,
+              'data': now.toIso8601String(),
+            };
+
+            for (var uDoc in uDocs) {
+              final uNick = (uDoc['nickname'] ?? uDoc['username'] ?? uDoc['nome'] ?? '').toString();
+              if (NicknameHelper.isSame(uNick, vincitoreNick, uDocs)) {
+                final List<dynamic> currentBadgeVincitore = List.from(uDoc['badgeVincitore'] ?? []);
+                if (!currentBadgeVincitore.any((b) => b is Map && b['evento'] == badgeMap['evento'])) {
+                  currentBadgeVincitore.add(badgeMap);
+                  final List<dynamic> currentStorico = List.from(uDoc['storicoVoti'] ?? []);
+                  final logVoce = '[${now.toIso8601String().substring(0, 10)} $timeStr] 🏆 Vincitore dell\'evento "$evTitolo" (+${sorted.first.value} PT)';
+                  currentStorico.insert(0, logVoce);
+                  await DbService.instance.utentiCollection.update(
+                    where.id(uDoc['_id'] as ObjectId),
+                    modify
+                      .set('badgeVincitore', currentBadgeVincitore)
+                      .set('storicoVoti', currentStorico),
+                  );
+                  usersUpdated = true;
+                }
+              }
+            }
+          }
+
+          // 2. Assegna Badge Partecipazione a TUTTI i partecipanti
+          for (var part in cleanPart) {
+            for (var uDoc in uDocs) {
+              final uNick = (uDoc['nickname'] ?? uDoc['username'] ?? uDoc['nome'] ?? '').toString();
+              if (NicknameHelper.isSame(uNick, part, uDocs)) {
+                final List<dynamic> currentBadgeList = List.from(uDoc['badgeList'] ?? []);
+                if (!currentBadgeList.any((b) => b.toString().contains(evTitolo))) {
+                  currentBadgeList.add(partBadge);
+                  await DbService.instance.utentiCollection.update(
+                    where.id(uDoc['_id'] as ObjectId),
+                    modify.set('badgeList', currentBadgeList),
+                  );
+                  usersUpdated = true;
+                }
+              }
+            }
+          }
+
+          // 3. Assegnazione Titoli Permanenti della Bacheca (Re dei Malus, L'Avvocato, Fantasma, Lo Sbirro, Il Giustiziere)
+          if (d['titoliAssegnati'] != true) {
+            int maxMalus = 0;
+            String? bestMalusUser;
+            malusPerUtente.forEach((k, v) {
+              if (v > maxMalus) {
+                maxMalus = v;
+                bestMalusUser = NicknameHelper.resolve(k, uDocs);
+              }
+            });
+
+            int maxAtt = 0;
+            String? bestGiudiceUser;
+            attivitaPerUtente.forEach((k, v) {
+              if (v > maxAtt) {
+                maxAtt = v;
+                bestGiudiceUser = NicknameHelper.resolve(k, uDocs);
+              }
+            });
+
+            String? bestFantasmaUser;
+            int minAzioni = 0;
+            if (cleanPart.length > 1) {
+              int lowestAz = 999999;
+              for (var p in cleanPart) {
+                if (vincitoreNick != null && NicknameHelper.isSame(p, vincitoreNick, uDocs)) continue;
+                final pNorm = p.trim().toLowerCase();
+                final az = azioniTotaliPerUtente[pNorm] ?? 0;
+                if (az < lowestAz) {
+                  lowestAz = az;
+                  minAzioni = az;
+                  bestFantasmaUser = NicknameHelper.resolve(p, uDocs);
+                }
+              }
+            }
+
+            // Auto-scadenza richieste VAR pendenti ed eliminazione foto
+            if (evIdStr.isNotEmpty) {
+              try {
+                await DbService.instance.richiesteVarCollection.update(
+                  where.eq('eventoId', evIdStr).and(where.eq('stato', 'in_attesa')),
+                  modify.set('stato', 'scaduta').unset('fotoBase64'),
+                  multiUpdate: true,
+                );
+                await DbService.instance.richiesteVarCollection.update(
+                  where.eq('eventoId', evIdStr),
+                  modify.unset('fotoBase64'),
+                  multiUpdate: true,
+                );
+              } catch (_) {}
+            }
+
+            // Calcolo Lo Sbirro e Il Giustiziere per questo evento
+            final Map<String, int> sbirroPerUtente = {};
+            final Map<String, int> giustizierePerUtente = {};
+            if (evIdStr.isNotEmpty) {
+              try {
+                final varDocs = await DbService.instance.richiesteVarCollection
+                    .find(where.eq('eventoId', evIdStr))
+                    .toList();
+                for (var r in varDocs) {
+                  final tipo = (r['tipo'] ?? '').toString().toLowerCase();
+                  final req = NicknameHelper.resolve((r['richiedente'] ?? '').toString(), uDocs);
+                  if (req.isEmpty) continue;
+                  if (r['stato'] == 'approvata') {
+                    giustizierePerUtente[req] = (giustizierePerUtente[req] ?? 0) + 1;
+                  }
+                  if (tipo == 'malus') {
+                    sbirroPerUtente[req] = (sbirroPerUtente[req] ?? 0) + 1;
+                  }
+                }
+              } catch (_) {}
+            }
+
+            int maxSbirro = 0;
+            String? bestSbirroUser;
+            sbirroPerUtente.forEach((k, v) {
+              if (v > maxSbirro) {
+                maxSbirro = v;
+                bestSbirroUser = k;
+              }
+            });
+
+            int maxGiustiziere = 0;
+            String? bestGiustiziereUser;
+            giustizierePerUtente.forEach((k, v) {
+              if (v > maxGiustiziere) {
+                maxGiustiziere = v;
+                bestGiustiziereUser = k;
+              }
+            });
+
+            for (var uDoc in uDocs) {
+              final uId = uDoc['_id'] as ObjectId;
+              final uNick = (uDoc['nickname'] ?? uDoc['username'] ?? uDoc['nome'] ?? '').toString();
+              var mod = modify;
+              bool shouldUpdate = false;
+
+              if (bestMalusUser != null && NicknameHelper.isSame(uNick, bestMalusUser!, uDocs) && maxMalus > 0) {
+                final cur = (uDoc['countReMalus'] as num?)?.toInt() ?? 0;
+                mod = mod.set('countReMalus', cur + 1);
+                shouldUpdate = true;
+              }
+              if (bestGiudiceUser != null && NicknameHelper.isSame(uNick, bestGiudiceUser!, uDocs) && maxAtt > 0) {
+                final cur = (uDoc['countGiudice'] as num?)?.toInt() ?? (uDoc['countAvvocato'] as num?)?.toInt() ?? 0;
+                mod = mod.set('countGiudice', cur + 1).set('countAvvocato', cur + 1);
+                shouldUpdate = true;
+              }
+              if (bestFantasmaUser != null && NicknameHelper.isSame(uNick, bestFantasmaUser, uDocs)) {
+                final cur = (uDoc['countFantasma'] as num?)?.toInt() ?? 0;
+                mod = mod.set('countFantasma', cur + 1);
+                shouldUpdate = true;
+              }
+              if (bestSbirroUser != null && NicknameHelper.isSame(uNick, bestSbirroUser!, uDocs) && maxSbirro > 0) {
+                final cur = (uDoc['countSbirro'] as num?)?.toInt() ?? 0;
+                mod = mod.set('countSbirro', cur + 1);
+                shouldUpdate = true;
+              }
+              if (bestGiustiziereUser != null && NicknameHelper.isSame(uNick, bestGiustiziereUser!, uDocs) && maxGiustiziere > 0) {
+                final cur = (uDoc['countGiustiziere'] as num?)?.toInt() ?? 0;
+                mod = mod.set('countGiustiziere', cur + 1);
+                shouldUpdate = true;
+              }
+
+              if (shouldUpdate) {
+                await DbService.instance.utentiCollection.update(where.id(uId), mod);
+                usersUpdated = true;
+              }
+            }
+
+            final Map<String, dynamic> titoliMap = {
+              'campione': vincitoreNick,
+              'campionePunti': (vincitoreNick != null ? (punteggi[vincitoreNick] ?? 0) : 0),
+              if (bestMalusUser != null && maxMalus > 0) ...{
+                'reMalus': bestMalusUser,
+                'reMalusPunti': maxMalus,
+              },
+              if (bestGiudiceUser != null && maxAtt > 0) ...{
+                'avvocato': bestGiudiceUser,
+                'avvocatoAzioni': maxAtt,
+              },
+              if (bestFantasmaUser != null) ...{
+                'fantasma': bestFantasmaUser,
+                'fantasmaAzioni': minAzioni,
+              },
+              if (bestSbirroUser != null && maxSbirro > 0) ...{
+                'sbirro': bestSbirroUser,
+                'sbirroDenunce': maxSbirro,
+              },
+              if (bestGiustiziereUser != null && maxGiustiziere > 0) ...{
+                'giustiziere': bestGiustiziereUser,
+                'giustiziereApprovate': maxGiustiziere,
+              },
+            };
+
+            d['badgeVincitoreAssegnato'] = true;
+            d['titoliAssegnati'] = true;
+            d['titoliVincitori'] = titoliMap;
+            d['stato'] = 'concluso';
+
+            if (evId != null) {
+              await DbService.instance.eventiCollection.update(
+                where.id(evId),
+                modify
+                  .set('badgeVincitoreAssegnato', true)
+                  .set('titoliAssegnati', true)
+                  .set('titoliVincitori', titoliMap)
+                  .set('stato', 'concluso'),
+              );
+            }
+          }
+
+          if (usersUpdated) {
+            UtenteController.invalidateCache();
+          }
+        } catch (errPremi) {
+          print('⚠️ Errore calcolo fine evento ($evId): $errPremi');
+        }
+      }
+
+      // Notifica indipendente di conclusione evento (inviata una sola volta e solo per eventi appena terminati)
+      if (isConcluso && d['notificaFineInviata'] != true && evId != null) {
+        try {
+          await DbService.instance.eventiCollection.update(
+            where.id(evId),
+            modify.set('notificaFineInviata', true),
+          );
+          d['notificaFineInviata'] = true;
+
+          final bool isRecentConclusion = now.difference(dtEnd).inMinutes <= 20;
+          if (!wasAlreadyFinalizedBefore &&
+              isRecentConclusion &&
+              haAltriPartecipanti &&
+              !isTutorialEv &&
+              destinatariConfermati.isNotEmpty) {
+            final evIdStr = evId.oid;
+            final evTitolo = titolo.isNotEmpty ? titolo : 'Evento Fanta';
+            final nowIso = now.toIso8601String();
+            for (final dest in destinatariConfermati) {
+              await DbService.instance.notificheCollection.insert({
+                'mittente': 'Regia FantaEventi 🏁',
+                'destinatario': dest,
+                'titolo': '🏁 Evento Concluso: $evTitolo!',
+                'messaggio': 'L\'evento "$evTitolo" è ufficialmente terminato! Vai subito a scoprire la classifica finale, il podio e tutti i titoli assegnati!',
+                'eventoId': evIdStr,
+                'tipo': 'evento_concluso',
+                'stato': 'consegnato',
+                'letto': false,
+                'data': nowIso,
+              });
+            }
+
+            unawaited(
+              FcmService.instance.inviaPushAUtenti(
+                destinatariConfermati,
+                titolo: '🏁 Evento Concluso: $evTitolo!',
+                messaggio: 'L\'evento "$evTitolo" è terminato! Vai a vedere la classifica finale e i titoli!',
+                data: {
+                  'tipo': 'evento_concluso',
+                  'eventoId': evIdStr,
+                },
+              ),
+            );
+          }
+        } catch (e) {
+          print('⚠️ Errore invio notifica conclusione evento ($evId): $e');
+        }
+      }
+
+      records.add(
+        _ProcessedEventRecord(
+          doc: d,
+          stato: stato,
+          creatorNick: creatorNick,
+          cleanPart: cleanPart,
+          cleanInv: cleanInv,
+          cleanRifiutati: cleanRifiutati,
+          rawRifiutati: rawRifiutati,
+          dtStart: dtStart,
+          dtEnd: dtEnd,
+          isConcluso: isConcluso,
+        ),
+      );
+    }
+
+    final latestUtentiDocs = await UtenteController.getCachedUtentiDocs();
+    return (records: records, utentiDocs: latestUtentiDocs);
+  }
+
   // GET /api/eventi
   Future<Response> getEventi(Request request) async {
     try {
@@ -20,506 +702,42 @@ class EventoController {
       final utenteRichiedente = queryUtente.isNotEmpty
           ? queryUtente
           : (AuthTokenHelper.getVerifiedNickname(request) ?? '');
-      final docs = await DbService.instance.eventiCollection.find().toList();
-      final utentiDocs = await UtenteController.getCachedUtentiDocs();
 
+      final syncResult = await _runSerializedLifecycleSync();
+      final utentiDocs = syncResult.utentiDocs;
       final List<Map<String, dynamic>> resultList = [];
 
-      for (var d in docs) {
-        final evId = d['_id'] is ObjectId ? (d['_id'] as ObjectId) : null;
-        final titolo = (d['titolo'] ?? d['nome'] ?? 'Evento').toString().trim();
-        final dtStart = d['data'] is DateTime
-            ? d['data'] as DateTime
-            : (d['data'] != null ? DateTime.tryParse(d['data'].toString()) ?? now : now);
-        final dtEnd = d['dataFine'] is DateTime
-            ? d['dataFine'] as DateTime
-            : (d['dataFine'] != null ? DateTime.tryParse(d['dataFine'].toString()) ?? dtStart.add(const Duration(hours: 4)) : dtStart.add(const Duration(hours: 4)));
-
-        final rawCreator = (d['propostoDa'] ?? d['creatore'] ?? '').toString().trim();
-        final creatorNick = NicknameHelper.resolve(rawCreator, utentiDocs);
-
-        final rawPart = (d['partecipanti'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
-        final cleanPart = rawPart.map((p) => NicknameHelper.resolve(p, utentiDocs)).toList();
-
-        final rawInv = (d['invitati'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
-        final rawRifiutati = (d['rifiutati'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
-        final cleanRifiutati = rawRifiutati
-            .where((r) => r.isNotEmpty)
-            .map((r) => NicknameHelper.resolve(r, utentiDocs))
-            .toSet()
-            .toList();
-        final cleanInv = rawInv
-            .map((i) => NicknameHelper.resolve(i, utentiDocs))
-            .where((i) => !rawRifiutati.any((r) => NicknameHelper.isSame(r, i, utentiDocs)))
-            .toList();
-
-        final bool haAltriPartecipanti = cleanPart.any((p) => p.isNotEmpty && !NicknameHelper.isSame(p, creatorNick, utentiDocs));
-        String stato = (d['stato'] ?? 'in_programma').toString().toLowerCase();
-
-        // 1. Logica di Transizione & Anti-farming
-        if (stato == 'annullato') {
-          // Rimane annullato
-        } else if (now.isAfter(dtEnd)) {
-          if (stato != 'concluso' && evId != null) {
-            stato = 'concluso';
-            await DbService.instance.eventiCollection.update(
-              where.id(evId),
-              modify.set('stato', 'concluso'),
-            );
-          }
-        } else if (now.isAfter(dtStart)) {
-          if (!haAltriPartecipanti) {
-            // Orario di inizio scattato ma nessun altro partecipante oltre l'organizzatore: l'evento si annulla!
-            if (stato != 'annullato' && evId != null) {
-              stato = 'annullato';
-              await DbService.instance.eventiCollection.update(
-                where.id(evId),
-                modify.set('stato', 'annullato').set('xpCreatoreAssegnati', false),
-              );
-            }
-          } else {
-            stato = 'in_corso';
-            // Accredito +100 XP una tantum al creatore solo quando l'evento parte regolarmente con amici
-            if (d['xpCreatoreAssegnati'] != true && evId != null) {
-              await DbService.instance.eventiCollection.update(
-                where.id(evId),
-                modify.set('stato', 'in_corso').set('xpCreatoreAssegnati', true),
-              );
-              d['xpCreatoreAssegnati'] = true;
-
-              final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-              final logVoce = '[${now.toIso8601String().substring(0, 10)} $timeStr] 🏆 Evento "$titolo" avviato con successo (+100 XP)';
-
-              for (var uDoc in utentiDocs) {
-                if (NicknameHelper.isSame(uDoc['nickname'] ?? uDoc['username'] ?? '', creatorNick, utentiDocs)) {
-                  final curXp = (uDoc['xp'] as num?)?.toInt() ?? 0;
-                  final curLiv = (uDoc['livello'] as num?)?.toInt() ?? 1;
-                  final curTot = (uDoc['xpTotali'] as num?)?.toInt() ?? XpProgression.calcolaXpTotaliDaLivello(curLiv, curXp);
-                  final prog = XpProgression.aggiungiXp(
-                    livelloAttuale: curLiv,
-                    xpLivelloAttuale: curXp,
-                    deltaXp: 100,
-                    xpTotaliAttuali: curTot,
-                  );
-
-                  final List<dynamic> curStorico = List.from(uDoc['storicoVoti'] ?? []);
-                  curStorico.insert(0, logVoce);
-
-                  await DbService.instance.utentiCollection.update(
-                    where.id(uDoc['_id'] as ObjectId),
-                    modify
-                      .set('xp', prog.xp)
-                      .set('livello', prog.livello)
-                      .set('xpProssimoLivello', prog.xpProssimoLivello)
-                      .set('xpTotali', prog.xpTotali)
-                      .set('storicoVoti', curStorico),
-                  );
-                  UtenteController.invalidateCache();
-                  break;
-                }
-              }
-            }
-          }
-        }
-
-        // Auto-eliminazione definitiva dal feed e dal DB dopo 5 giorni dalla conclusione
-        final bool isConcluso = stato != 'annullato' && (now.isAfter(dtEnd) || stato == 'concluso');
-        if (isConcluso && now.difference(dtEnd).inDays >= 5) {
-          if (evId != null) {
-            try {
-              final evIdStr = evId.oid;
-              await DbService.instance.eventiCollection.remove(where.id(evId));
-              final bmDocs = await DbService.instance.bonusMalusCollection.find(where.eq('eventoId', evIdStr)).toList();
-              for (var bm in bmDocs) {
-                final bmId = bm['_id'] is ObjectId
-                    ? (bm['_id'] as ObjectId).oid
-                    : (bm['_id']?.toString() ?? '');
-                if (bmId.isNotEmpty) {
-                  await DbService.instance.votazioniCollection.remove(
-                    where.eq('votazioneId', bmId).or(where.eq('bonusId', bmId)),
-                  );
-                }
-              }
-              await DbService.instance.votazioniCollection.remove(where.eq('eventoId', evIdStr));
-              await DbService.instance.bonusMalusCollection.remove(where.eq('eventoId', evIdStr));
-              await DbService.instance.notificheCollection.remove(where.eq('eventoId', evIdStr));
-            } catch (e) {
-              print('⚠️ Errore auto-eliminazione evento scaduto ($evId): $e');
-            }
-          }
-          continue;
-        }
-
-        // Se l'evento è appena finito (negli ultimi 5 giorni), assegna premi/badge/titoli una sola volta
-        if (isConcluso && (d['badgeVincitoreAssegnato'] != true || d['titoliAssegnati'] != true)) {
-          try {
-            final evTitolo = titolo.isNotEmpty ? titolo : 'Evento Fanta';
-            final evIdStr = evId?.oid ?? (d['_id']?.toString() ?? d['id']?.toString() ?? '');
-            final dateStr = '${dtEnd.day.toString().padLeft(2, '0')}/${dtEnd.month.toString().padLeft(2, '0')}/${dtEnd.year}';
-            final partBadge = '🎉 Partecipato a "$evTitolo" ($dateStr)';
-
-            final bmList = await DbService.instance.bonusMalusCollection.find(
-              where.eq('eventoId', evIdStr).or(where.eq('eventoId', evTitolo)),
-            ).toList();
-            final allVotazioni = await DbService.instance.votazioniCollection.find().toList();
-            final uDocs = await UtenteController.getCachedUtentiDocs(forceRefresh: true);
-
-            final Map<String, int> punteggi = {for (var p in cleanPart) p: 0};
-            final Map<String, int> malusPerUtente = {for (var p in cleanPart) p.trim().toLowerCase(): 0};
-            final Map<String, int> attivitaPerUtente = {for (var p in cleanPart) p.trim().toLowerCase(): 0};
-            final Map<String, int> azioniTotaliPerUtente = {for (var p in cleanPart) p.trim().toLowerCase(): 0};
-
-            String? findPartKeyLower(String rawUser) {
-              final resolved = NicknameHelper.resolve(rawUser, uDocs).trim().toLowerCase();
-              if (attivitaPerUtente.containsKey(resolved)) return resolved;
-              for (var k in attivitaPerUtente.keys) {
-                if (NicknameHelper.isSame(k, rawUser, uDocs)) return k;
-              }
-              return null;
-            }
-
-            String? findPunteggiKey(String rawUser) {
-              final resolved = NicknameHelper.resolve(rawUser, uDocs);
-              if (punteggi.containsKey(resolved)) return resolved;
-              for (var k in punteggi.keys) {
-                if (NicknameHelper.isSame(k, rawUser, uDocs)) return k;
-              }
-              return null;
-            }
-
-            final Set<String> bmIds = {};
-            for (var bm in bmList) {
-              final bmIdStr = (bm['_id'] is ObjectId
-                      ? (bm['_id'] as ObjectId).oid
-                      : (bm['_id']?.toString() ?? bm['id']?.toString() ?? ''))
-                  .toLowerCase();
-              if (bmIdStr.isNotEmpty) bmIds.add(bmIdStr);
-              final nomeBm = (bm['nome'] ?? bm['titolo'] ?? '').toString().toLowerCase();
-              if (nomeBm.isNotEmpty) bmIds.add(nomeBm);
-
-              final bool isVarSanzione = (bm['categoria'] ?? '').toString().toUpperCase() == 'VAR' ||
-                  nomeBm.contains('falsa testimonianza') ||
-                  (bm['descrizione'] ?? '').toString().toLowerCase().contains('sanzione per denuncia');
-
-              final prop = (bm['propostoDa'] ?? '').toString().trim();
-              final propKey = prop.isNotEmpty ? findPartKeyLower(prop) : null;
-              if (!isVarSanzione && propKey != null) {
-                attivitaPerUtente[propKey] = (attivitaPerUtente[propKey] ?? 0) + 1;
-                azioniTotaliPerUtente[propKey] = (azioniTotaliPerUtente[propKey] ?? 0) + 1;
-              }
-
-              final ass = (bm['assegnatoA'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
-              final pt = (bm['punti'] as num?)?.toInt() ?? 0;
-              final bool approvato = bm['approvato'] == true || bm['stato'] == 'approvato';
-
-              for (var u in ass) {
-                final uLowerKey = findPartKeyLower(u);
-                if (uLowerKey != null) {
-                  azioniTotaliPerUtente[uLowerKey] = (azioniTotaliPerUtente[uLowerKey] ?? 0) + 1;
-                }
-                if (approvato) {
-                  final pKey = findPunteggiKey(u) ?? NicknameHelper.resolve(u, uDocs);
-                  punteggi[pKey] = (punteggi[pKey] ?? 0) + pt;
-                  if (pt < 0 && uLowerKey != null) {
-                    malusPerUtente[uLowerKey] = (malusPerUtente[uLowerKey] ?? 0) + pt.abs();
-                  }
-                }
-              }
-            }
-
-            for (var v in allVotazioni) {
-              final vEvId = (v['eventoId'] ?? v['bonusMalus']?['eventoId'] ?? '').toString().trim().toLowerCase();
-              final vBonusId = (v['bonusId'] ?? v['votazioneId'] ?? '').toString().trim().toLowerCase();
-              final vBonusTit = (v['bonusTitolo'] ?? '').toString().trim().toLowerCase();
-
-              final bool isForThisEvent =
-                  (vEvId.isNotEmpty && (vEvId == evIdStr.toLowerCase() || vEvId == evTitolo.toLowerCase())) ||
-                  (vBonusId.isNotEmpty && bmIds.contains(vBonusId)) ||
-                  (vBonusTit.isNotEmpty && bmIds.contains(vBonusTit));
-
-              if (!isForThisEvent) continue;
-
-              if (v['utente'] != null) {
-                final voterKey = findPartKeyLower(v['utente'].toString());
-                if (voterKey != null) {
-                  attivitaPerUtente[voterKey] = (attivitaPerUtente[voterKey] ?? 0) + 1;
-                  azioniTotaliPerUtente[voterKey] = (azioniTotaliPerUtente[voterKey] ?? 0) + 1;
-                }
-              } else if (v['votiUtenti'] is Map) {
-                final votiMap = v['votiUtenti'] as Map;
-                for (var voter in votiMap.keys) {
-                  final voterKey = findPartKeyLower(voter.toString());
-                  if (voterKey != null) {
-                    attivitaPerUtente[voterKey] = (attivitaPerUtente[voterKey] ?? 0) + 1;
-                    azioniTotaliPerUtente[voterKey] = (azioniTotaliPerUtente[voterKey] ?? 0) + 1;
-                  }
-                }
-              }
-            }
-
-            bool usersUpdated = false;
-            final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-
-            // 1. Assegna badge al 1° in classifica
-            String? vincitoreNick;
-            if (punteggi.isNotEmpty) {
-              final sorted = punteggi.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-              vincitoreNick = NicknameHelper.resolve(sorted.first.key, uDocs);
-              final badgeMap = {
-                'titolo': '🏆 Vincitore Evento',
-                'evento': evTitolo,
-                'punti': sorted.first.value,
-                'data': now.toIso8601String(),
-              };
-
-              for (var uDoc in uDocs) {
-                final uNick = (uDoc['nickname'] ?? uDoc['username'] ?? uDoc['nome'] ?? '').toString();
-                if (NicknameHelper.isSame(uNick, vincitoreNick, uDocs)) {
-                  final List<dynamic> currentBadgeVincitore = List.from(uDoc['badgeVincitore'] ?? []);
-                  if (!currentBadgeVincitore.any((b) => b is Map && b['evento'] == badgeMap['evento'])) {
-                    currentBadgeVincitore.add(badgeMap);
-                    final List<dynamic> currentStorico = List.from(uDoc['storicoVoti'] ?? []);
-                    final logVoce = '[${now.toIso8601String().substring(0, 10)} $timeStr] 🏆 Vincitore dell\'evento "$evTitolo" (+${sorted.first.value} PT)';
-                    currentStorico.insert(0, logVoce);
-                    await DbService.instance.utentiCollection.update(
-                      where.id(uDoc['_id'] as ObjectId),
-                      modify
-                        .set('badgeVincitore', currentBadgeVincitore)
-                        .set('storicoVoti', currentStorico),
-                    );
-                    usersUpdated = true;
-                  }
-                }
-              }
-            }
-
-            // 2. Assegna Badge Partecipazione a TUTTI i partecipanti
-            for (var part in cleanPart) {
-              for (var uDoc in uDocs) {
-                final uNick = (uDoc['nickname'] ?? uDoc['username'] ?? uDoc['nome'] ?? '').toString();
-                if (NicknameHelper.isSame(uNick, part, uDocs)) {
-                  final List<dynamic> currentBadgeList = List.from(uDoc['badgeList'] ?? []);
-                  if (!currentBadgeList.any((b) => b.toString().contains(evTitolo))) {
-                    currentBadgeList.add(partBadge);
-                    await DbService.instance.utentiCollection.update(
-                      where.id(uDoc['_id'] as ObjectId),
-                      modify.set('badgeList', currentBadgeList),
-                    );
-                    usersUpdated = true;
-                  }
-                }
-              }
-            }
-
-            // 3. Assegnazione Titoli Permanenti della Bacheca (Re dei Malus, L'Avvocato, Fantasma, Lo Sbirro, Il Giustiziere)
-            if (d['titoliAssegnati'] != true) {
-              int maxMalus = 0;
-              String? bestMalusUser;
-              malusPerUtente.forEach((k, v) {
-                if (v > maxMalus) {
-                  maxMalus = v;
-                  bestMalusUser = NicknameHelper.resolve(k, uDocs);
-                }
-              });
-
-              int maxAtt = 0;
-              String? bestGiudiceUser;
-              attivitaPerUtente.forEach((k, v) {
-                if (v > maxAtt) {
-                  maxAtt = v;
-                  bestGiudiceUser = NicknameHelper.resolve(k, uDocs);
-                }
-              });
-
-              String? bestFantasmaUser;
-              int minAzioni = 0;
-              if (cleanPart.length > 1) {
-                int lowestAz = 999999;
-                for (var p in cleanPart) {
-                  if (vincitoreNick != null && NicknameHelper.isSame(p, vincitoreNick, uDocs)) continue;
-                  final pNorm = p.trim().toLowerCase();
-                  final az = azioniTotaliPerUtente[pNorm] ?? 0;
-                  if (az < lowestAz) {
-                    lowestAz = az;
-                    minAzioni = az;
-                    bestFantasmaUser = NicknameHelper.resolve(p, uDocs);
-                  }
-                }
-              }
-
-              // Auto-scadenza richieste VAR pendenti ed eliminazione foto
-              if (evIdStr.isNotEmpty) {
-                try {
-                  await DbService.instance.richiesteVarCollection.update(
-                    where.eq('eventoId', evIdStr).and(where.eq('stato', 'in_attesa')),
-                    modify.set('stato', 'scaduta').unset('fotoBase64'),
-                    multiUpdate: true,
-                  );
-                  await DbService.instance.richiesteVarCollection.update(
-                    where.eq('eventoId', evIdStr),
-                    modify.unset('fotoBase64'),
-                    multiUpdate: true,
-                  );
-                } catch (_) {}
-              }
-
-              // Calcolo Lo Sbirro e Il Giustiziere per questo evento
-              final Map<String, int> sbirroPerUtente = {};
-              final Map<String, int> giustizierePerUtente = {};
-              if (evIdStr.isNotEmpty) {
-                try {
-                  final varDocs = await DbService.instance.richiesteVarCollection
-                      .find(where.eq('eventoId', evIdStr))
-                      .toList();
-                  for (var r in varDocs) {
-                    final tipo = (r['tipo'] ?? '').toString().toLowerCase();
-                    final req = NicknameHelper.resolve((r['richiedente'] ?? '').toString(), uDocs);
-                    if (req.isEmpty) continue;
-                    if (r['stato'] == 'approvata') {
-                      giustizierePerUtente[req] = (giustizierePerUtente[req] ?? 0) + 1;
-                    }
-                    if (tipo == 'malus') {
-                      sbirroPerUtente[req] = (sbirroPerUtente[req] ?? 0) + 1;
-                    }
-                  }
-                } catch (_) {}
-              }
-
-              int maxSbirro = 0;
-              String? bestSbirroUser;
-              sbirroPerUtente.forEach((k, v) {
-                if (v > maxSbirro) {
-                  maxSbirro = v;
-                  bestSbirroUser = k;
-                }
-              });
-
-              int maxGiustiziere = 0;
-              String? bestGiustiziereUser;
-              giustizierePerUtente.forEach((k, v) {
-                if (v > maxGiustiziere) {
-                  maxGiustiziere = v;
-                  bestGiustiziereUser = k;
-                }
-              });
-
-              for (var uDoc in uDocs) {
-                final uId = uDoc['_id'] as ObjectId;
-                final uNick = (uDoc['nickname'] ?? uDoc['username'] ?? uDoc['nome'] ?? '').toString();
-                var mod = modify;
-                bool shouldUpdate = false;
-
-                if (bestMalusUser != null && NicknameHelper.isSame(uNick, bestMalusUser!, uDocs) && maxMalus > 0) {
-                  final cur = (uDoc['countReMalus'] as num?)?.toInt() ?? 0;
-                  mod = mod.set('countReMalus', cur + 1);
-                  shouldUpdate = true;
-                }
-                if (bestGiudiceUser != null && NicknameHelper.isSame(uNick, bestGiudiceUser!, uDocs) && maxAtt > 0) {
-                  final cur = (uDoc['countGiudice'] as num?)?.toInt() ?? (uDoc['countAvvocato'] as num?)?.toInt() ?? 0;
-                  mod = mod.set('countGiudice', cur + 1).set('countAvvocato', cur + 1);
-                  shouldUpdate = true;
-                }
-                if (bestFantasmaUser != null && NicknameHelper.isSame(uNick, bestFantasmaUser, uDocs)) {
-                  final cur = (uDoc['countFantasma'] as num?)?.toInt() ?? 0;
-                  mod = mod.set('countFantasma', cur + 1);
-                  shouldUpdate = true;
-                }
-                if (bestSbirroUser != null && NicknameHelper.isSame(uNick, bestSbirroUser!, uDocs) && maxSbirro > 0) {
-                  final cur = (uDoc['countSbirro'] as num?)?.toInt() ?? 0;
-                  mod = mod.set('countSbirro', cur + 1);
-                  shouldUpdate = true;
-                }
-                if (bestGiustiziereUser != null && NicknameHelper.isSame(uNick, bestGiustiziereUser!, uDocs) && maxGiustiziere > 0) {
-                  final cur = (uDoc['countGiustiziere'] as num?)?.toInt() ?? 0;
-                  mod = mod.set('countGiustiziere', cur + 1);
-                  shouldUpdate = true;
-                }
-
-                if (shouldUpdate) {
-                  await DbService.instance.utentiCollection.update(where.id(uId), mod);
-                  usersUpdated = true;
-                }
-              }
-
-              final Map<String, dynamic> titoliMap = {
-                'campione': vincitoreNick,
-                'campionePunti': (vincitoreNick != null ? (punteggi[vincitoreNick] ?? 0) : 0),
-                if (bestMalusUser != null && maxMalus > 0) ...{
-                  'reMalus': bestMalusUser,
-                  'reMalusPunti': maxMalus,
-                },
-                if (bestGiudiceUser != null && maxAtt > 0) ...{
-                  'avvocato': bestGiudiceUser,
-                  'avvocatoAzioni': maxAtt,
-                },
-                if (bestFantasmaUser != null) ...{
-                  'fantasma': bestFantasmaUser,
-                  'fantasmaAzioni': minAzioni,
-                },
-                if (bestSbirroUser != null && maxSbirro > 0) ...{
-                  'sbirro': bestSbirroUser,
-                  'sbirroDenunce': maxSbirro,
-                },
-                if (bestGiustiziereUser != null && maxGiustiziere > 0) ...{
-                  'giustiziere': bestGiustiziereUser,
-                  'giustiziereApprovate': maxGiustiziere,
-                },
-              };
-
-              d['badgeVincitoreAssegnato'] = true;
-              d['titoliAssegnati'] = true;
-              d['titoliVincitori'] = titoliMap;
-              d['stato'] = 'concluso';
-
-              if (evId != null) {
-                await DbService.instance.eventiCollection.update(
-                  where.id(evId),
-                  modify
-                    .set('badgeVincitoreAssegnato', true)
-                    .set('titoliAssegnati', true)
-                    .set('titoliVincitori', titoliMap)
-                    .set('stato', 'concluso'),
-                );
-              }
-            }
-
-            if (usersUpdated) {
-              UtenteController.invalidateCache();
-            }
-          } catch (errPremi) {
-            print('⚠️ Errore calcolo fine evento ($evId): $errPremi');
-          }
-        }
-
+      for (final rec in syncResult.records) {
+        final d = rec.doc;
         final evento = Evento.fromMap(d);
 
         if (utenteRichiedente.isNotEmpty) {
-          if (rawRifiutati.any((r) => NicknameHelper.isSame(r, utenteRichiedente, utentiDocs))) {
+          if (rec.rawRifiutati.any((r) => NicknameHelper.isSame(r, utenteRichiedente, utentiDocs))) {
             continue;
           }
-          final bool isCreatore = NicknameHelper.isSame(creatorNick, utenteRichiedente, utentiDocs);
+          final bool isCreatore = NicknameHelper.isSame(rec.creatorNick, utenteRichiedente, utentiDocs);
           final bool isPartecipante = isCreatore ||
-              cleanPart.any((p) => NicknameHelper.isSame(p, utenteRichiedente, utentiDocs));
-          final bool isInvitato = cleanInv.any((i) => NicknameHelper.isSame(i, utenteRichiedente, utentiDocs));
+              rec.cleanPart.any((p) => NicknameHelper.isSame(p, utenteRichiedente, utentiDocs));
+          final bool isInvitato = rec.cleanInv.any((i) => NicknameHelper.isSame(i, utenteRichiedente, utentiDocs));
 
           if (!isCreatore && !isPartecipante && !isInvitato) {
             continue;
           }
           if (!isCreatore && !isPartecipante && isInvitato) {
-            final bool isInizioPassatoDa30Min = now.isAfter(dtStart.add(const Duration(minutes: 30)));
-            if (isConcluso || isInizioPassatoDa30Min) {
+            final bool isInizioPassatoDa30Min = now.isAfter(rec.dtStart.add(const Duration(minutes: 30)));
+            if (rec.isConcluso || isInizioPassatoDa30Min) {
               continue;
             }
           }
         }
 
         final json = evento.toJson();
-        json['stato'] = stato;
-        json['propostoDa'] = creatorNick;
-        json['creatore'] = creatorNick;
-        json['partecipanti'] = cleanPart;
-        json['invitati'] = cleanInv;
-        json['rifiutati'] = cleanRifiutati;
+        json['stato'] = rec.stato;
+        json['propostoDa'] = rec.creatorNick;
+        json['creatore'] = rec.creatorNick;
+        json['partecipanti'] = rec.cleanPart;
+        json['invitati'] = rec.cleanInv;
+        json['rifiutati'] = rec.cleanRifiutati;
         json['badgeVincitoreAssegnato'] = d['badgeVincitoreAssegnato'] == true;
         json['titoliAssegnati'] = d['titoliAssegnati'] == true;
         if (d['titoliVincitori'] != null) {

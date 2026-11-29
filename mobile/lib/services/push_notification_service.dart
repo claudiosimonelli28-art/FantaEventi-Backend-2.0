@@ -377,6 +377,15 @@ class PushNotificationService {
     enableVibration: true,
   );
 
+  static const AndroidNotificationChannel channelAllOther = AndroidNotificationChannel(
+    'fantaeventi_general',
+    '🔔 Generali',
+    description: 'Tutti gli altri tipi di notifiche',
+    importance: Importance.max,
+    playSound: true,
+    enableVibration: true,
+  );
+
   /// Ritorna il canale nativo Android appropriato in base alla tipologia di notifica
   static AndroidNotificationChannel getChannelForType(String? tipo) {
     final t = (tipo ?? '').toLowerCase().trim();
@@ -400,7 +409,8 @@ class PushNotificationService {
     if (t.contains('malus')) return channelMalus;
     // 6. Assegnazione Bonus (punti assegnati a un giocatore)
     if (t.contains('bonus')) return channelBonus;
-    return channelGeneral;
+    // 7. Generali (ultimi 10 minuti, evento concluso, benvenuto e tutti gli altri avvisi)
+    return channelAllOther;
   }
 
   /// Inizializza Firebase Messaging e le notifiche locali
@@ -446,6 +456,7 @@ class PushNotificationService {
         await androidPlugin.createNotificationChannel(channelInvites);
         await androidPlugin.createNotificationChannel(channelRules);
         await androidPlugin.createNotificationChannel(channelGeneral);
+        await androidPlugin.createNotificationChannel(channelAllOther);
       }
 
       // Configurazione iniziale di flutter_local_notifications
@@ -635,7 +646,8 @@ class PushNotificationService {
     required String title,
     required String body,
   }) async {
-    AndroidNotificationChannel ch = channelGeneral;
+    AndroidNotificationChannel ch = channelAllOther;
+    if (channelId == channelGeneral.id) ch = channelGeneral;
     if (channelId == channelBonus.id) ch = channelBonus;
     if (channelId == channelMalus.id) ch = channelMalus;
     if (channelId == channelVar.id) ch = channelVar;
@@ -884,9 +896,12 @@ class PushNotificationService {
     final bonusId = (data['bonusId'] ?? '').toString();
 
     try {
-      if (tipo == 'invito' || tipo == 'evento') {
+      if (tipo == 'invito' ||
+          tipo == 'evento' ||
+          tipo == 'evento_in_scadenza' ||
+          tipo == 'evento_concluso') {
         if (eventoId.isNotEmpty) {
-          final eventi = await ApiService().getEventi();
+          final eventi = await ApiService().getEventi(forceRefresh: true);
           Evento? ev;
           for (var e in eventi) {
             if (e.id.toLowerCase() == eventoId.toLowerCase() || e.titolo.toLowerCase() == eventoId.toLowerCase()) {
@@ -943,7 +958,7 @@ class PushNotificationService {
 
       // Fallback generico: se c'è un evento valido aprilo, altrimenti Centro Notifiche
       if (eventoId.isNotEmpty) {
-        final eventi = await ApiService().getEventi();
+        final eventi = await ApiService().getEventi(forceRefresh: true);
         Evento? ev;
         for (var e in eventi) {
           if (e.id.toLowerCase() == eventoId.toLowerCase()) {

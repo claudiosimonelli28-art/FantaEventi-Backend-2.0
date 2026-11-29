@@ -247,7 +247,7 @@ void main() async {
   final segnalazioneCtrl = SegnalazioneController();
 
   // Health Check
-  app.get('/api/health', (Request req) => Response.ok('OK v2.7-tutorial'));
+  app.get('/api/health', (Request req) => Response.ok('OK v2.8-event-alerts'));
 
   // Rotte Utenti
   app.post('/api/login', utenteCtrl.login);
@@ -333,4 +333,18 @@ void main() async {
   final port = int.parse(Platform.environment['PORT'] ?? '8088');
   final server = await io.serve(handler, InternetAddress.anyIPv4, port);
   print('Server avviato in ascolto su http://${server.address.host}:${server.port}');
+
+  // Scheduler Always-On (ogni 30s) per invio puntuale notifiche push/in-app (-10 min e fine evento)
+  Future<void> runEventSchedulerTick() async {
+    try {
+      await DbService.instance.ensureConnected();
+      await EventoController.runBackgroundLifecycleTick();
+      DbService.instance.markActive();
+    } catch (e) {
+      print('⚠️ [Scheduler Eventi] Errore tick periodico: $e');
+    }
+  }
+
+  Future.delayed(const Duration(seconds: 5), runEventSchedulerTick);
+  Timer.periodic(const Duration(seconds: 30), (_) => runEventSchedulerTick());
 }

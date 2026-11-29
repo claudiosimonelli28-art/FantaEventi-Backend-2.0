@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../models/evento.dart';
 import '../services/api_service.dart';
+import 'event_detail_view.dart';
 import 'var_decision_modal.dart';
 import 'var_witness_modal.dart';
 import 'profile_view.dart';
@@ -35,6 +37,52 @@ class _NotificationsModalState extends State<NotificationsModal> {
   void initState() {
     super.initState();
     _caricaNotifiche();
+  }
+
+  Future<void> _apriEventoDaNotifica(String notId, String rawEventoId, {required bool forceRefresh}) async {
+    final cleanId = rawEventoId.trim().toLowerCase();
+    if (cleanId.isEmpty) return;
+
+    _segnaComeLetta(notId);
+    Evento? targetEv;
+
+    if (!forceRefresh) {
+      for (final e in _apiService.eventi) {
+        if (e.id.toLowerCase() == cleanId || e.titolo.toLowerCase() == cleanId) {
+          targetEv = e;
+          break;
+        }
+      }
+    }
+
+    if (targetEv == null) {
+      try {
+        final freshList = await _apiService.getEventi(forceRefresh: true);
+        for (final e in freshList) {
+          if (e.id.toLowerCase() == cleanId || e.titolo.toLowerCase() == cleanId) {
+            targetEv = e;
+            break;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (!mounted) return;
+    final nav = Navigator.of(context);
+    final refreshCb = widget.onRefreshHome;
+    nav.pop();
+
+    if (targetEv != null) {
+      final evToOpen = targetEv;
+      nav.push(
+        MaterialPageRoute(
+          builder: (_) => EventDetailView(
+            evento: evToOpen,
+            onRefresh: refreshCb,
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -695,21 +743,29 @@ class _NotificationsModalState extends State<NotificationsModal> {
                             final bool isVarEsito = tipo == 'var_esito' || tipo.contains('var_esito');
                             final bool isVarRelated = isVarGiudice || isVarTestimone || isVarEsito;
 
+                            // Notifiche ciclo di vita evento (-10 minuti e conclusione)
+                            final bool isEventoInScadenza = tipo == 'evento_in_scadenza';
+                            final bool isEventoConcluso = tipo == 'evento_concluso';
+                            final bool isEventoLifecycle = isEventoInScadenza || isEventoConcluso;
+
                             // 1. Notifica di amicizia
-                            final bool isAmicizia = tipo.contains('amicizia') ||
-                                tipo.contains('amico') ||
-                                titolo.contains('amicizia') ||
-                                messaggio.contains('amicizia') ||
-                                messaggio.contains('amici');
+                            final bool isAmicizia = !isEventoLifecycle &&
+                                (tipo.contains('amicizia') ||
+                                    tipo.contains('amico') ||
+                                    titolo.contains('amicizia') ||
+                                    messaggio.contains('amicizia') ||
+                                    messaggio.contains('amici'));
 
                             // 2. Notifica di invito evento
-                            final bool isInvito = tipo.contains('invito') ||
-                                titolo.contains('invito') ||
-                                messaggio.contains('invitato') ||
-                                messaggio.contains('partecipare all\'evento');
+                            final bool isInvito = !isEventoLifecycle &&
+                                (tipo.contains('invito') ||
+                                    titolo.contains('invito') ||
+                                    messaggio.contains('invitato') ||
+                                    messaggio.contains('partecipare all\'evento'));
 
                             // 3. Proposta attiva per Votazioni Live (bonus/malus proposto da votare)
-                            final bool isProposal = !isVarRelated &&
+                            final bool isProposal = !isEventoLifecycle &&
+                                !isVarRelated &&
                                 !isAmicizia &&
                                 !isInvito &&
                                 (tipo == 'proposta_bonus_malus' ||
@@ -724,7 +780,8 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                     (tipo == 'bonus_malus' && (titolo.contains('proposta') || messaggio.contains('ha proposto') || titolo.contains('votazione') || stato == 'in_attesa')));
 
                             // 4. Notifica di assegnazione o riassegnazione bonus/malus (punti già assegnati)
-                            final bool isAssegnazioneBonusMalus = !isProposal &&
+                            final bool isAssegnazioneBonusMalus = !isEventoLifecycle &&
+                                !isProposal &&
                                 !isVarRelated &&
                                 !isAmicizia &&
                                 !isInvito &&
@@ -889,7 +946,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                             height: 1.35,
                                           ),
                                         ),
-                                        if (!isLetto && !isPending && !isProposal && tipo != 'segnalazione_utente' && !(isVarGiudice && stato == 'in_attesa') && !(isVarTestimone && stato == 'in_attesa')) ...[
+                                        if (!isLetto && !isPending && !isProposal && !isEventoLifecycle && tipo != 'segnalazione_utente' && !(isVarGiudice && stato == 'in_attesa') && !(isVarTestimone && stato == 'in_attesa')) ...[
                                           const SizedBox(height: 8),
                                           Row(
                                             children: [
@@ -900,6 +957,43 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                 style: GoogleFonts.inter(fontSize: 10.5, color: const Color(0xFFFACC15).withValues(alpha: 0.85), fontWeight: FontWeight.w500),
                                               ),
                                             ],
+                                          ),
+                                        ],
+                                        if (isEventoLifecycle) ...[
+                                          const SizedBox(height: 10),
+                                          SizedBox(
+                                            width: double.infinity,
+                                            child: ElevatedButton.icon(
+                                              onPressed: () {
+                                                final evId = (not['eventoId'] ?? '').toString().trim();
+                                                _apriEventoDaNotifica(
+                                                  notId,
+                                                  evId,
+                                                  forceRefresh: isEventoConcluso,
+                                                );
+                                              },
+                                              icon: Icon(
+                                                isEventoConcluso ? Icons.emoji_events_rounded : Icons.timer_rounded,
+                                                size: 16,
+                                                color: isEventoConcluso ? const Color(0xFF0F172A) : Colors.white,
+                                              ),
+                                              label: Text(
+                                                isEventoConcluso
+                                                    ? '🏆 VEDI CLASSIFICA FINALE & TITOLI'
+                                                    : '⏳ VAI ALL\'EVENTO IN CORSO',
+                                                style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.bold),
+                                              ),
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: isEventoConcluso
+                                                    ? const Color(0xFFFACC15)
+                                                    : const Color(0xFF0EA5E9),
+                                                foregroundColor: isEventoConcluso
+                                                    ? const Color(0xFF0F172A)
+                                                    : Colors.white,
+                                                padding: const EdgeInsets.symmetric(vertical: 9),
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                              ),
+                                            ),
                                           ),
                                         ],
                                         if (isProposal) ...[

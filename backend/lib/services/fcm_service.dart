@@ -35,7 +35,7 @@ class FcmService {
     }
     if (t.contains('malus')) return 'fantaeventi_malus';
     if (t.contains('bonus')) return 'fantaeventi_bonus';
-    return 'fantaeventi_channel';
+    return 'fantaeventi_general';
   }
 
   Future<Map<String, dynamic>?> _loadServiceAccount() async {
