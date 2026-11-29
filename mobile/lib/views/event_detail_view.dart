@@ -1128,14 +1128,16 @@ class _EventDetailViewState extends State<EventDetailView> {
                           color: badgeColor.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: Text(
-                          rankIcon,
-                          style: TextStyle(
-                            fontSize: isFirst || isSecond || isThird ? 18 : 13,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
+                        child: (isFirst || isSecond || isThird)
+                            ? CenteredEmoji(rankIcon, fontSize: 18)
+                            : Text(
+                                rankIcon,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
                       ),
                       const SizedBox(width: 10),
                       _buildAvatarWidget(_viewModel.getAvatarPerUtente(nick), nick, radius: 16),
@@ -1363,7 +1365,7 @@ class _EventDetailViewState extends State<EventDetailView> {
               color: accentColor.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: Text(icon, style: const TextStyle(fontSize: 16)),
+            child: CenteredEmoji(icon, fontSize: 16),
           ),
           const SizedBox(width: 10),
           Expanded(

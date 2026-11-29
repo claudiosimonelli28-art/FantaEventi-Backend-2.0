@@ -578,20 +578,22 @@ class _ProfileViewState extends State<ProfileView> {
                                                     backgroundColor: const Color(0xFF334155),
                                                   ),
                                                 ),
-                                                if (isAmicoVip)
-                                                  Positioned(
-                                                    right: -3,
-                                                    bottom: -3,
-                                                    child: Container(
-                                                      padding: const EdgeInsets.all(2.5),
-                                                      decoration: BoxDecoration(
-                                                        color: const Color(0xFF0F172A),
-                                                        shape: BoxShape.circle,
-                                                        border: Border.all(color: const Color(0xFFFACC15), width: 1),
-                                                      ),
-                                                      child: const Text('👑', style: TextStyle(fontSize: 10)),
-                                                    ),
-                                                  ),
+                  if (isAmicoVip)
+                    Positioned(
+                      right: -3,
+                      bottom: -3,
+                      child: Container(
+                        width: 20,
+                        height: 20,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0F172A),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFFFACC15), width: 1),
+                        ),
+                        child: const CenteredEmoji('👑', fontSize: 10.5),
+                      ),
+                    ),
                                               ],
                                             ),
                                             const SizedBox(width: 12),
@@ -893,7 +895,9 @@ class _ProfileViewState extends State<ProfileView> {
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.all(6),
+                              width: 28,
+                              height: 28,
+                              alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: const Color(0xFF0F172A),
                                 shape: BoxShape.circle,
@@ -902,9 +906,9 @@ class _ProfileViewState extends State<ProfileView> {
                                   width: 1.2,
                                 ),
                               ),
-                              child: Text(
+                              child: CenteredEmoji(
                                 isVip ? '👑' : '🔍',
-                                style: const TextStyle(fontSize: 13),
+                                fontSize: 13,
                               ),
                             ),
                           ],
@@ -1687,6 +1691,7 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                   child: CircleAvatar(
                     radius: 65,
+                    backgroundColor: const Color(0xFF334155),
                     backgroundImage: _viewModel.currentAvatarImage,
                   ),
                 ),
@@ -1793,7 +1798,8 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                       child: CircleAvatar(
                         radius: 26,
-                        backgroundImage: NetworkImage(url),
+                        backgroundColor: const Color(0xFF334155),
+                        backgroundImage: getAvatarImageProvider(url),
                       ),
                     ),
                   );
@@ -2300,13 +2306,15 @@ class _ProfileViewState extends State<ProfileView> {
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        width: 42,
+                        height: 42,
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: (utente.isNoAds ? const Color(0xFF10B981) : const Color(0xFFFACC15))
                               .withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: Text(utente.isNoAds ? '👑' : '🚫', style: const TextStyle(fontSize: 20)),
+                        child: CenteredEmoji(utente.isNoAds ? '👑' : '🚫', fontSize: 20),
                       ),
                       const SizedBox(width: 12),
                       Expanded(

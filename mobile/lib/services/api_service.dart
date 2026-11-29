@@ -1438,7 +1438,8 @@ class ApiService {
         s != null &&
         s.isNotEmpty &&
         !s.contains('pravatar') &&
-        !s.contains('unsplash.com/photo-1535713875002');
+        !s.contains('unsplash.com/photo-1535713875002') &&
+        !s.contains('1628157582853');
 
     if (_currentUser != null) {
       final cName = _currentUser!.nome.replaceAll(' ', '').trim().toLowerCase();

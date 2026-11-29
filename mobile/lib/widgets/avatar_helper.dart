@@ -1,6 +1,50 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+/// Centra otticamente un'emoji singola all'interno di contenitori circolari o quadrati.
+/// Su iOS, CoreText (Apple Color Emoji) include un margine destro di avanzamento (~12% del fontSize)
+/// che farebbe apparire l'emoji leggermente spostata a sinistra rispetto al centro geometrico del cerchio.
+class CenteredEmoji extends StatelessWidget {
+  final String emoji;
+  final double fontSize;
+
+  const CenteredEmoji(
+    this.emoji, {
+    super.key,
+    required this.fontSize,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isIOS = defaultTargetPlatform == TargetPlatform.iOS;
+    final double dxOffset = isIOS ? (fontSize * 0.12) : 0.0;
+
+    return Center(
+      widthFactor: 1.0,
+      heightFactor: 1.0,
+      child: Transform.translate(
+        offset: Offset(dxOffset, 0.0),
+        child: Text(
+          emoji,
+          textAlign: TextAlign.center,
+          strutStyle: StrutStyle(
+            fontSize: fontSize,
+            height: 1.0,
+            forceStrutHeight: true,
+          ),
+          style: TextStyle(
+            fontSize: fontSize,
+            fontFamily: isIOS ? 'Apple Color Emoji' : null,
+            height: 1.0,
+            letterSpacing: 0,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 final Map<String, ImageProvider> _avatarProviderCache = {};
 
@@ -13,7 +57,9 @@ ImageProvider getAvatarImageProvider(String? avatarUrl) {
   
   final url = avatarUrl.trim();
   
-  if (url.contains('pravatar.cc') || url.contains('unsplash.com/photo-1535713875002')) {
+  if (url.contains('pravatar.cc') ||
+      url.contains('unsplash.com/photo-1535713875002') ||
+      url.contains('1628157582853')) {
     return fallbackAsset;
   }
   

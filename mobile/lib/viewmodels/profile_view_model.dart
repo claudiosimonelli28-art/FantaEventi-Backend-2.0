@@ -39,10 +39,10 @@ class ProfileViewModel extends BaseViewModel {
   bool _haGiaRiscattatoPremio = false;
 
   final List<String> _avatarsPredefiniti = const [
-    'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80',
+    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
     'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=400&q=80',
     'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80',
-    'https://images.unsplash.com/photo-1628157582853-a796fa650a6a?auto=format&fit=crop&w=400&q=80',
+    'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80',
     'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
   ];
 
@@ -70,7 +70,10 @@ class ProfileViewModel extends BaseViewModel {
       return FileImage(_fotoLocaleFile!);
     }
     final cur = _utente.avatarUrl;
-    final isCurValid = cur.isNotEmpty && !cur.contains('pravatar') && !cur.contains('unsplash.com/photo-1535713875002');
+    final isCurValid = cur.isNotEmpty &&
+        !cur.contains('pravatar') &&
+        !cur.contains('unsplash.com/photo-1535713875002') &&
+        !cur.contains('1628157582853');
     final effectiveUrl = isCurValid ? cur : _apiService.getAvatarPerUtente(_utente.nickname);
     return getAvatarImageProvider(effectiveUrl);
   }
@@ -125,7 +128,10 @@ class ProfileViewModel extends BaseViewModel {
 
       // Se la foto profilo in memoria è vuota o corrotta da vecchi avatar fake, recupera la vera foto dal server/database
       final cur = _utente.avatarUrl;
-      final isCurValid = cur.isNotEmpty && !cur.contains('pravatar') && !cur.contains('unsplash.com/photo-1535713875002');
+      final isCurValid = cur.isNotEmpty &&
+          !cur.contains('pravatar') &&
+          !cur.contains('unsplash.com/photo-1535713875002') &&
+          !cur.contains('1628157582853');
       if (!isCurValid) {
         final realAvatar = await _apiService.fetchAvatarPerUtente(_utente.nickname);
         if (realAvatar.isNotEmpty && !isDisposed) {
@@ -186,7 +192,8 @@ class ProfileViewModel extends BaseViewModel {
         final curAv = u.avatarUrl;
         final isValidAv = curAv.isNotEmpty &&
             !curAv.contains('pravatar') &&
-            !curAv.contains('unsplash.com/photo-1535713875002');
+            !curAv.contains('unsplash.com/photo-1535713875002') &&
+            !curAv.contains('1628157582853');
         if (!isValidAv) {
           final realAv = await _apiService.fetchAvatarPerUtente(u.nickname);
           if (realAv.isNotEmpty) {
