@@ -358,6 +358,7 @@ class ContextInfoModal extends StatelessWidget {
                 'Dettaglio Bonus/Malus: Vedi tutti i punti, bonus e malus accumulati dal giocatore.',
                 'Aggiungi Amico al Volo: Se un partecipante non è ancora nella tua lista amici, puoi inviargli la richiesta di amicizia direttamente con un tocco!',
                 'Segnala Partecipante (🚩): Puoi segnalare qualsiasi comportamento o contenuto inappropriato di un partecipante (anche dalla bandierina in alto nella schermata evento) direttamente al Centro Moderazione.',
+                'Cambia Copertina (📷): Se sei l\'Organizzatore e l\'evento non è ancora concluso, puoi aggiornare in qualsiasi momento la foto di copertina toccando l\'icona della fotocamera in alto a destra.',
                 'Storno Disciplinare (Esclusivo per l\'Organizzatore): Se una regola è stata assegnata per errore o scambio di persona, esclusivamente l\'organizzatore dell\'evento può stornarla dalla scheda del giocatore, ripristinando il punteggio corretto!',
               ],
             ),

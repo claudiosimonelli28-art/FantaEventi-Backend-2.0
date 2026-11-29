@@ -88,6 +88,12 @@ class _EventDetailViewState extends State<EventDetailView> {
             backgroundColor: const Color(0xFF1E293B),
             iconTheme: const IconThemeData(color: Colors.white),
             actions: [
+              if (isCreatore && !isConcluso)
+                IconButton(
+                  icon: const Icon(Icons.camera_alt_rounded, color: Color(0xFFFACC15), size: 22),
+                  tooltip: 'Cambia foto copertina',
+                  onPressed: _mostraModalCambiaCopertina,
+                ),
               if (_viewModel.partecipantiSegnalabili.isNotEmpty)
                 IconButton(
                   icon: const Icon(Icons.flag_rounded, color: Color(0xFFF59E0B), size: 22),
@@ -126,54 +132,15 @@ class _EventDetailViewState extends State<EventDetailView> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
+                        stops: const [0.0, 0.35, 1.0],
                         colors: [
-                          Colors.black.withValues(alpha: 0.3),
+                          Colors.black.withValues(alpha: 0.55),
+                          Colors.black.withValues(alpha: 0.18),
                           const Color(0xFF0F172A),
                         ],
                       ),
                     ),
                   ),
-                  if (isCreatore && !isConcluso)
-                    Positioned(
-                      top: 40,
-                      right: 62,
-                      child: SafeArea(
-                        child: InkWell(
-                          onTap: _mostraModalCambiaCopertina,
-                          borderRadius: BorderRadius.circular(20),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF0F172A).withValues(alpha: 0.85),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.7)),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.4),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.camera_alt_rounded, size: 14, color: Color(0xFFFACC15)),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'Cambia Foto',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
