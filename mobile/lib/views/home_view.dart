@@ -410,6 +410,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
     }
 
     if (savedStage == TutorialStage.step10_in_profile) {
+      TutorialController.instance.setStage(TutorialStage.step10_in_profile);
       _apriProfilo();
       return;
     }
