@@ -43,7 +43,14 @@ class _NotificationsModalState extends State<NotificationsModal> {
     final cleanId = rawEventoId.trim().toLowerCase();
     if (cleanId.isEmpty) return;
 
-    _segnaComeLetta(notId);
+    final idx = _notifiche.indexWhere((n) => (n['id'] ?? n['notificaId'] ?? '').toString() == notId);
+    if (idx != -1 && _notifiche[idx]['letto'] != true) {
+      setState(() {
+        _notifiche[idx]['letto'] = true;
+      });
+    }
+
+    final markReadFuture = _apiService.segnaSingolaNotificaComeLetta(notId);
     Evento? targetEv;
 
     if (!forceRefresh) {
@@ -67,9 +74,14 @@ class _NotificationsModalState extends State<NotificationsModal> {
       } catch (_) {}
     }
 
+    try {
+      await markReadFuture;
+    } catch (_) {}
+
     if (!mounted) return;
     final nav = Navigator.of(context);
     final refreshCb = widget.onRefreshHome;
+    refreshCb();
     nav.pop();
 
     if (targetEv != null) {
@@ -747,6 +759,27 @@ class _NotificationsModalState extends State<NotificationsModal> {
                             final bool isEventoInScadenza = tipo == 'evento_in_scadenza';
                             final bool isEventoConcluso = tipo == 'evento_concluso';
                             final bool isEventoLifecycle = isEventoInScadenza || isEventoConcluso;
+                            bool isLinkedEventAlreadyEnded = false;
+                            if (isEventoInScadenza) {
+                              final String evSt = (not['eventoStato'] ?? '').toString().toLowerCase();
+                              final String evIdCheck = (not['eventoId'] ?? '').toString().trim().toLowerCase();
+                              if (evSt == 'concluso' || evSt == 'annullato') {
+                                isLinkedEventAlreadyEnded = true;
+                              } else if (evIdCheck.isNotEmpty) {
+                                for (final e in _apiService.eventi) {
+                                  if (e.id.toLowerCase() == evIdCheck || e.titolo.toLowerCase() == evIdCheck) {
+                                    if (e.isConcluso ||
+                                        e.stato.toLowerCase() == 'concluso' ||
+                                        e.stato.toLowerCase() == 'annullato') {
+                                      isLinkedEventAlreadyEnded = true;
+                                    }
+                                    break;
+                                  }
+                                }
+                              }
+                            }
+                            final bool showEventoLifecycleButton =
+                                isEventoLifecycle && !isLetto && !(isEventoInScadenza && isLinkedEventAlreadyEnded);
 
                             // 1. Notifica di amicizia
                             final bool isAmicizia = !isEventoLifecycle &&
@@ -946,7 +979,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                             height: 1.35,
                                           ),
                                         ),
-                                        if (!isLetto && !isPending && !isProposal && !isEventoLifecycle && tipo != 'segnalazione_utente' && !(isVarGiudice && stato == 'in_attesa') && !(isVarTestimone && stato == 'in_attesa')) ...[
+                                        if (!isLetto && !isPending && !isProposal && !showEventoLifecycleButton && tipo != 'segnalazione_utente' && !(isVarGiudice && stato == 'in_attesa') && !(isVarTestimone && stato == 'in_attesa')) ...[
                                           const SizedBox(height: 8),
                                           Row(
                                             children: [
@@ -959,7 +992,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                             ],
                                           ),
                                         ],
-                                        if (isEventoLifecycle) ...[
+                                        if (showEventoLifecycleButton) ...[
                                           const SizedBox(height: 10),
                                           SizedBox(
                                             width: double.infinity,
