@@ -13,10 +13,63 @@ import '../utils/italian_time.dart';
 import '../utils/nickname_helper.dart';
 
 
-String hashPassword(String password) {
+String _legacyHashPassword(String password) {
   const salt = 'FantaEventi2026_Secure_Salt_#99';
   final bytes = utf8.encode('$password$salt');
   return sha256.convert(bytes).toString();
+}
+
+String _computeSaltedIteratedHash(String password, String saltHex, int iterations) {
+  final saltBytes = <int>[];
+  for (int i = 0; i < saltHex.length; i += 2) {
+    saltBytes.add(int.parse(saltHex.substring(i, i + 2), radix: 16));
+  }
+  final hmac = Hmac(sha256, utf8.encode('FE26_Pepper#$password'));
+  List<int> block = hmac.convert(saltBytes).bytes;
+  List<int> u = List<int>.from(block);
+  for (int i = 1; i < iterations; i++) {
+    u = hmac.convert(u).bytes;
+    for (int j = 0; j < block.length; j++) {
+      block[j] ^= u[j];
+    }
+  }
+  return block.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+}
+
+bool _constantTimeEquals(String a, String b) {
+  if (a.length != b.length) return false;
+  int diff = 0;
+  for (int i = 0; i < a.length; i++) {
+    diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+  }
+  return diff == 0;
+}
+
+/// Genera un hash crittografico robusto con sale casuale univoco per singolo utente (PBKDF2-HMAC-SHA256)
+String hashPassword(String password) {
+  const iterations = 10000;
+  final rnd = Random.secure();
+  final saltHex = List<int>.generate(16, (_) => rnd.nextInt(256))
+      .map((b) => b.toRadixString(16).padLeft(2, '0'))
+      .join();
+  final digestHex = _computeSaltedIteratedHash(password, saltHex, iterations);
+  return 's2\$$iterations\$$saltHex\$$digestHex';
+}
+
+/// Verifica la password supportando sia il nuovo formato con sale univoco (s2$) sia il formato precedente
+bool verifyPassword(String password, String storedHash) {
+  if (storedHash.isEmpty) return false;
+  if (storedHash.startsWith('s2\$')) {
+    final parts = storedHash.split('\$');
+    if (parts.length != 4) return false;
+    final iterations = int.tryParse(parts[1]) ?? 10000;
+    final saltHex = parts[2];
+    final expectedHex = parts[3];
+    if (saltHex.isEmpty || expectedHex.isEmpty) return false;
+    final computedHex = _computeSaltedIteratedHash(password, saltHex, iterations);
+    return _constantTimeEquals(computedHex, expectedHex);
+  }
+  return _constantTimeEquals(_legacyHashPassword(password), storedHash);
 }
 
 Future<bool> sendResetEmail({
@@ -250,14 +303,14 @@ class UtenteController {
         );
       }
 
-      final incomingHash = hashPassword(password);
-      if (incomingHash != existingPassword) {
+      if (!verifyPassword(password, existingPassword)) {
         print('⛔ Password errata per l\'utente "$actualUsername"');
         return Response.forbidden(
           jsonEncode({'error': 'Password non corretta. Riprova!'}),
           headers: {'content-type': 'application/json'},
         );
       }
+      final bool needsHashUpgrade = !existingPassword.startsWith('s2\$');
 
       // Recupera la foto profilo reale dell'utente se esclusa dalla cache
       if ((doc['avatarUrl'] == null || doc['avatarUrl'].toString().isEmpty) && doc['_id'] != null) {
@@ -299,12 +352,17 @@ class UtenteController {
         );
       }
 
-      // 2) Salva il nuovo activeSessionId esclusivo e sostituisci i vecchi fcmTokens (il vecchio telefono non riceve più push)
+      // 2) Salva il nuovo activeSessionId esclusivo, sostituisci i vecchi fcmTokens ed esegui upgrade trasparente hash con sale unico
       final newTokensList = loginFcmToken.isNotEmpty ? <String>[loginFcmToken] : <String>[];
       if (doc['_id'] is ObjectId) {
+        var mod = modify.set('activeSessionId', sessionId).set('fcmTokens', newTokensList);
+        if (needsHashUpgrade) {
+          final upgradedHash = hashPassword(password);
+          mod = mod.set('password', upgradedHash).set('passwordHash', upgradedHash);
+        }
         await DbService.instance.utentiCollection.update(
           where.id(doc['_id'] as ObjectId),
-          modify.set('activeSessionId', sessionId).set('fcmTokens', newTokensList),
+          mod,
         );
       }
       invalidateCache();
@@ -355,17 +413,22 @@ class UtenteController {
       print('📥 [HTTP GET /api/utenti] Recupero lista utenti dal database...');
       final docs = await getCachedUtentiDocs();
       print('📦 [MongoDB] Trovati ${docs.length} utenti nel database.');
-      final verifiedNick = AuthTokenHelper.getVerifiedNickname(request) ??
-          (request.url.queryParameters['utente'] ?? '').trim();
+      final verifiedSub = AuthTokenHelper.getVerifiedUserId(request) ?? '';
+      final verifiedNick = AuthTokenHelper.getVerifiedNickname(request) ?? '';
 
       final utenti = docs.map((d) {
         final u = Utente.fromMap(d);
         final json = u.toJson();
-        // Non esporre mai i token FCM dei dispositivi nella lista pubblica utenti
-        final isSelf = verifiedNick.isNotEmpty &&
-            NicknameHelper.isSame(u.nickname, verifiedNick, docs);
+        // Espone dati privati (email reale, cognome, lista bloccati, storico e token push) SOLO al proprietario del profilo
+        final isSelf = (verifiedSub.isNotEmpty && u.id == verifiedSub) ||
+            (verifiedNick.isNotEmpty && NicknameHelper.isSame(u.nickname, verifiedNick, docs));
         if (!isSelf) {
           json['fcmTokens'] = <String>[];
+          json['email'] = '@${u.nickname}';
+          json['cognome'] = '';
+          json['utentiBloccati'] = <String>[];
+          json['richiesteAmicizia'] = <Map<String, dynamic>>[];
+          json['storicoVoti'] = <String>[];
         }
         return json;
       }).toList();
@@ -1026,7 +1089,7 @@ class UtenteController {
       return Response.ok(
         jsonEncode({
           'message': 'Codice inviato con successo!',
-          'email': email,
+          'email': username,
           'maskedEmail': maskedEmail,
           'username': username,
         }),
@@ -1110,10 +1173,15 @@ class UtenteController {
 
       // Codice verificato con successo! Aggiornamento password
       final targetEmail = resetToken['email']?.toString() ?? emailOrIdentifier;
+      final targetUsername = resetToken['username']?.toString() ?? emailOrIdentifier;
       final hashedPassword = hashPassword(nuovaPassword);
 
       final userDoc = await DbService.instance.utentiCollection.findOne(
-        where.eq('email', targetEmail).or(where.eq('username', emailOrIdentifier)),
+        where
+            .eq('email', targetEmail)
+            .or(where.eq('username', targetUsername))
+            .or(where.eq('nickname', targetUsername))
+            .or(where.eq('nome', targetUsername)),
       );
 
       if (userDoc == null) {
@@ -1596,7 +1664,12 @@ class UtenteController {
   /// Restituisce la lista degli utenti bloccati da un utente
   Future<Response> getUtentiBloccati(Request request) async {
     try {
-      final utente = (request.url.queryParameters['utente'] ?? '').toString().trim();
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      final queryUtente = (request.url.queryParameters['utente'] ?? '').toString().trim();
+      final utente = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : (queryUtente.isNotEmpty ? queryUtente : (verifiedCaller ?? ''));
       if (utente.isEmpty) {
         return Response.badRequest(
           body: jsonEncode({'error': 'Parametro utente obbligatorio'}),

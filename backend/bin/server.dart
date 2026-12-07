@@ -39,6 +39,61 @@ Middleware _corsMiddleware() {
 
 Future<void> _dbRequestQueue = Future.value();
 
+const int _maxRequestBodyBytes = 8 * 1024 * 1024; // 8 MB max payload
+
+class _RateBucket {
+  final List<DateTime> timestamps = [];
+}
+
+final Map<String, _RateBucket> _rateBuckets = {};
+DateTime _lastRateCleanup = DateTime.now();
+
+String _extractClientIp(Request request) {
+  final xff = (request.headers['x-forwarded-for'] ?? request.headers['X-Forwarded-For'] ?? '').trim();
+  if (xff.isNotEmpty) {
+    final first = xff.split(',').first.trim();
+    if (first.isNotEmpty) return first;
+  }
+  final realIp = (request.headers['x-real-ip'] ?? '').trim();
+  if (realIp.isNotEmpty) return realIp;
+  try {
+    final connInfo = request.context['shelf.io.connection_info'];
+    if (connInfo is HttpConnectionInfo) {
+      return connInfo.remoteAddress.address;
+    }
+  } catch (_) {}
+  return 'unknown';
+}
+
+bool _isRateLimited(String key, {required int maxEvents, required Duration window, bool recordNow = true}) {
+  final now = DateTime.now();
+  if (now.difference(_lastRateCleanup).inMinutes >= 5) {
+    _lastRateCleanup = now;
+    _rateBuckets.removeWhere((_, b) {
+      b.timestamps.removeWhere((t) => now.difference(t).inMinutes > 30);
+      return b.timestamps.isEmpty;
+    });
+  }
+  final bucket = _rateBuckets.putIfAbsent(key, () => _RateBucket());
+  bucket.timestamps.removeWhere((t) => now.difference(t) > window);
+  if (bucket.timestamps.length >= maxEvents) {
+    return true;
+  }
+  if (recordNow) {
+    bucket.timestamps.add(now);
+  }
+  return false;
+}
+
+void _recordRateEvent(String key) {
+  final bucket = _rateBuckets.putIfAbsent(key, () => _RateBucket());
+  bucket.timestamps.add(DateTime.now());
+}
+
+void _clearRateBucket(String key) {
+  _rateBuckets.remove(key);
+}
+
 const Set<String> _sessionExemptPaths = {
   'api/health',
   'api/login',
@@ -166,11 +221,90 @@ Middleware _mongoDbMiddleware() {
       } catch (_) {}
 
       try {
+        final contentLengthHeader = request.headers['content-length'];
+        final declaredLength = contentLengthHeader != null ? int.tryParse(contentLengthHeader) : null;
+        if (declaredLength != null && declaredLength > _maxRequestBodyBytes) {
+          return Response(
+            413,
+            body: jsonEncode({'error': 'Il contenuto inviato supera la dimensione massima consentita (8 MB).'}),
+            headers: {'content-type': 'application/json'},
+          );
+        }
+
         String? cachedBody;
         Request effectiveReq = request;
         if (request.method != 'GET' && request.method != 'HEAD' && request.method != 'OPTIONS') {
           cachedBody = await request.readAsString();
+          if (cachedBody.length > _maxRequestBodyBytes) {
+            return Response(
+              413,
+              body: jsonEncode({'error': 'Il contenuto inviato supera la dimensione massima consentita (8 MB).'}),
+              headers: {'content-type': 'application/json'},
+            );
+          }
           effectiveReq = request.change(body: cachedBody);
+        }
+
+        final cleanPathLower = request.url.path.replaceAll(RegExp(r'^/+|/+$'), '').toLowerCase();
+        final clientIp = _extractClientIp(request);
+        String? loginRateKey;
+
+        if (request.method == 'POST' && cachedBody != null) {
+          if (cleanPathLower == 'api/login') {
+            String identKey = '';
+            try {
+              final parsed = jsonDecode(cachedBody);
+              if (parsed is Map) {
+                identKey = (parsed['username'] ?? parsed['email'] ?? parsed['nickname'] ?? '')
+                    .toString()
+                    .trim()
+                    .toLowerCase();
+              }
+            } catch (_) {}
+            loginRateKey = 'login_fail|$clientIp|$identKey';
+            if (_isRateLimited(
+              loginRateKey,
+              maxEvents: 15,
+              window: const Duration(minutes: 5),
+              recordNow: false,
+            )) {
+              return Response(
+                429,
+                body: jsonEncode({
+                  'error': 'Troppi tentativi di accesso errati consecutivi. Attendi 5 minuti e riprova.',
+                }),
+                headers: {'content-type': 'application/json'},
+              );
+            }
+          } else if (cleanPathLower == 'api/registrazione') {
+            if (_isRateLimited(
+              'reg|$clientIp',
+              maxEvents: 12,
+              window: const Duration(minutes: 15),
+            )) {
+              return Response(
+                429,
+                body: jsonEncode({
+                  'error': 'Troppe registrazioni ravvicinate da questa rete. Riprova tra qualche minuto.',
+                }),
+                headers: {'content-type': 'application/json'},
+              );
+            }
+          } else if (cleanPathLower == 'api/utenti/richiedi-reset-password') {
+            if (_isRateLimited(
+              'reset_otp|$clientIp',
+              maxEvents: 6,
+              window: const Duration(minutes: 15),
+            )) {
+              return Response(
+                429,
+                body: jsonEncode({
+                  'error': 'Hai richiesto troppi codici di recupero ravvicinati. Attendi qualche minuto.',
+                }),
+                headers: {'content-type': 'application/json'},
+              );
+            }
+          }
         }
 
         try {
@@ -189,6 +323,13 @@ Middleware _mongoDbMiddleware() {
         }
 
         var response = await innerHandler(effectiveReq);
+        if (loginRateKey != null) {
+          if (response.statusCode == 200) {
+            _clearRateBucket(loginRateKey);
+          } else if (response.statusCode == 403) {
+            _recordRateEvent(loginRateKey);
+          }
+        }
         if (response.statusCode == 500) {
           final errBody = await response.readAsString();
           final isSocketDrop = errBody.contains('ConnectionException') ||
@@ -247,7 +388,7 @@ void main() async {
   final segnalazioneCtrl = SegnalazioneController();
 
   // Health Check
-  app.get('/api/health', (Request req) => Response.ok('OK v2.8-event-alerts'));
+  app.get('/api/health', (Request req) => Response.ok('OK v2.9-security-shield'));
 
   // Rotte Utenti
   app.post('/api/login', utenteCtrl.login);

@@ -7,6 +7,7 @@ import '../models/bonus_malus.dart';
 import '../models/votazione.dart';
 import '../models/utente.dart';
 import '../services/fcm_service.dart';
+import '../utils/auth_token_helper.dart';
 import '../utils/italian_time.dart';
 import '../utils/nickname_helper.dart';
 import 'utente_controller.dart';
@@ -204,7 +205,12 @@ class VotazioneController {
           data['voto'] == 'accetta' ||
           data['voto'] == 'favorevole' ||
           data['voto'] == 'si';
-      final rawUser = data['utente']?.toString() ?? data['username']?.toString() ?? 'Cloud';
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      final bodyUser = data['utente']?.toString() ?? data['username']?.toString() ?? 'Cloud';
+      final rawUser = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : bodyUser;
 
       final uDocs = await UtenteController.getCachedUtentiDocs();
       final userNick = NicknameHelper.resolve(rawUser, uDocs);

@@ -6,6 +6,7 @@ import '../db/db_service.dart';
 import '../models/bonus_malus.dart';
 import '../models/utente.dart';
 import '../services/fcm_service.dart';
+import '../utils/auth_token_helper.dart';
 import '../utils/italian_time.dart';
 import '../utils/nickname_helper.dart';
 import 'utente_controller.dart';
@@ -39,7 +40,12 @@ class BonusMalusController {
         allUtenti = await UtenteController.getCachedUtentiDocs();
       } catch (_) {}
 
-      final rawProposto = data['utente']?.toString() ?? data['propostoDa']?.toString() ?? 'Cloud';
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      final bodyProposto = data['utente']?.toString() ?? data['propostoDa']?.toString() ?? 'Cloud';
+      final rawProposto = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : bodyProposto;
       final String propostoDaUtente = NicknameHelper.resolve(rawProposto, allUtenti);
 
       final eventoId = data['eventoId']?.toString() ?? '';

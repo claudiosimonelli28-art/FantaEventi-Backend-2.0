@@ -698,10 +698,12 @@ class EventoController {
   Future<Response> getEventi(Request request) async {
     try {
       final now = ItalianTime.now();
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request) ?? '';
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
       final queryUtente = (request.url.queryParameters['utente'] ?? '').toString().trim();
-      final utenteRichiedente = queryUtente.isNotEmpty
-          ? queryUtente
-          : (AuthTokenHelper.getVerifiedNickname(request) ?? '');
+      final utenteRichiedente = (!isAdmin && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : (queryUtente.isNotEmpty ? queryUtente : verifiedCaller);
 
       final syncResult = await _runSerializedLifecycleSync();
       final utentiDocs = syncResult.utentiDocs;
@@ -769,7 +771,12 @@ class EventoController {
       final utentiDocs = await UtenteController.getCachedUtentiDocs();
 
       final titolo = data['titolo'] ?? data['nome'] ?? 'Evento FantaEventi';
-      final rawProposto = (data['propostoDa'] ?? data['creatoreId'] ?? 'Cloud').toString().trim();
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      final bodyProposto = (data['propostoDa'] ?? data['creatoreId'] ?? 'Cloud').toString().trim();
+      final rawProposto = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : bodyProposto;
       final String propostoDa = NicknameHelper.resolve(rawProposto, utentiDocs);
 
       final rawPartecipanti = (data['partecipanti'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
@@ -893,10 +900,15 @@ class EventoController {
   // POST /api/eventi/partecipa
   Future<Response> partecipaEvento(Request request) async {
     try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
       final body = await request.readAsString();
       final data = jsonDecode(body) as Map<String, dynamic>;
       final eventoId = data['eventoId']?.toString() ?? '';
-      final utenteName = data['utente']?.toString() ?? '';
+      final bodyUtente = data['utente']?.toString().trim() ?? '';
+      final utenteName = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : (bodyUtente.isNotEmpty ? bodyUtente : (verifiedCaller ?? ''));
 
       if (eventoId.isEmpty || utenteName.isEmpty) {
         return Response.badRequest(
@@ -1090,6 +1102,19 @@ class EventoController {
       final List<dynamic> currentPartecipanti = List.from(evDoc['partecipanti'] ?? []);
       final List<dynamic> currentRifiutati = List.from(evDoc['rifiutati'] ?? []);
 
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      if (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty) {
+        final isMemberOrCreator = NicknameHelper.isSame(creatore, verifiedCaller, utentiDocs) ||
+            currentPartecipanti.any((p) => NicknameHelper.isSame(p.toString(), verifiedCaller, utentiDocs));
+        if (!isMemberOrCreator) {
+          return Response.forbidden(
+            jsonEncode({'error': 'Solo i partecipanti confermati possono invitare amici a questo evento.'}),
+            headers: {'content-type': 'application/json'},
+          );
+        }
+      }
+
       final List<String> aggiuntiEffettivi = [];
       for (var amico in nuoviInvitati) {
         final resolvedAmico = NicknameHelper.resolve(amico, utentiDocs);
@@ -1168,12 +1193,27 @@ class EventoController {
         );
       }
 
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      final utentiDocs = await UtenteController.getCachedUtentiDocs();
       final evDocs = await DbService.instance.eventiCollection.find().toList();
       final target = eventoId.toLowerCase();
       for (var doc in evDocs) {
         final dId = (doc['_id'] is ObjectId ? (doc['_id'] as ObjectId).oid : doc['_id']?.toString() ?? '').trim().toLowerCase();
         final dTit = (doc['titolo'] ?? doc['nome'] ?? '').toString().trim().toLowerCase();
         if (dId == target || dTit == target) {
+          if (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty) {
+            final evCreator = (doc['propostoDa'] ?? doc['creatore'] ?? '').toString().trim();
+            final evParts = List.from(doc['partecipanti'] ?? []);
+            final isAllowed = NicknameHelper.isSame(evCreator, verifiedCaller, utentiDocs) ||
+                evParts.any((p) => NicknameHelper.isSame(p.toString(), verifiedCaller, utentiDocs));
+            if (!isAllowed) {
+              return Response.forbidden(
+                jsonEncode({'error': 'Non sei autorizzato a modificare la copertina di questo evento.'}),
+                headers: {'content-type': 'application/json'},
+              );
+            }
+          }
           await DbService.instance.eventiCollection.update(
             where.id(doc['_id'] as ObjectId),
             modify.set('copertinaUrl', copertinaUrl),

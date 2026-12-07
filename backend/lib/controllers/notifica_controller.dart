@@ -26,18 +26,39 @@ class NotificaController {
     return false;
   }
 
+  static final Map<String, List<DateTime>> _pushRateBuckets = {};
+
+  static bool _allowUserPush(String callerKey) {
+    final now = DateTime.now();
+    final list = _pushRateBuckets.putIfAbsent(callerKey, () => <DateTime>[]);
+    list.removeWhere((ts) => now.difference(ts).inSeconds >= 60);
+    if (list.length >= 45) return false;
+    list.add(now);
+    return true;
+  }
+
   // GET /api/notifiche?utente=NICKNAME
   Future<Response> getNotificheUtente(Request request) async {
     try {
-      final dest = (request.url.queryParameters['utente'] ?? '').trim();
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      final queryDest = (request.url.queryParameters['utente'] ?? '').trim();
+      final dest = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : (queryDest.isNotEmpty ? queryDest : (verifiedCaller ?? ''));
       final uDocs = await UtenteController.getCachedUtentiDocs();
+      final cleanNick = dest.isNotEmpty ? NicknameHelper.resolve(dest, uDocs).trim() : '';
+      if (cleanNick.isEmpty && !isAdmin) {
+        return Response.ok(
+          jsonEncode(<Map<String, dynamic>>[]),
+          headers: {'content-type': 'application/json'},
+        );
+      }
       final allNotifiche = await DbService.instance.notificheCollection.find().toList();
       final eventiDocs = await DbService.instance.eventiCollection.find().toList();
       final bmDocs = await DbService.instance.bonusMalusCollection.find().toList();
       final votazioniDocs = await DbService.instance.votazioniCollection.find().toList();
       final varDocs = await DbService.instance.richiesteVarCollection.find(where.excludeFields(['fotoBase64'])).toList();
-
-      final cleanNick = dest.isNotEmpty ? NicknameHelper.resolve(dest, uDocs).trim() : '';
 
       // Mappa delle RichiesteVar per ID hex / String
       final Map<String, Map<String, dynamic>> varMap = {};
@@ -324,14 +345,48 @@ class NotificaController {
   // POST /api/notifiche/push
   Future<Response> inviaPush(Request request) async {
     try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request) ?? '';
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+
+      if (!isAdmin && !_allowUserPush(verifiedCaller.toLowerCase())) {
+        return Response(
+          429,
+          body: jsonEncode({'error': 'Troppe notifiche inviate in poco tempo. Riprova tra un minuto.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
       final body = await request.readAsString();
       final data = jsonDecode(body) as Map<String, dynamic>;
-      final rawDest = (data['destinatari'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
-      final titolo = (data['titolo'] ?? 'FantaEventi').toString();
-      final messaggio = (data['messaggio'] ?? '').toString();
+      final rawDest = (data['destinatari'] as List<dynamic>?)
+              ?.map((e) => e.toString().trim())
+              .where((s) => s.isNotEmpty)
+              .toSet()
+              .take(50)
+              .toList() ??
+          [];
+      var titolo = (data['titolo'] ?? 'FantaEventi').toString().trim();
+      var messaggio = (data['messaggio'] ?? '').toString().trim();
+      if (titolo.length > 160) titolo = titolo.substring(0, 160);
+      if (messaggio.length > 600) messaggio = messaggio.substring(0, 600);
+
       final payloadData = (data['data'] is Map)
           ? Map<String, dynamic>.from(data['data'] as Map)
           : <String, dynamic>{};
+
+      final tipoPush = (payloadData['tipo'] ?? '').toString().trim().toLowerCase();
+      const adminOnlyTypes = {
+        'ban_utente',
+        'ammonizione_utente',
+        'riabilita_utente',
+        'session_displaced',
+      };
+      if (!isAdmin && adminOnlyTypes.contains(tipoPush)) {
+        return Response.forbidden(
+          jsonEncode({'error': 'Tipologia di notifica riservata all\'Amministrazione.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
 
       final sent = await FcmService.instance.inviaPushAUtenti(
         rawDest,
@@ -384,6 +439,8 @@ class NotificaController {
   // POST /api/notifiche/segna-letta
   Future<Response> segnaLetta(Request request) async {
     try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
       final body = await request.readAsString();
       final data = jsonDecode(body) as Map<String, dynamic>;
       final notificaId = data['notificaId']?.toString() ?? data['id']?.toString() ?? '';
@@ -393,6 +450,20 @@ class NotificaController {
       final selector = objId != null
           ? where.id(objId)
           : where.eq('notificaId', notificaId).or(where.eq('_id', notificaId));
+
+      if (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty) {
+        final doc = await DbService.instance.notificheCollection.findOne(selector);
+        if (doc != null) {
+          final uDocs = await UtenteController.getCachedUtentiDocs();
+          final docDest = (doc['destinatario'] ?? '').toString().trim();
+          if (docDest.isNotEmpty && !NicknameHelper.isSame(docDest, verifiedCaller, uDocs)) {
+            return Response.forbidden(
+              jsonEncode({'error': 'Non autorizzato a modificare questa notifica.'}),
+              headers: {'content-type': 'application/json'},
+            );
+          }
+        }
+      }
 
       await DbService.instance.notificheCollection.update(
         selector,
@@ -414,16 +485,27 @@ class NotificaController {
   // POST /api/notifiche/segna-tutte-lette
   Future<Response> segnaTutteLette(Request request) async {
     try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
       final body = await request.readAsString();
       final data = jsonDecode(body) as Map<String, dynamic>;
-      final rawNick = (data['destinatario'] ?? data['utente'] ?? data['nickname'] ?? '').toString().trim();
+      final bodyNick = (data['destinatario'] ?? data['utente'] ?? data['nickname'] ?? '').toString().trim();
+      final rawNick = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : (bodyNick.isNotEmpty ? bodyNick : (verifiedCaller ?? ''));
       final uDocs = await UtenteController.getCachedUtentiDocs();
       final cleanNick = NicknameHelper.resolve(rawNick, uDocs).trim().toLowerCase();
+      if (cleanNick.isEmpty) {
+        return Response.badRequest(
+          body: jsonEncode({'error': 'Utente destinatario non valido'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
 
       final docs = await DbService.instance.notificheCollection.find().toList();
       for (var d in docs) {
         final dest = NicknameHelper.resolve((d['destinatario'] ?? '').toString(), uDocs).trim().toLowerCase();
-        if ((dest == cleanNick || cleanNick.isEmpty) && d['letto'] != true && d['_id'] is ObjectId) {
+        if (dest == cleanNick && d['letto'] != true && d['_id'] is ObjectId) {
           await DbService.instance.notificheCollection.update(
             where.id(d['_id'] as ObjectId),
             modify.set('letto', true),
@@ -446,6 +528,8 @@ class NotificaController {
   // POST /api/notifiche/elimina
   Future<Response> eliminaNotifica(Request request) async {
     try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
       final body = await request.readAsString();
       final data = jsonDecode(body) as Map<String, dynamic>;
       final notificaId = (data['notificaId'] ?? data['id'] ?? '').toString().trim();
@@ -461,6 +545,20 @@ class NotificaController {
       final selector = objId != null
           ? where.id(objId)
           : where.eq('notificaId', notificaId).or(where.eq('_id', notificaId));
+
+      if (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty) {
+        final doc = await DbService.instance.notificheCollection.findOne(selector);
+        if (doc != null) {
+          final uDocs = await UtenteController.getCachedUtentiDocs();
+          final docDest = (doc['destinatario'] ?? '').toString().trim();
+          if (docDest.isNotEmpty && !NicknameHelper.isSame(docDest, verifiedCaller, uDocs)) {
+            return Response.forbidden(
+              jsonEncode({'error': 'Non autorizzato a eliminare questa notifica.'}),
+              headers: {'content-type': 'application/json'},
+            );
+          }
+        }
+      }
 
       await DbService.instance.notificheCollection.remove(selector);
       return Response.ok(
@@ -478,6 +576,9 @@ class NotificaController {
   // POST /api/notifiche/elimina-multiple
   Future<Response> eliminaNotificheMultiple(Request request) async {
     try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      final uDocs = await UtenteController.getCachedUtentiDocs();
       final body = await request.readAsString();
       final data = jsonDecode(body) as Map<String, dynamic>;
       final rawIds = (data['notificaIds'] ?? data['ids']) as List<dynamic>? ?? [];
@@ -489,6 +590,15 @@ class NotificaController {
         final selector = objId != null
             ? where.id(objId)
             : where.eq('notificaId', id).or(where.eq('_id', id));
+        if (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty) {
+          final doc = await DbService.instance.notificheCollection.findOne(selector);
+          if (doc != null) {
+            final docDest = (doc['destinatario'] ?? '').toString().trim();
+            if (docDest.isNotEmpty && !NicknameHelper.isSame(docDest, verifiedCaller, uDocs)) {
+              continue;
+            }
+          }
+        }
         await DbService.instance.notificheCollection.remove(selector);
       }
       return Response.ok(
@@ -506,18 +616,29 @@ class NotificaController {
   // POST /api/notifiche/elimina-tutte
   Future<Response> eliminaTutteNotifiche(Request request) async {
     try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
       final body = await request.readAsString();
       final data = jsonDecode(body) as Map<String, dynamic>;
-      final rawDest = (data['destinatario'] ?? data['utente'] ?? '').toString().trim();
+      final bodyDest = (data['destinatario'] ?? data['utente'] ?? '').toString().trim();
+      final rawDest = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : (bodyDest.isNotEmpty ? bodyDest : (verifiedCaller ?? ''));
       final soloLette = data['soloLette'] == true;
       final uDocs = await UtenteController.getCachedUtentiDocs();
       final cleanNick = NicknameHelper.resolve(rawDest, uDocs).trim().toLowerCase();
+      if (cleanNick.isEmpty) {
+        return Response.badRequest(
+          body: jsonEncode({'error': 'Destinatario obbligatorio'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
 
       final docs = await DbService.instance.notificheCollection.find().toList();
       for (var d in docs) {
         final dest = NicknameHelper.resolve((d['destinatario'] ?? '').toString(), uDocs).trim().toLowerCase();
         final isLetto = d['letto'] == true;
-        if (dest == cleanNick || cleanNick.isEmpty) {
+        if (dest == cleanNick) {
           if (!soloLette || isLetto) {
             if (d['_id'] is ObjectId) {
               await DbService.instance.notificheCollection.remove(where.id(d['_id'] as ObjectId));
@@ -540,9 +661,14 @@ class NotificaController {
   // POST /api/notifiche/benvenuto
   Future<Response> assicuraNotificaBenvenuto(Request request) async {
     try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
       final body = await request.readAsString();
       final data = jsonDecode(body) as Map<String, dynamic>;
-      final rawNick = (data['nickname'] ?? data['utente'] ?? '').toString().trim();
+      final bodyNick = (data['nickname'] ?? data['utente'] ?? '').toString().trim();
+      final rawNick = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : (bodyNick.isNotEmpty ? bodyNick : (verifiedCaller ?? ''));
       if (rawNick.isEmpty) {
         return Response.badRequest(
           body: jsonEncode({'error': 'nickname obbligatorio'}),
@@ -608,11 +734,16 @@ class NotificaController {
   // POST /api/notifiche/rispondi
   Future<Response> rispondiNotifica(Request request) async {
     try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
       final body = await request.readAsString();
       final data = jsonDecode(body) as Map<String, dynamic>;
       final notificaId = data['notificaId']?.toString() ?? '';
       final azione = (data['azione']?.toString() ?? '').toLowerCase();
-      final utente = data['utente']?.toString() ?? '';
+      final bodyUtente = data['utente']?.toString().trim() ?? '';
+      final utente = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : (bodyUtente.isNotEmpty ? bodyUtente : (verifiedCaller ?? ''));
 
       ObjectId? objId;
       try { objId = ObjectId.fromHexString(notificaId); } catch (_) {}
@@ -622,6 +753,13 @@ class NotificaController {
       if (doc != null) {
         final uDocs = await UtenteController.getCachedUtentiDocs();
         final resolvedUtente = NicknameHelper.resolve(utente, uDocs);
+        final docDest = (doc['destinatario'] ?? '').toString().trim();
+        if (!isAdmin && docDest.isNotEmpty && !NicknameHelper.isSame(docDest, resolvedUtente, uDocs)) {
+          return Response.forbidden(
+            jsonEncode({'error': 'Non sei il destinatario di questa notifica!'}),
+            headers: {'content-type': 'application/json'},
+          );
+        }
         final eventoId = doc['eventoId']?.toString().trim() ?? '';
         final tipoNot = (doc['tipo'] ?? '').toString().toLowerCase().trim();
         final isPro = azione == 'accetta' || azione == 'pro' || azione == 'favorevole';

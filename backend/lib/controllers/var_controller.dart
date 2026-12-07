@@ -6,6 +6,7 @@ import '../db/db_service.dart';
 import '../models/richiesta_var.dart';
 import '../models/utente.dart';
 import '../services/fcm_service.dart';
+import '../utils/auth_token_helper.dart';
 import '../utils/italian_time.dart';
 import '../utils/nickname_helper.dart';
 import 'utente_controller.dart';
@@ -35,14 +36,23 @@ class VarController {
       if (body.isEmpty) return _errorResponse('Body richiesta mancante');
       final data = jsonDecode(body) as Map<String, dynamic>;
 
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      final uDocs = await UtenteController.getCachedUtentiDocs();
+
       final eventoId = data['eventoId']?.toString() ?? '';
       final eventoTitolo = data['eventoTitolo']?.toString() ?? '';
       final tipo = data['tipo']?.toString() ?? 'bonus';
       final bonusMalusId = data['bonusMalusId']?.toString() ?? '';
       final bonusMalusTitolo = data['bonusMalusTitolo']?.toString() ?? '';
       final punti = (data['punti'] as num?)?.toInt() ?? 0;
-      final richiedente = data['richiedente']?.toString() ?? '';
-      final bersaglio = data['bersaglio']?.toString() ?? richiedente;
+      final bodyRichiedente = data['richiedente']?.toString().trim() ?? '';
+      final rawRichiedente = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : bodyRichiedente;
+      final richiedente = rawRichiedente.isNotEmpty ? NicknameHelper.resolve(rawRichiedente, uDocs) : '';
+      final rawBersaglio = data['bersaglio']?.toString().trim() ?? '';
+      final bersaglio = rawBersaglio.isNotEmpty ? NicknameHelper.resolve(rawBersaglio, uDocs) : richiedente;
       final descrizione = data['descrizione']?.toString() ?? '';
       final fotoBase64 = data['fotoBase64'] as String?;
       final testimoni = (data['testimoni'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
@@ -200,7 +210,12 @@ class VarController {
   // GET /api/var/giudice?giudice=...
   Future<Response> getRichiesteVarGiudice(Request request) async {
     try {
-      final giudice = request.url.queryParameters['giudice'] ?? '';
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      final queryGiudice = (request.url.queryParameters['giudice'] ?? '').trim();
+      final giudice = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : (queryGiudice.isNotEmpty ? queryGiudice : (verifiedCaller ?? ''));
       if (giudice.isEmpty) return _errorResponse('Parametro giudice mancante');
 
       final docs = await DbService.instance.richiesteVarCollection.find(
@@ -231,10 +246,15 @@ class VarController {
   // POST /api/var/vota-testimone
   Future<Response> votaTestimonianza(Request request) async {
     try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
       final body = await request.readAsString();
       final data = jsonDecode(body) as Map<String, dynamic>;
       final varId = data['varId']?.toString() ?? '';
-      final testimone = data['testimone']?.toString() ?? data['testimoneNick']?.toString() ?? '';
+      final bodyTestimone = data['testimone']?.toString() ?? data['testimoneNick']?.toString() ?? '';
+      final testimone = (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : bodyTestimone;
       final conferma = data['conferma'] == true || data['conferma']?.toString() == 'true';
 
       if (varId.isEmpty || testimone.isEmpty) {
@@ -255,6 +275,10 @@ class VarController {
 
       final uDocs = await UtenteController.getCachedUtentiDocs();
       final cleanNick = NicknameHelper.resolve(testimone, uDocs);
+      final rawTestimoni = List.from(doc['testimoni'] ?? []);
+      if (!isAdmin && !rawTestimoni.any((t) => NicknameHelper.isSame(t.toString(), cleanNick, uDocs))) {
+        return _errorResponse('Non sei tra i testimoni indicati per questa richiesta VAR.', statusCode: 403);
+      }
 
       await DbService.instance.richiesteVarCollection.update(
         selector,
@@ -319,6 +343,13 @@ class VarController {
       final now = ItalianTime.now();
       final ts = now.millisecondsSinceEpoch;
       final uDocs = await UtenteController.getCachedUtentiDocs();
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request);
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      if (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty) {
+        if (!NicknameHelper.isSame(richiesta.giudice, verifiedCaller, uDocs)) {
+          return _errorResponse('Solo il Giudice designato può emettere la sentenza per questo VAR.', statusCode: 403);
+        }
+      }
       final ptStr = richiesta.punti >= 0 ? '+${richiesta.punti}' : '${richiesta.punti}';
       final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
 
