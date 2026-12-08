@@ -66,6 +66,10 @@ ImageProvider getAvatarImageProvider(String? avatarUrl) {
   if (_avatarProviderCache.containsKey(url)) {
     return _avatarProviderCache[url]!;
   }
+
+  if (_avatarProviderCache.length > 80) {
+    _avatarProviderCache.clear();
+  }
   
   if (url.contains('base64,')) {
     try {

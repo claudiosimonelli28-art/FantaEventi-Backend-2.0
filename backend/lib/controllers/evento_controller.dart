@@ -50,13 +50,16 @@ class EventoController {
 
     return () async {
       try {
-        await prev;
+        await prev.timeout(const Duration(seconds: 10), onTimeout: () {});
       } catch (_) {}
       try {
-        final res = await _executeLifecycleSync();
+        final res = await _executeLifecycleSync().timeout(const Duration(seconds: 8));
         completer.complete(res);
         return res;
       } catch (e, st) {
+        if (e is TimeoutException) {
+          DbService.instance.markConnectionSuspect();
+        }
         completer.completeError(e, st);
         rethrow;
       }

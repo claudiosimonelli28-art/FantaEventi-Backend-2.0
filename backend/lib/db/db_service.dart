@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:mongo_dart/mongo_dart.dart';
 
@@ -52,50 +53,62 @@ class DbService {
   }
 
   Future<void>? _connectingFuture;
-  DateTime? _lastVerifiedAt;
+  DateTime? _lastHealthPingAt;
+  bool _connectionSuspect = false;
 
   void markActive() {
-    _lastVerifiedAt = DateTime.now();
+    // Mantenuto per compatibilità con i chiamanti; il ping di salute reale usa _lastHealthPingAt.
+  }
+
+  void markConnectionSuspect() {
+    _connectionSuspect = true;
+    _lastHealthPingAt = null;
   }
 
   Future<void> ensureConnected() async {
     if (_db == null || !_db!.isConnected || _db!.state != State.open) {
-      await connect();
+      await reconnect();
       return;
     }
 
-    // Se la socket MongoDB è rimasta inattiva per oltre 90 secondi (es. pausa notturna),
-    // eseguiamo una verifica lampo prima di processare la richiesta (GET o POST)
-    // così una socket chiusa lato Atlas viene rigenerata PRIMA del controller.
-    final lastOk = _lastVerifiedAt;
-    if (lastOk != null && DateTime.now().difference(lastOk).inSeconds > 90) {
+    // Verifica periodica reale della socket MongoDB (ogni 45s o dopo un timeout sospetto),
+    // indipendente dal timer Always-On da 30s, così una socket morta lato Atlas viene rigenerata subito.
+    final lastPing = _lastHealthPingAt;
+    final needsPing = _connectionSuspect ||
+        lastPing == null ||
+        DateTime.now().difference(lastPing).inSeconds >= 45;
+
+    if (needsPing) {
       try {
         await _db!
             .collection('Utenti')
             .findOne(where.exists('_id').fields(['_id']))
-            .timeout(const Duration(seconds: 4));
-        _lastVerifiedAt = DateTime.now();
+            .timeout(const Duration(seconds: 3));
+        _lastHealthPingAt = DateTime.now();
+        _connectionSuspect = false;
       } catch (e) {
-        print('🔄 [DbService] Connessione inattiva scaduta ($e), riconnessione preventiva immediata...');
+        print('🔄 [DbService] Socket MongoDB non reattiva ($e), riconnessione immediata...');
         await reconnect();
       }
     }
   }
 
   Future<void> reconnect() async {
-    try {
-      if (_db != null) {
-        await _db!.close();
-      }
-    } catch (_) {}
+    final oldDb = _db;
     _db = null;
+    _connectionSuspect = false;
+    if (oldDb != null) {
+      try {
+        await oldDb.close().timeout(const Duration(seconds: 2));
+      } catch (_) {}
+    }
     await connect();
   }
 
   Future<void> connect() async {
     if (_db != null && _db!.isConnected && _db!.state == State.open) return;
     if (_connectingFuture != null) {
-      await _connectingFuture;
+      await _connectingFuture!.timeout(const Duration(seconds: 12));
       return;
     }
     _connectingFuture = _doConnect();
@@ -107,12 +120,13 @@ class DbService {
   }
 
   Future<void> _doConnect() async {
-    try {
-      if (_db != null) {
-        await _db!.close();
-      }
-    } catch (_) {}
+    final oldDb = _db;
     _db = null;
+    if (oldDb != null) {
+      try {
+        await oldDb.close().timeout(const Duration(seconds: 2));
+      } catch (_) {}
+    }
 
     String? mongoUri = Platform.environment['MONGODB_URI'];
 
@@ -149,9 +163,12 @@ class DbService {
     }
 
     print('🔌 Connessione al tuo database MongoDB Atlas in corso...');
-    _db = await Db.create(mongoUri);
-    await _db!.open();
-    _lastVerifiedAt = DateTime.now();
+    final candidateDb = await Db.create(mongoUri).timeout(const Duration(seconds: 8));
+    await candidateDb.open().timeout(const Duration(seconds: 8));
+    _db = candidateDb;
+    final now = DateTime.now();
+    _lastHealthPingAt = now;
+    _connectionSuspect = false;
     print('✅ Connessione a MongoDB Atlas effettuata con successo! (Database: FantaEventi)');
   }
 

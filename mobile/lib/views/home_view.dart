@@ -1357,6 +1357,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
   Widget _buildEventiTab(String userNick) {
     final tuttiEventi = _viewModel.eventi;
     final networkError = _viewModel.networkError;
+    final isServerIssue = _viewModel.isServerReconnecting;
 
     if (tuttiEventi.isEmpty) {
       return RefreshIndicator(
@@ -1368,43 +1369,55 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           child: SizedBox(
             height: MediaQuery.of(context).size.height * 0.7,
             child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    networkError ? Icons.wifi_off_rounded : Icons.event_busy_rounded,
-                    size: 64,
-                    color: networkError ? const Color(0xFFEF4444) : const Color(0xFF64748B),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    networkError ? 'Connessione non disponibile' : 'Nessun evento disponibile',
-                    style: GoogleFonts.poppins(fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    networkError
-                        ? 'Verifica la tua connessione internet o riprova tra poco.'
-                        : 'Tocca + in basso per creare il primo evento!',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8)),
-                  ),
-                  if (networkError) ...[
-                    const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: () => _loadData(forceRefresh: true),
-                      icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: Text(
-                        'RIPROVA 🔄',
-                        style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFACC15),
-                        foregroundColor: const Color(0xFF0F172A),
-                      ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      networkError
+                          ? (isServerIssue ? Icons.cloud_sync_rounded : Icons.wifi_off_rounded)
+                          : Icons.event_busy_rounded,
+                      size: 64,
+                      color: networkError
+                          ? (isServerIssue ? const Color(0xFFFACC15) : const Color(0xFFEF4444))
+                          : const Color(0xFF64748B),
                     ),
+                    const SizedBox(height: 16),
+                    Text(
+                      networkError
+                          ? (isServerIssue ? 'Server in riconnessione' : 'Connessione non disponibile')
+                          : 'Nessun evento disponibile',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      networkError
+                          ? (isServerIssue
+                              ? 'La tua connessione funziona: il server si sta riallineando, riprova tra qualche istante.'
+                              : 'Verifica la tua connessione internet e riprova.')
+                          : 'Tocca + in basso per creare il primo evento!',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.inter(color: const Color(0xFF94A3B8)),
+                    ),
+                    if (networkError) ...[
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        onPressed: () => _loadData(forceRefresh: true),
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: Text(
+                          'RIPROVA 🔄',
+                          style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFFACC15),
+                          foregroundColor: const Color(0xFF0F172A),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

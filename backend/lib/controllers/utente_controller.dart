@@ -161,9 +161,12 @@ class UtenteController {
   static Future<void> _ensureAvatarsLoaded() async {
     if (_avatarsLoaded) return;
     try {
-      final avatarDocs = await DbService.instance.utentiCollection.find(
-        where.fields(['avatarUrl', 'foto']),
-      ).toList();
+      final avatarDocs = await DbService.instance.utentiCollection
+          .find(
+            where.fields(['avatarUrl', 'foto']),
+          )
+          .toList()
+          .timeout(const Duration(seconds: 6));
       for (var d in avatarDocs) {
         final idHex = d['_id'] is ObjectId
             ? (d['_id'] as ObjectId).oid
@@ -175,6 +178,9 @@ class UtenteController {
       }
       _avatarsLoaded = true;
     } catch (e) {
+      if (e is TimeoutException) {
+        DbService.instance.markConnectionSuspect();
+      }
       print('⚠️ [UtenteController] Errore precaricamento avatar: $e');
     }
   }
@@ -740,13 +746,17 @@ class UtenteController {
         );
       }
 
+      final verifiedSub = AuthTokenHelper.getVerifiedUserId(request) ?? '';
       final uDocs = await getCachedUtentiDocs();
       final resolvedNick = NicknameHelper.resolve(utenteName, uDocs);
       bool updatedById = false;
 
       for (var d in uDocs) {
         final dNick = (d['nickname'] ?? d['username'] ?? d['nome'] ?? '').toString().trim();
-        if (NicknameHelper.isSame(dNick, resolvedNick, uDocs) && d['_id'] is ObjectId) {
+        final dIdHex = d['_id'] is ObjectId ? (d['_id'] as ObjectId).oid : '';
+        final matchesOwner = (!isAdmin && verifiedSub.isNotEmpty && dIdHex == verifiedSub) ||
+            NicknameHelper.isSame(dNick, resolvedNick, uDocs);
+        if (matchesOwner && d['_id'] is ObjectId) {
           final uId = d['_id'] as ObjectId;
           await DbService.instance.utentiCollection.update(
             where.id(uId),

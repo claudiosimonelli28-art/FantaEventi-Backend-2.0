@@ -33,9 +33,11 @@ class HomeViewModel extends BaseViewModel {
   List<Votazione> _votazioniList = [];
   int _numeroNotifiche = 0;
   bool _networkError = false;
+  NetworkFailureKind _networkFailureKind = NetworkFailureKind.none;
 
   Timer? _liveSyncTimer;
   bool _isFetchingData = false;
+  int _loadGeneration = 0;
   final Set<String> _readNotificaIds = {};
   String? _lastCheckedUserGuida;
 
@@ -45,6 +47,7 @@ class HomeViewModel extends BaseViewModel {
   List<Votazione> get votazioniList => List.unmodifiable(_votazioniList);
   int get numeroNotifiche => _numeroNotifiche;
   bool get networkError => _networkError;
+  bool get isServerReconnecting => _networkFailureKind == NetworkFailureKind.serverUnavailable;
   Utente? get currentUser => _apiService.currentUser;
   String get currentUserNick {
     final u = _apiService.currentUser;
@@ -104,6 +107,7 @@ class HomeViewModel extends BaseViewModel {
   Future<void> loadData({bool silent = false, bool forceRefresh = false}) async {
     if (_isFetchingData && !forceRefresh) return;
     _isFetchingData = true;
+    final int myGeneration = ++_loadGeneration;
 
     try {
       if (forceRefresh) {
@@ -120,8 +124,10 @@ class HomeViewModel extends BaseViewModel {
 
       // 2. Caricamento prioritario immediato degli eventi
       final meEventi = await _apiService.getEventi(forceRefresh: forceRefresh);
-      if (isDisposed) return;
+      if (isDisposed || myGeneration != _loadGeneration) return;
       _eventi = List<Evento>.from(meEventi);
+      _networkError = false;
+      _networkFailureKind = NetworkFailureKind.none;
 
       // Sblocca SUBITO la schermata: gli eventi appaiono all'istante!
       if (!silent && !hasExistingData) {
@@ -138,7 +144,7 @@ class HomeViewModel extends BaseViewModel {
         _apiService.getNotifiche(nick),
       ]).timeout(const Duration(seconds: 10), onTimeout: () => [[], _votazioniList, <Map<String, dynamic>>[]]);
 
-      if (isDisposed) return;
+      if (isDisposed || myGeneration != _loadGeneration) return;
 
       final meVoti = results[1] is List<Votazione> ? results[1] as List<Votazione> : <Votazione>[];
       final meBonus = _apiService.bonusMalusList;
@@ -152,23 +158,28 @@ class HomeViewModel extends BaseViewModel {
 
       final inAttesa = unreadNots.length;
 
-      if (isDisposed) return;
+      if (isDisposed || myGeneration != _loadGeneration) return;
 
       _bonusMalusList = List<BonusMalus>.from(meBonus);
       _votazioniList = List<Votazione>.from(meVoti);
       _numeroNotifiche = inAttesa;
       _networkError = false;
+      _networkFailureKind = NetworkFailureKind.none;
 
       notifyListeners();
       unawaited(_pushService.syncCurrentDeviceToken());
     } catch (e) {
+      if (isDisposed || myGeneration != _loadGeneration) return;
       if (_eventi.isEmpty) {
         _networkError = true;
+        _networkFailureKind = e is EventiFetchException ? e.kind : NetworkFailureKind.noInternet;
       }
       setLoading(false);
       notifyListeners();
     } finally {
-      _isFetchingData = false;
+      if (myGeneration == _loadGeneration) {
+        _isFetchingData = false;
+      }
     }
   }
 

@@ -39,6 +39,37 @@ Middleware _corsMiddleware() {
 
 Future<void> _dbRequestQueue = Future.value();
 
+Future<T> _enqueueDbOperation<T>(
+  Future<T> Function() action, {
+  Duration maxQueueWait = const Duration(seconds: 12),
+}) async {
+  final completer = Completer<void>();
+  final previous = _dbRequestQueue;
+  _dbRequestQueue = completer.future;
+  try {
+    await previous.timeout(maxQueueWait, onTimeout: () {});
+  } catch (_) {}
+  try {
+    return await action();
+  } finally {
+    if (!completer.isCompleted) {
+      completer.complete();
+    }
+  }
+}
+
+bool _isRecoverableDbError(Object error) {
+  if (error is TimeoutException || error is SocketException) return true;
+  final msg = error.toString();
+  return msg.contains('ConnectionException') ||
+      msg.contains('connection closed') ||
+      msg.contains('Database non connesso') ||
+      msg.contains('SocketException') ||
+      msg.contains('No master connection') ||
+      msg.contains('MongoDartError') ||
+      msg.contains('TimeoutException');
+}
+
 const int _maxRequestBodyBytes = 8 * 1024 * 1024; // 8 MB max payload
 
 class _RateBucket {
@@ -213,116 +244,155 @@ Middleware _mongoDbMiddleware() {
         return await innerHandler(request);
       }
 
-      final completer = Completer<void>();
-      final previous = _dbRequestQueue;
-      _dbRequestQueue = completer.future;
-      try {
-        await previous;
-      } catch (_) {}
+      final contentLengthHeader = request.headers['content-length'];
+      final declaredLength = contentLengthHeader != null ? int.tryParse(contentLengthHeader) : null;
+      if (declaredLength != null && declaredLength > _maxRequestBodyBytes) {
+        return Response(
+          413,
+          body: jsonEncode({'error': 'Il contenuto inviato supera la dimensione massima consentita (8 MB).'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
 
-      try {
-        final contentLengthHeader = request.headers['content-length'];
-        final declaredLength = contentLengthHeader != null ? int.tryParse(contentLengthHeader) : null;
-        if (declaredLength != null && declaredLength > _maxRequestBodyBytes) {
+      String? cachedBody;
+      if (request.method != 'GET' && request.method != 'HEAD' && request.method != 'OPTIONS') {
+        cachedBody = await request.readAsString().timeout(const Duration(seconds: 15));
+        if (cachedBody.length > _maxRequestBodyBytes) {
           return Response(
             413,
             body: jsonEncode({'error': 'Il contenuto inviato supera la dimensione massima consentita (8 MB).'}),
             headers: {'content-type': 'application/json'},
           );
         }
+      }
 
-        String? cachedBody;
-        Request effectiveReq = request;
-        if (request.method != 'GET' && request.method != 'HEAD' && request.method != 'OPTIONS') {
-          cachedBody = await request.readAsString();
-          if (cachedBody.length > _maxRequestBodyBytes) {
+      Request buildEffectiveRequest() =>
+          cachedBody != null ? request.change(body: cachedBody) : request;
+
+      final cleanPathLower = request.url.path.replaceAll(RegExp(r'^/+|/+$'), '').toLowerCase();
+      final clientIp = _extractClientIp(request);
+      String? loginRateKey;
+
+      if (request.method == 'POST' && cachedBody != null) {
+        if (cleanPathLower == 'api/login') {
+          String identKey = '';
+          try {
+            final parsed = jsonDecode(cachedBody);
+            if (parsed is Map) {
+              identKey = (parsed['username'] ?? parsed['email'] ?? parsed['nickname'] ?? '')
+                  .toString()
+                  .trim()
+                  .toLowerCase();
+            }
+          } catch (_) {}
+          loginRateKey = 'login_fail|$clientIp|$identKey';
+          if (_isRateLimited(
+            loginRateKey,
+            maxEvents: 15,
+            window: const Duration(minutes: 5),
+            recordNow: false,
+          )) {
             return Response(
-              413,
-              body: jsonEncode({'error': 'Il contenuto inviato supera la dimensione massima consentita (8 MB).'}),
+              429,
+              body: jsonEncode({
+                'error': 'Troppi tentativi di accesso errati consecutivi. Attendi 5 minuti e riprova.',
+              }),
               headers: {'content-type': 'application/json'},
             );
           }
-          effectiveReq = request.change(body: cachedBody);
-        }
-
-        final cleanPathLower = request.url.path.replaceAll(RegExp(r'^/+|/+$'), '').toLowerCase();
-        final clientIp = _extractClientIp(request);
-        String? loginRateKey;
-
-        if (request.method == 'POST' && cachedBody != null) {
-          if (cleanPathLower == 'api/login') {
-            String identKey = '';
-            try {
-              final parsed = jsonDecode(cachedBody);
-              if (parsed is Map) {
-                identKey = (parsed['username'] ?? parsed['email'] ?? parsed['nickname'] ?? '')
-                    .toString()
-                    .trim()
-                    .toLowerCase();
-              }
-            } catch (_) {}
-            loginRateKey = 'login_fail|$clientIp|$identKey';
-            if (_isRateLimited(
-              loginRateKey,
-              maxEvents: 15,
-              window: const Duration(minutes: 5),
-              recordNow: false,
-            )) {
-              return Response(
-                429,
-                body: jsonEncode({
-                  'error': 'Troppi tentativi di accesso errati consecutivi. Attendi 5 minuti e riprova.',
-                }),
-                headers: {'content-type': 'application/json'},
-              );
-            }
-          } else if (cleanPathLower == 'api/registrazione') {
-            if (_isRateLimited(
-              'reg|$clientIp',
-              maxEvents: 12,
-              window: const Duration(minutes: 15),
-            )) {
-              return Response(
-                429,
-                body: jsonEncode({
-                  'error': 'Troppe registrazioni ravvicinate da questa rete. Riprova tra qualche minuto.',
-                }),
-                headers: {'content-type': 'application/json'},
-              );
-            }
-          } else if (cleanPathLower == 'api/utenti/richiedi-reset-password') {
-            if (_isRateLimited(
-              'reset_otp|$clientIp',
-              maxEvents: 6,
-              window: const Duration(minutes: 15),
-            )) {
-              return Response(
-                429,
-                body: jsonEncode({
-                  'error': 'Hai richiesto troppi codici di recupero ravvicinati. Attendi qualche minuto.',
-                }),
-                headers: {'content-type': 'application/json'},
-              );
-            }
+        } else if (cleanPathLower == 'api/registrazione') {
+          if (_isRateLimited(
+            'reg|$clientIp',
+            maxEvents: 12,
+            window: const Duration(minutes: 15),
+          )) {
+            return Response(
+              429,
+              body: jsonEncode({
+                'error': 'Troppe registrazioni ravvicinate da questa rete. Riprova tra qualche minuto.',
+              }),
+              headers: {'content-type': 'application/json'},
+            );
+          }
+        } else if (cleanPathLower == 'api/utenti/richiedi-reset-password') {
+          if (_isRateLimited(
+            'reset_otp|$clientIp',
+            maxEvents: 6,
+            window: const Duration(minutes: 15),
+          )) {
+            return Response(
+              429,
+              body: jsonEncode({
+                'error': 'Hai richiesto troppi codici di recupero ravvicinati. Attendi qualche minuto.',
+              }),
+              headers: {'content-type': 'application/json'},
+            );
           }
         }
+      }
 
+      return await _enqueueDbOperation<Response>(() async {
         try {
-          await DbService.instance.ensureConnected();
+          await DbService.instance.ensureConnected().timeout(const Duration(seconds: 6));
         } catch (e) {
-          print('⚠️ Errore ensureConnected, tento reconnect: $e');
+          print('⚠️ Errore ensureConnected, tento reconnect immediato: $e');
+          DbService.instance.markConnectionSuspect();
           try {
-            await DbService.instance.reconnect();
+            await DbService.instance.reconnect().timeout(const Duration(seconds: 10));
           } catch (_) {}
         }
 
-        final sessionErrorRes = await _checkSingleDeviceSession(effectiveReq);
+        Response? sessionErrorRes;
+        try {
+          sessionErrorRes = await _checkSingleDeviceSession(buildEffectiveRequest())
+              .timeout(const Duration(seconds: 5));
+        } catch (e) {
+          if (_isRecoverableDbError(e)) {
+            print('🔄 [MongoDB] Timeout/socket in verifica sessione ($e), riconnessione e retry...');
+            DbService.instance.markConnectionSuspect();
+            try {
+              await DbService.instance.reconnect().timeout(const Duration(seconds: 10));
+              sessionErrorRes = await _checkSingleDeviceSession(buildEffectiveRequest())
+                  .timeout(const Duration(seconds: 5));
+            } catch (_) {}
+          }
+        }
+
         if (sessionErrorRes != null) {
           DbService.instance.markActive();
           return sessionErrorRes;
         }
 
-        var response = await innerHandler(effectiveReq);
+        Response response;
+        try {
+          response = await Future.sync(() => innerHandler(buildEffectiveRequest()))
+              .timeout(const Duration(seconds: 8));
+        } catch (e) {
+          if (_isRecoverableDbError(e)) {
+            print('🔄 [MongoDB] Timeout/socket su ${request.method} /${request.url.path} ($e), riconnessione immediata...');
+            DbService.instance.markConnectionSuspect();
+            try {
+              await DbService.instance.reconnect().timeout(const Duration(seconds: 10));
+              if (request.method == 'GET' || request.method == 'HEAD') {
+                final retryRes = await Future.sync(() => innerHandler(buildEffectiveRequest()))
+                    .timeout(const Duration(seconds: 8));
+                if (retryRes.statusCode < 500) {
+                  DbService.instance.markActive();
+                }
+                return retryRes;
+              }
+            } catch (_) {}
+          }
+          return Response(
+            503,
+            body: jsonEncode({
+              'error': 'Il server si sta riconnettendo al database. Riprova tra un istante.',
+              'reconnecting': true,
+            }),
+            headers: {'content-type': 'application/json'},
+          );
+        }
+
         if (loginRateKey != null) {
           if (response.statusCode == 200) {
             _clearRateBucket(loginRateKey);
@@ -330,26 +400,30 @@ Middleware _mongoDbMiddleware() {
             _recordRateEvent(loginRateKey);
           }
         }
+
         if (response.statusCode == 500) {
           final errBody = await response.readAsString();
           final isSocketDrop = errBody.contains('ConnectionException') ||
               errBody.contains('connection closed') ||
               errBody.contains('Database non connesso') ||
               errBody.contains('SocketException') ||
-              errBody.contains('No master connection');
+              errBody.contains('No master connection') ||
+              errBody.contains('TimeoutException');
 
           if (isSocketDrop) {
             print('🔄 [MongoDB] Socket chiusa rilevata su ${request.method} /${request.url.path}, riconnessione e retry immediato...');
+            DbService.instance.markConnectionSuspect();
             try {
-              await DbService.instance.reconnect();
-              final retryReq = cachedBody != null ? request.change(body: cachedBody) : request;
-              final retryRes = await innerHandler(retryReq);
+              await DbService.instance.reconnect().timeout(const Duration(seconds: 10));
+              final retryRes = await Future.sync(() => innerHandler(buildEffectiveRequest()))
+                  .timeout(const Duration(seconds: 8));
               if (retryRes.statusCode < 500) {
                 DbService.instance.markActive();
               }
               return retryRes;
             } catch (_) {
-              return Response.internalServerError(
+              return Response(
+                503,
                 body: errBody,
                 headers: {'content-type': 'application/json'},
               );
@@ -363,9 +437,7 @@ Middleware _mongoDbMiddleware() {
 
         DbService.instance.markActive();
         return response;
-      } finally {
-        completer.complete();
-      }
+      });
     };
   };
 }
@@ -388,7 +460,7 @@ void main() async {
   final segnalazioneCtrl = SegnalazioneController();
 
   // Health Check
-  app.get('/api/health', (Request req) => Response.ok('OK v2.9-security-shield'));
+  app.get('/api/health', (Request req) => Response.ok('OK v2.10-antideadlock'));
 
   // Rotte Utenti
   app.post('/api/login', utenteCtrl.login);
@@ -476,13 +548,29 @@ void main() async {
   print('Server avviato in ascolto su http://${server.address.host}:${server.port}');
 
   // Scheduler Always-On (ogni 30s) per invio puntuale notifiche push/in-app (-10 min e fine evento)
+  // Serializzato nella stessa coda delle richieste HTTP e protetto da timeout anti-deadlock.
+  bool isSchedulerTickRunning = false;
   Future<void> runEventSchedulerTick() async {
+    if (isSchedulerTickRunning) return;
+    isSchedulerTickRunning = true;
     try {
-      await DbService.instance.ensureConnected();
-      await EventoController.runBackgroundLifecycleTick();
-      DbService.instance.markActive();
+      await _enqueueDbOperation<void>(() async {
+        await DbService.instance.ensureConnected().timeout(const Duration(seconds: 6));
+        await EventoController.runBackgroundLifecycleTick().timeout(const Duration(seconds: 8));
+        DbService.instance.markActive();
+      });
     } catch (e) {
-      print('⚠️ [Scheduler Eventi] Errore tick periodico: $e');
+      print('⚠️ [Scheduler Eventi] Errore tick periodico ($e), preparo riconnessione pulita...');
+      if (_isRecoverableDbError(e)) {
+        DbService.instance.markConnectionSuspect();
+        try {
+          await _enqueueDbOperation<void>(() async {
+            await DbService.instance.reconnect().timeout(const Duration(seconds: 10));
+          });
+        } catch (_) {}
+      }
+    } finally {
+      isSchedulerTickRunning = false;
     }
   }
 

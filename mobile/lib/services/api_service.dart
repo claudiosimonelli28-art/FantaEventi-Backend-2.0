@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -34,6 +35,25 @@ class SessionAwareHttp {
 }
 
 const SessionAwareHttp http = SessionAwareHttp._();
+
+enum NetworkFailureKind {
+  none,
+  noInternet,
+  serverUnavailable,
+}
+
+class EventiFetchException implements Exception {
+  final NetworkFailureKind kind;
+  final String message;
+
+  const EventiFetchException({
+    required this.kind,
+    required this.message,
+  });
+
+  @override
+  String toString() => message;
+}
 
 class NeedsPasswordSetupException implements Exception {
   final String username;
@@ -190,6 +210,10 @@ class ApiService {
     if (cleanNick.isNotEmpty) _avatarCache[cleanNick] = trimmed;
     if (rawNome.isNotEmpty) _avatarCache[rawNome] = trimmed;
     if (rawNick.isNotEmpty) _avatarCache[rawNick] = trimmed;
+    if (cleanNome == 'cloud' || cleanNick == 'cloud' || cleanNome == 'claudio' || cleanNick == 'claudio') {
+      _avatarCache['cloud'] = trimmed;
+      _avatarCache['claudio'] = trimmed;
+    }
   }
 
   Future<void> _loadCachedUsersAndAvatars() async {
@@ -610,6 +634,8 @@ class ApiService {
         noAdsNotifier.value = _currentUser?.isNoAds ?? false;
         await _loadCachedUsersAndAvatars();
         clearUserSessionCache();
+        await _loadCachedEventiForCurrentUser();
+        await _loadPendingAvatarSyncForCurrentUser();
         return _currentUser;
       }
     } catch (_) {}
@@ -1227,11 +1253,193 @@ class ApiService {
   int _avatarUpdateEpoch = 0;
   DateTime? _lastLocalAvatarUpdateTime;
   String? _lastLocalAvatarValue;
+  String? _pendingAvatarSyncValue;
+  String? _pendingAvatarSyncOwner;
+  bool _isFlushingPendingAvatar = false;
+
+  String _currentUserStorageKey([String? explicitUser]) {
+    final raw = (explicitUser != null && explicitUser.trim().isNotEmpty)
+        ? explicitUser
+        : (_currentUser?.id.isNotEmpty == true
+            ? _currentUser!.id
+            : (_currentUser?.nickname.isNotEmpty == true ? _currentUser!.nickname : _currentUser?.nome ?? ''));
+    return resolveNickname(raw).trim().toLowerCase().replaceAll(' ', '');
+  }
+
+  String _pendingAvatarPrefKey([String? explicitUser]) {
+    final key = _currentUserStorageKey(explicitUser);
+    return key.isEmpty ? '' : 'pending_avatar_sync_v1_$key';
+  }
+
+  String _currentEventCacheKey() {
+    final key = _currentUserStorageKey();
+    return key.isEmpty ? '' : 'cached_eventi_json_v1_$key';
+  }
+
+  Future<void> _loadPendingAvatarSyncForCurrentUser() async {
+    try {
+      final cur = _currentUser;
+      if (cur == null) return;
+      final prefKey = _pendingAvatarPrefKey(cur.nickname.isNotEmpty ? cur.nickname : cur.nome);
+      if (prefKey.isEmpty) return;
+      final prefs = await SharedPreferences.getInstance();
+      final pending = prefs.getString(prefKey);
+      if (pending != null && pending.trim().isNotEmpty) {
+        _pendingAvatarSyncValue = pending.trim();
+        _pendingAvatarSyncOwner = cur.nickname.isNotEmpty ? cur.nickname : cur.nome;
+        _lastLocalAvatarValue = _pendingAvatarSyncValue;
+        if (cur.avatarUrl != _pendingAvatarSyncValue) {
+          _currentUser = cur.copyWith(avatarUrl: _pendingAvatarSyncValue!);
+        }
+      } else {
+        _pendingAvatarSyncValue = null;
+        _pendingAvatarSyncOwner = null;
+      }
+    } catch (_) {}
+  }
+
+  bool get _hasUnsyncedCurrentUserAvatar {
+    final cur = _currentUser;
+    if (cur == null || _pendingAvatarSyncValue == null || _pendingAvatarSyncValue!.isEmpty) {
+      return false;
+    }
+    if (_pendingAvatarSyncOwner == null || _pendingAvatarSyncOwner!.isEmpty) return true;
+    return isSamePerson(_pendingAvatarSyncOwner, cur.nickname) ||
+        isSamePerson(_pendingAvatarSyncOwner, cur.nome);
+  }
+
+  Future<bool> flushPendingAvatarUpload() async {
+    if (_isFlushingPendingAvatar) return false;
+    if (!_hasUnsyncedCurrentUserAvatar) return true;
+    final avatarToPush = _pendingAvatarSyncValue;
+    final cur = _currentUser;
+    if (cur == null || avatarToPush == null || avatarToPush.isEmpty) return false;
+
+    final ownerName = (_pendingAvatarSyncOwner != null && _pendingAvatarSyncOwner!.trim().isNotEmpty)
+        ? _pendingAvatarSyncOwner!.trim()
+        : (cur.nickname.isNotEmpty ? cur.nickname : cur.nome);
+
+    _isFlushingPendingAvatar = true;
+    try {
+      for (final url in baseUrls) {
+        try {
+          final res = await http
+              .post(
+                Uri.parse('$url/utenti/avatar'),
+                headers: defaultHeaders,
+                body: jsonEncode({
+                  'utente': ownerName,
+                  'avatarUrl': avatarToPush,
+                }),
+              )
+              .timeout(const Duration(seconds: 12));
+          if (res.statusCode == 200) {
+            if (_pendingAvatarSyncValue == avatarToPush) {
+              _pendingAvatarSyncValue = null;
+              _pendingAvatarSyncOwner = null;
+              final prefKey = _pendingAvatarPrefKey(ownerName);
+              if (prefKey.isNotEmpty) {
+                try {
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.remove(prefKey);
+                } catch (_) {}
+              }
+            }
+            return true;
+          }
+        } catch (_) {}
+      }
+      return false;
+    } finally {
+      _isFlushingPendingAvatar = false;
+    }
+  }
+
+  Future<void> _loadCachedEventiForCurrentUser() async {
+    try {
+      final cacheKey = _currentEventCacheKey();
+      if (cacheKey.isEmpty) return;
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(cacheKey);
+      if (raw == null || raw.isEmpty) return;
+      final List<dynamic> decoded = jsonDecode(raw);
+      final now = DateTime.now();
+      final List<Evento> loaded = [];
+      for (final item in decoded) {
+        if (item is Map) {
+          final ev = Evento.fromJson(Map<String, dynamic>.from(item));
+          if (ev.isConcluso && now.difference(ev.dataFine).inDays >= 5) {
+            continue;
+          }
+          loaded.add(ev);
+        }
+      }
+      if (loaded.isNotEmpty && _eventi.isEmpty) {
+        _eventi.addAll(loaded);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveCachedEventiForCurrentUser() async {
+    try {
+      final cacheKey = _currentEventCacheKey();
+      if (cacheKey.isEmpty) return;
+      final prefs = await SharedPreferences.getInstance();
+      final serialized = _eventi.map((e) => e.toJson()).toList();
+      await prefs.setString(cacheKey, jsonEncode(serialized));
+    } catch (_) {}
+  }
+
+  /// Distingue in meno di 2 secondi se manca davvero internet sul telefono
+  /// oppure se internet funziona ma il server si sta riconnettendo/impiega troppo.
+  Future<NetworkFailureKind> diagnoseNetworkFailure({bool receivedHttpResponse = false}) async {
+    if (receivedHttpResponse) {
+      return NetworkFailureKind.serverUnavailable;
+    }
+
+    Future<bool> checkHealthEndpoint() async {
+      try {
+        final res = await raw_http
+            .get(Uri.parse('${baseUrls.first}/health'))
+            .timeout(const Duration(seconds: 2));
+        return res.statusCode >= 200 && res.statusCode < 600;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    Future<bool> checkPublicDns() async {
+      try {
+        final addrs = await InternetAddress.lookup('google.com')
+            .timeout(const Duration(seconds: 2));
+        if (addrs.isNotEmpty && addrs.first.rawAddress.isNotEmpty) return true;
+      } catch (_) {}
+      try {
+        final addrs = await InternetAddress.lookup('cloudflare.com')
+            .timeout(const Duration(seconds: 2));
+        if (addrs.isNotEmpty && addrs.first.rawAddress.isNotEmpty) return true;
+      } catch (_) {}
+      return false;
+    }
+
+    final checks = await Future.wait<bool>([
+      checkHealthEndpoint(),
+      checkPublicDns(),
+    ]);
+
+    final bool hasInternet = checks[0] || checks[1];
+    return hasInternet
+        ? NetworkFailureKind.serverUnavailable
+        : NetworkFailureKind.noInternet;
+  }
 
   Future<Utente?> syncCurrentUserFromDb() async {
     if (_currentUser == null) return null;
     final int epochAtStart = _avatarUpdateEpoch;
     try {
+      if (_hasUnsyncedCurrentUserAvatar) {
+        await flushPendingAvatarUpload();
+      }
       final utenti = await getUtenti();
       final liveCurUser = _currentUser;
       if (liveCurUser == null) return null;
@@ -1244,14 +1452,17 @@ class ApiService {
         orElse: () => liveCurUser,
       );
 
-      final bool hasRecentLocalAvatar = _lastLocalAvatarValue != null &&
-          _lastLocalAvatarValue!.isNotEmpty &&
-          (_avatarUpdateEpoch != epochAtStart ||
-              (_lastLocalAvatarUpdateTime != null &&
-                  DateTime.now().difference(_lastLocalAvatarUpdateTime!).inSeconds < 30));
+      final bool hasPendingOrRecentLocalAvatar = _hasUnsyncedCurrentUserAvatar ||
+          (_lastLocalAvatarValue != null &&
+              _lastLocalAvatarValue!.isNotEmpty &&
+              (_avatarUpdateEpoch != epochAtStart ||
+                  (_lastLocalAvatarUpdateTime != null &&
+                      DateTime.now().difference(_lastLocalAvatarUpdateTime!).inSeconds < 30)));
 
       String finalAvatar;
-      if (hasRecentLocalAvatar) {
+      if (_hasUnsyncedCurrentUserAvatar && _pendingAvatarSyncValue != null) {
+        finalAvatar = _pendingAvatarSyncValue!;
+      } else if (hasPendingOrRecentLocalAvatar && _lastLocalAvatarValue != null) {
         finalAvatar = _lastLocalAvatarValue!;
       } else if (match.avatarUrl.isNotEmpty) {
         finalAvatar = match.avatarUrl;
@@ -1277,6 +1488,16 @@ class ApiService {
     _avatarUpdateEpoch++;
     _lastLocalAvatarUpdateTime = DateTime.now();
     _lastLocalAvatarValue = newAvatarUrl;
+    _pendingAvatarSyncValue = newAvatarUrl;
+    _pendingAvatarSyncOwner = username;
+
+    try {
+      final prefKey = _pendingAvatarPrefKey(username);
+      if (prefKey.isNotEmpty && newAvatarUrl.isNotEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(prefKey, newAvatarUrl);
+      }
+    } catch (_) {}
 
     if (_currentUser != null) {
       _currentUser = _currentUser!.copyWith(avatarUrl: newAvatarUrl);
@@ -1304,22 +1525,10 @@ class ApiService {
       await _saveCachedUsersAndAvatars();
     }
 
-    for (String url in baseUrls) {
-      try {
-        final res = await http
-            .post(
-              Uri.parse('$url/utenti/avatar'),
-              headers: defaultHeaders,
-              body: jsonEncode({
-                'utente': username,
-                'avatarUrl': newAvatarUrl,
-              }),
-            )
-            .timeout(const Duration(seconds: 12));
-        if (res.statusCode == 200) {
-          break;
-        }
-      } catch (_) {}
+    final uploaded = await flushPendingAvatarUpload();
+    if (!uploaded) {
+      await Future.delayed(const Duration(milliseconds: 800));
+      unawaited(flushPendingAvatarUpload());
     }
   }
 
@@ -1386,7 +1595,9 @@ class ApiService {
                   : '';
 
               final String safeAvatar;
-              if (hasRecentLocalAvatar) {
+              if (_hasUnsyncedCurrentUserAvatar && _pendingAvatarSyncValue != null) {
+                safeAvatar = _pendingAvatarSyncValue!;
+              } else if (hasRecentLocalAvatar) {
                 safeAvatar = _lastLocalAvatarValue!;
               } else if (validServerAv.isNotEmpty) {
                 safeAvatar = validServerAv;
@@ -1555,75 +1766,105 @@ class ApiService {
       return List.unmodifiable(_eventi);
     }
 
+    if (_eventi.isEmpty) {
+      await _loadCachedEventiForCurrentUser();
+    }
+
     final curNickQuery = Uri.encodeComponent(
       (_currentUser?.nickname.isNotEmpty == true ? _currentUser!.nickname : _currentUser?.nome) ?? '',
     );
-    for (String url in baseUrls) {
-      try {
-        final res = await http
-            .get(
-              Uri.parse(curNickQuery.isNotEmpty ? '$url/eventi?utente=$curNickQuery' : '$url/eventi'),
-              headers: defaultHeaders,
-            )
-            .timeout(const Duration(seconds: 10));
 
-        if (res.statusCode == 200 && !res.body.contains('<html>')) {
-          final List<dynamic> listJson = jsonDecode(res.body);
-          final List<Evento> list = [];
-          final now = DateTime.now();
-          for (var item in listJson) {
-            final jsonMap = Map<String, dynamic>.from(item as Map);
-            final ev = Evento.fromJson(jsonMap);
-            if (ev.isConcluso && now.difference(ev.dataFine).inDays >= 5) {
-              continue;
-            }
-            if (_currentUser != null) {
-              final myName = _currentUser!.nome.trim();
-              final myNick = _currentUser!.nickname.trim();
-              final myId = _currentUser!.id.trim().toLowerCase();
+    bool receivedHttpResponse = false;
+    for (int attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) {
+        await Future.delayed(const Duration(milliseconds: 600));
+      }
+      for (String url in baseUrls) {
+        try {
+          final res = await http
+              .get(
+                Uri.parse(curNickQuery.isNotEmpty ? '$url/eventi?utente=$curNickQuery' : '$url/eventi'),
+                headers: defaultHeaders,
+              )
+              .timeout(const Duration(seconds: 10));
 
-              final cleanCreator = ev.creatore.trim();
-              final bool isCreatore = isSamePerson(cleanCreator, myNick) ||
-                  isSamePerson(cleanCreator, myName) ||
-                  (myId.isNotEmpty && cleanCreator.toLowerCase() == myId);
-              final bool isPartecipante = isCreatore ||
-                  ev.partecipanti.any((p) {
-                    final pTrim = p.trim();
-                    return isSamePerson(pTrim, myNick) ||
-                        isSamePerson(pTrim, myName) ||
-                        (myId.isNotEmpty && pTrim.toLowerCase() == myId);
-                  });
-              final bool isInvitato = ev.invitati.any((i) {
-                final iTrim = i.trim();
-                return isSamePerson(iTrim, myNick) ||
-                    isSamePerson(iTrim, myName) ||
-                    (myId.isNotEmpty && iTrim.toLowerCase() == myId);
-              });
+          receivedHttpResponse = true;
 
-              if (!isCreatore && !isPartecipante && !isInvitato) {
+          if (res.statusCode == 401 || res.statusCode == 403) {
+            break;
+          }
+
+          if (res.statusCode == 200 && !res.body.contains('<html>')) {
+            final List<dynamic> listJson = jsonDecode(res.body);
+            final List<Evento> list = [];
+            final now = DateTime.now();
+            for (var item in listJson) {
+              final jsonMap = Map<String, dynamic>.from(item as Map);
+              final ev = Evento.fromJson(jsonMap);
+              if (ev.isConcluso && now.difference(ev.dataFine).inDays >= 5) {
                 continue;
               }
-              if (!isCreatore && !isPartecipante && isInvitato) {
-                final bool isInizioPassatoDa30Min = now.isAfter(ev.data.add(const Duration(minutes: 30)));
-                if (ev.isConcluso || isInizioPassatoDa30Min) {
+              if (_currentUser != null) {
+                final myName = _currentUser!.nome.trim();
+                final myNick = _currentUser!.nickname.trim();
+                final myId = _currentUser!.id.trim().toLowerCase();
+
+                final cleanCreator = ev.creatore.trim();
+                final bool isCreatore = isSamePerson(cleanCreator, myNick) ||
+                    isSamePerson(cleanCreator, myName) ||
+                    (myId.isNotEmpty && cleanCreator.toLowerCase() == myId);
+                final bool isPartecipante = isCreatore ||
+                    ev.partecipanti.any((p) {
+                      final pTrim = p.trim();
+                      return isSamePerson(pTrim, myNick) ||
+                          isSamePerson(pTrim, myName) ||
+                          (myId.isNotEmpty && pTrim.toLowerCase() == myId);
+                    });
+                final bool isInvitato = ev.invitati.any((i) {
+                  final iTrim = i.trim();
+                  return isSamePerson(iTrim, myNick) ||
+                      isSamePerson(iTrim, myName) ||
+                      (myId.isNotEmpty && iTrim.toLowerCase() == myId);
+                });
+
+                if (!isCreatore && !isPartecipante && !isInvitato) {
                   continue;
                 }
+                if (!isCreatore && !isPartecipante && isInvitato) {
+                  final bool isInizioPassatoDa30Min = now.isAfter(ev.data.add(const Duration(minutes: 30)));
+                  if (ev.isConcluso || isInizioPassatoDa30Min) {
+                    continue;
+                  }
+                }
               }
+              list.add(ev);
             }
-            list.add(ev);
+            _eventi.clear();
+            _eventi.addAll(list);
+            _lastFetchTime = DateTime.now();
+            unawaited(_saveCachedEventiForCurrentUser());
+            if (_hasUnsyncedCurrentUserAvatar) {
+              unawaited(flushPendingAvatarUpload());
+            }
+            return List.unmodifiable(_eventi);
           }
-          _eventi.clear();
-          _eventi.addAll(list);
-          _lastFetchTime = DateTime.now();
-          return List.unmodifiable(_eventi);
-        }
-      } catch (_) {}
+        } catch (_) {}
+      }
     }
 
     if (_eventi.isNotEmpty) {
       return List.unmodifiable(_eventi);
     }
-    throw Exception('Impossibile recuperare gli eventi dal server. Verifica la tua connessione.');
+
+    final failureKind = await diagnoseNetworkFailure(
+      receivedHttpResponse: receivedHttpResponse,
+    );
+    throw EventiFetchException(
+      kind: failureKind,
+      message: failureKind == NetworkFailureKind.serverUnavailable
+          ? 'Il server si sta riconnettendo. Riprova tra qualche istante.'
+          : 'Impossibile recuperare gli eventi dal server. Verifica la tua connessione.',
+    );
   }
 
   Future<void> partecipaAdEvento(String eventoId, String nicknameOrId) async {
@@ -1742,6 +1983,7 @@ class ApiService {
     _eventi.removeWhere((e) => e.id == eventoId);
     _bonusMalusList.removeWhere((b) => b.eventoId == eventoId || b.id == eventoId);
     _votazioniList.removeWhere((v) => v.bonusMalus?.eventoId == eventoId || v.id == eventoId);
+    unawaited(_saveCachedEventiForCurrentUser());
 
     for (String url in baseUrls) {
       try {
