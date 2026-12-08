@@ -325,6 +325,7 @@ class EventoController {
           }
 
           final Set<String> bmIds = {};
+          int totaleAssegnazioniApprovate = 0;
           for (var bm in bmList) {
             final bmIdStr = (bm['_id'] is ObjectId
                     ? (bm['_id'] as ObjectId).oid
@@ -355,6 +356,7 @@ class EventoController {
                 azioniTotaliPerUtente[uLowerKey] = (azioniTotaliPerUtente[uLowerKey] ?? 0) + 1;
               }
               if (approvato) {
+                totaleAssegnazioniApprovate++;
                 final pKey = findPunteggiKey(u) ?? NicknameHelper.resolve(u, uDocs);
                 punteggi[pKey] = (punteggi[pKey] ?? 0) + pt;
                 if (pt < 0 && uLowerKey != null) {
@@ -427,6 +429,67 @@ class EventoController {
                   usersUpdated = true;
                 }
               }
+            }
+          }
+
+          // 1b. Premio Podio in FantaSpicci (Anti-Evento Finto: non tutorial, >= 2 partecipanti, >= 60 min durata, >= 1 bonus/malus assegnato, max 2 premi podio/giorno per giocatore)
+          final int durataMinutiReale = dtEnd.difference(dtStart).inMinutes;
+          if (d['fantaSpicciPodioAssegnati'] != true) {
+            if (!isTutorialEv &&
+                cleanPart.length >= 2 &&
+                durataMinutiReale >= 60 &&
+                totaleAssegnazioniApprovate >= 1 &&
+                punteggi.isNotEmpty) {
+              final sortedPodio = punteggi.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+              final List<int> premiPodio = cleanPart.length >= 3 ? const [25, 15, 10] : const [25];
+              final String todayPodStr = now.toIso8601String().substring(0, 10);
+
+              for (int posIdx = 0; posIdx < premiPodio.length && posIdx < sortedPodio.length; posIdx++) {
+                final podiumNick = NicknameHelper.resolve(sortedPodio[posIdx].key, uDocs);
+                final int premioFs = premiPodio[posIdx];
+                final String medaglia = posIdx == 0 ? '🥇 1°' : (posIdx == 1 ? '🥈 2°' : '🥉 3°');
+
+                for (var uDoc in uDocs) {
+                  final uNick = (uDoc['nickname'] ?? uDoc['username'] ?? uDoc['nome'] ?? '').toString();
+                  if (NicknameHelper.isSame(uNick, podiumNick, uDocs) && uDoc['_id'] is ObjectId) {
+                    final String savedPodDate = (uDoc['dailyPodiumFsDate'] ?? '').toString().trim();
+                    final int curPodCount = (savedPodDate == todayPodStr)
+                        ? ((uDoc['dailyPodiumFsCount'] as num?)?.toInt() ?? 0)
+                        : 0;
+                    if (curPodCount < 2) {
+                      final int curFs = (uDoc['fantaSpicci'] as num?)?.toInt() ?? 0;
+                      final int newFs = (curFs < 0 ? 0 : curFs) + premioFs;
+                      final int newPodCount = curPodCount + 1;
+                      final List<dynamic> curStorico = List.from(uDoc['storicoVoti'] ?? []);
+                      curStorico.insert(
+                        0,
+                        '[$todayPodStr $timeStr] 🪙 Premio Podio "$evTitolo" ($medaglia posto: +$premioFs FantaSpicci)',
+                      );
+                      await DbService.instance.utentiCollection.update(
+                        where.id(uDoc['_id'] as ObjectId),
+                        modify
+                            .set('fantaSpicci', newFs)
+                            .set('dailyPodiumFsDate', todayPodStr)
+                            .set('dailyPodiumFsCount', newPodCount)
+                            .set('storicoVoti', curStorico),
+                      );
+                      uDoc['fantaSpicci'] = newFs;
+                      uDoc['dailyPodiumFsDate'] = todayPodStr;
+                      uDoc['dailyPodiumFsCount'] = newPodCount;
+                      uDoc['storicoVoti'] = curStorico;
+                      usersUpdated = true;
+                    }
+                    break;
+                  }
+                }
+              }
+            }
+            d['fantaSpicciPodioAssegnati'] = true;
+            if (evId != null) {
+              await DbService.instance.eventiCollection.update(
+                where.id(evId),
+                modify.set('fantaSpicciPodioAssegnati', true),
+              );
             }
           }
 

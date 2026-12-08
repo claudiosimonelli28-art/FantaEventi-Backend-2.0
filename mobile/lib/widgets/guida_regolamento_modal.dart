@@ -46,7 +46,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
   }
 
   void _prossimaPagina() {
-    if (_currentPage < 4) {
+    if (_currentPage < 5) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeInOutCubic,
@@ -103,7 +103,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
               children: [
                 // Indicatore pallini
                 Row(
-                  children: List.generate(5, (index) {
+                  children: List.generate(6, (index) {
                     final isCurrent = index == _currentPage;
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 250),
@@ -158,6 +158,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                 _buildSlide3(),
                 _buildSlide4(),
                 _buildSlide5(),
+                _buildSlide6(),
               ],
             ),
           ),
@@ -172,7 +173,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
               top: 14,
               bottom: MediaQuery.of(context).padding.bottom + 14,
             ),
-            child: _currentPage == 4
+            child: _currentPage == 5
                 ? SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -442,6 +443,40 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
           title: 'Un Profilo, Un Dispositivo',
           description:
               'Per proteggere il tuo account, i tuoi punti e le tue notifiche personali, ogni profilo può restare collegato su un solo smartphone alla volta. Se accedi da un nuovo dispositivo, la sessione sul telefono precedente verrà scollegata automaticamente.',
+        ),
+      ],
+    );
+  }
+
+  // ==========================================
+  // SLIDE 6: FANTASPICCI, NEGOZIO & ARMADIETTO
+  // ==========================================
+  Widget _buildSlide6() {
+    return _buildSlideContainer(
+      icon: '🪙',
+      badge: 'STILE & PERSONALIZZAZIONE',
+      title: 'FantaSpicci & FantaStore',
+      subtitle: 'Come personalizzare il tuo profilo e sfoggiarlo in classifica',
+      items: [
+        _buildInfoItem(
+          icon: '🪙',
+          title: 'Come si guadagnano i FantaSpicci?',
+          description:
+              '• 🏆 Podio Eventi: Conquista il podio in eventi reali (almeno 2 partecipanti, durata di almeno 1 ora e almeno 1 bonus/malus assegnato) per vincere +25 FS al 1°, +15 FS al 2° e +10 FS al 3° posto (fino a 2 podi premiati al giorno).\n'
+              '• 🎬 Spot nel Negozio: Guarda fino a 5 video volontari al giorno (+10 FS ciascuno).\n'
+              '• 👑 Abbonamento VIP (2,49 €/mese): Zero pubblicità + 250 FantaSpicci accreditati ogni mese + Set VIP esclusivo!',
+        ),
+        _buildInfoItem(
+          icon: '🛍️',
+          title: 'FantaStore & Sblocco a Livelli',
+          description:
+              'Nel Negozio del tuo Profilo trovi oltre 45 oggetti tra Accessori sopra la foto (corone, fiocchi, aureola, corna...), Cornici luminose e Targhette sotto il nome. Gli oggetti più rari si sbloccano salendo di Livello XP giocando gli eventi!',
+        ),
+        _buildInfoItem(
+          icon: '🎒',
+          title: 'Il Mio Armadietto (Visibile a Tutti!)',
+          description:
+              'Ogni acquisto confermato è definitivo e resta per sempre nel tuo Armadietto: puoi indossare insieme 1 Accessorio + 1 Cornice + 1 Targhetta, cambiarli o toglierli quando vuoi. Tutti i giocatori vedranno il tuo look in Classifica Live, sul Podio e nella Lista Amici!',
         ),
       ],
     );

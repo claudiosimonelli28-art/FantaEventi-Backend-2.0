@@ -450,7 +450,13 @@ class ContextInfoModal extends StatelessWidget {
               icon: '⭐',
               title: 'Livello XP, Punti Esperienza & Badge di Carriera',
               description:
-                  'Accumuli XP e sali di livello creando eventi, partecipando alle feste, proponendo regole convalidate, votando al VAR e salendo sul podio. I Badge rappresentano i tuoi traguardi speciali e la tua reputazione da vero festaiolo.',
+                  'Accumuli XP e sali di livello esclusivamente giocando gli eventi: creando feste, partecipando, proponendo regole convalidate e votando. Salire di livello ti permette di sbloccare gli oggetti più rari ed epici nel FantaStore!',
+            ),
+            InfoSectionData(
+              icon: '🪙',
+              title: 'FantaSpicci, Negozio & Il Mio Armadietto',
+              description:
+                  'Guadagna FantaSpicci salendo sul podio degli eventi (🥇+25, 🥈+15, 🥉+10 FS su eventi reali di almeno 1 ora con almeno 2 partecipanti e 1 regola assegnata, max 2 podi/giorno), guardando gli spot nel Negozio (+10 FS, max 5/giorno) o con il VIP No-Ads (+250 FS ogni mese). Gli oggetti acquistati restano per sempre nel tuo Armadietto e sono visibili a tutti in Classifica e Lista Amici!',
             ),
             InfoSectionData(
               icon: '📜',

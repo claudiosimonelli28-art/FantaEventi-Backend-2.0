@@ -163,9 +163,9 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                   ),
                   const SizedBox(height: 12),
                   _buildBenefitRow(
-                    '🎬',
-                    'Bonus +100 XP Sempre Disponibili',
-                    'Se vuoi salire più velocemente di livello, i video premio facoltativi nel profilo restano comunque a tua disposizione!',
+                    '🪙',
+                    '+250 FantaSpicci Ogni Mese + Set VIP',
+                    'Ricevi subito 250 FantaSpicci ad ogni rinnovo mensile più la Cornice VIP Gold e la Targhetta VIP Club nel FantaStore!',
                   ),
                 ],
               ),

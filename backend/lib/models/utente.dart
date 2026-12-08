@@ -114,6 +114,11 @@ class Utente {
   final bool isBanned;
   final bool isNoAds;
   final int rewardedAdsToday;
+  final int fantaSpicci;
+  final List<String> inventarioStore;
+  final String accessorioEquipaggiato;
+  final String corniceEquipaggiata;
+  final String targhettaEquipaggiata;
 
   Utente({
     this.mongoId,
@@ -148,6 +153,11 @@ class Utente {
     this.isBanned = false,
     this.isNoAds = false,
     this.rewardedAdsToday = 0,
+    this.fantaSpicci = 0,
+    this.inventarioStore = const [],
+    this.accessorioEquipaggiato = '',
+    this.corniceEquipaggiata = '',
+    this.targhettaEquipaggiata = '',
   }) : nickname = (nickname != null && nickname.isNotEmpty) ? nickname : (nome.isNotEmpty ? nome : 'Utente');
 
   String get username => nickname;
@@ -235,10 +245,34 @@ class Utente {
     }
 
     final String todayStr = ItalianTime.now().toIso8601String().substring(0, 10);
-    final String savedAdDate = (map['dailyAdXpDate'] ?? '').toString().trim();
+    final String savedAdDate = (map['dailySpotFsDate'] ?? '').toString().trim();
     final int parsedRewardedToday = (savedAdDate == todayStr)
-        ? ((map['dailyAdXpCount'] as num?)?.toInt() ?? 0)
+        ? ((map['dailySpotFsCount'] as num?)?.toInt() ?? 0)
         : 0;
+
+    final bool parsedNoAds = map['isNoAds'] == true;
+    final bool isFounderCloud = parsedNick.trim().toLowerCase() == 'cloud' ||
+        parsedNome.trim().toLowerCase() == 'cloud';
+
+    final int parsedFantaSpicci = (map['fantaSpicci'] as num?)?.toInt() ?? 0;
+    final List<String> parsedInventario = (map['inventarioStore'] as List<dynamic>?)
+            ?.map((e) => e.toString().trim())
+            .where((s) => s.isNotEmpty)
+            .toSet()
+            .toList() ??
+        [];
+    if (parsedNoAds || isFounderCloud) {
+      if (!parsedInventario.contains('cor_vip_gold')) parsedInventario.add('cor_vip_gold');
+      if (!parsedInventario.contains('tag_vip_club')) parsedInventario.add('tag_vip_club');
+    }
+
+    final String rawAcc = (map['accessorioEquipaggiato'] ?? '').toString().trim();
+    String rawCor = (map['corniceEquipaggiata'] ?? '').toString().trim();
+    String rawTag = (map['targhettaEquipaggiata'] ?? '').toString().trim();
+    if (!parsedNoAds && !isFounderCloud) {
+      if (rawCor == 'cor_vip_gold') rawCor = '';
+      if (rawTag == 'tag_vip_club') rawTag = '';
+    }
 
     return Utente(
       mongoId: mId,
@@ -280,8 +314,13 @@ class Utente {
       dataRegistrazione: parsedDataReg,
       utentiBloccati: (map['utentiBloccati'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
       isBanned: map['isBanned'] == true,
-      isNoAds: map['isNoAds'] == true,
+      isNoAds: parsedNoAds,
       rewardedAdsToday: parsedRewardedToday,
+      fantaSpicci: parsedFantaSpicci < 0 ? 0 : parsedFantaSpicci,
+      inventarioStore: parsedInventario,
+      accessorioEquipaggiato: rawAcc,
+      corniceEquipaggiata: rawCor,
+      targhettaEquipaggiata: rawTag,
     );
   }
 
@@ -322,6 +361,11 @@ class Utente {
       'isBanned': isBanned,
       'isNoAds': isNoAds,
       'rewardedAdsToday': rewardedAdsToday,
+      'fantaSpicci': fantaSpicci,
+      'inventarioStore': inventarioStore,
+      'accessorioEquipaggiato': accessorioEquipaggiato,
+      'corniceEquipaggiata': corniceEquipaggiata,
+      'targhettaEquipaggiata': targhettaEquipaggiata,
     };
     if (mongoId != null) {
       map['_id'] = mongoId;
@@ -354,6 +398,11 @@ class Utente {
       'isBanned': isBanned,
       'isNoAds': isNoAds,
       'rewardedAdsToday': rewardedAdsToday,
+      'fantaSpicci': fantaSpicci,
+      'inventarioStore': inventarioStore,
+      'accessorioEquipaggiato': accessorioEquipaggiato,
+      'corniceEquipaggiata': corniceEquipaggiata,
+      'targhettaEquipaggiata': targhettaEquipaggiata,
       'countGiudice': countGiudice,
       'countAvvocato': countGiudice,
       'countReMalus': countReMalus,

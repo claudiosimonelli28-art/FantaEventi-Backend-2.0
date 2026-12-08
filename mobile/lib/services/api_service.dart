@@ -788,11 +788,11 @@ class ApiService {
     } catch (_) {}
   }
 
-  /// Accredita +100 XP sul server dopo la visione completa di uno spot video con premio (max 3/giorno)
-  Future<({bool success, String? error, int remainingToday})> riscattaPremioSpot() async {
+  /// Accredita +10 FantaSpicci sul server dopo la visione completa di uno spot video nel FantaStore (max 5/giorno)
+  Future<({bool success, String? error, int remainingToday, int deltaFantaSpicci})> riscattaPremioSpot() async {
     final cur = _currentUser;
     if (cur == null) {
-      return (success: false, error: 'Utente non autenticato', remainingToday: 0);
+      return (success: false, error: 'Utente non autenticato', remainingToday: 0, deltaFantaSpicci: 0);
     }
 
     for (final url in baseUrls) {
@@ -813,15 +813,18 @@ class ApiService {
             final serverUser = Utente.fromJson(Map<String, dynamic>.from(data['utente'] as Map));
             final safeAv = serverUser.avatarUrl.isNotEmpty ? serverUser.avatarUrl : cur.avatarUrl;
             _currentUser = serverUser.copyWith(avatarUrl: safeAv);
+            _syncCurrentUserIntoUtentiList();
             await _saveSession(_currentUser!);
           }
           final rem = (data['remainingToday'] as num?)?.toInt() ?? 0;
-          return (success: true, error: null, remainingToday: rem);
+          final deltaFs = (data['deltaFantaSpicci'] as num?)?.toInt() ?? 10;
+          return (success: true, error: null, remainingToday: rem, deltaFantaSpicci: deltaFs);
         } else {
           return (
             success: false,
-            error: data['error']?.toString() ?? 'Impossibile accreditare il bonus XP.',
+            error: data['error']?.toString() ?? 'Impossibile accreditare i FantaSpicci.',
             remainingToday: 0,
+            deltaFantaSpicci: 0,
           );
         }
       } catch (_) {}
@@ -829,9 +832,151 @@ class ApiService {
 
     return (
       success: false,
-      error: 'Errore di rete durante l\'accredito dei +100 XP. Riprova.',
+      error: 'Connessione non disponibile durante l\'accredito dei FantaSpicci. Riprova.',
       remainingToday: 0,
+      deltaFantaSpicci: 0,
     );
+  }
+
+  void _syncCurrentUserIntoUtentiList() {
+    final cur = _currentUser;
+    if (cur == null) return;
+    for (int i = 0; i < _utenti.length; i++) {
+      if ((cur.id.isNotEmpty && _utenti[i].id == cur.id) ||
+          isSamePerson(_utenti[i].nickname, cur.nickname)) {
+        _utenti[i] = cur;
+      }
+    }
+    unawaited(_saveCachedUsersAndAvatars());
+  }
+
+  /// Acquisto definitivo di un oggetto nel FantaStore
+  Future<Utente> acquistaOggettoStore(String itemId, {bool autoEquip = true}) async {
+    final cur = _currentUser;
+    if (cur == null) throw Exception('Utente non autenticato');
+
+    bool receivedHttp = false;
+    for (final url in baseUrls) {
+      String? serverRuleError;
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/utenti/store/acquista'),
+              headers: defaultHeaders,
+              body: jsonEncode({
+                'itemId': itemId,
+                'autoEquip': autoEquip,
+              }),
+            )
+            .timeout(const Duration(seconds: 10));
+        receivedHttp = true;
+
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (res.statusCode == 200 && data['success'] == true) {
+          if (data['utente'] is Map) {
+            final serverUser = Utente.fromJson(Map<String, dynamic>.from(data['utente'] as Map));
+            final safeAv = serverUser.avatarUrl.isNotEmpty ? serverUser.avatarUrl : cur.avatarUrl;
+            _currentUser = serverUser.copyWith(avatarUrl: safeAv);
+            _syncCurrentUserIntoUtentiList();
+            await _saveSession(_currentUser!);
+          }
+          return _currentUser!;
+        } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
+          serverRuleError = data['error'].toString();
+        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
+    }
+
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
+  }
+
+  /// Indossa o rimuove (`itemId == ''`) un oggetto dall'Armadietto
+  Future<Utente> equipaggiaOggettoStore({
+    required String categoria,
+    required String itemId,
+  }) async {
+    final cur = _currentUser;
+    if (cur == null) throw Exception('Utente non autenticato');
+
+    bool receivedHttp = false;
+    for (final url in baseUrls) {
+      String? serverRuleError;
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/utenti/store/equipaggia'),
+              headers: defaultHeaders,
+              body: jsonEncode({
+                'categoria': categoria,
+                'itemId': itemId,
+              }),
+            )
+            .timeout(const Duration(seconds: 10));
+        receivedHttp = true;
+
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (res.statusCode == 200 && data['success'] == true) {
+          if (data['utente'] is Map) {
+            final serverUser = Utente.fromJson(Map<String, dynamic>.from(data['utente'] as Map));
+            final safeAv = serverUser.avatarUrl.isNotEmpty ? serverUser.avatarUrl : cur.avatarUrl;
+            _currentUser = serverUser.copyWith(avatarUrl: safeAv);
+            _syncCurrentUserIntoUtentiList();
+            await _saveSession(_currentUser!);
+          }
+          return _currentUser!;
+        } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
+          serverRuleError = data['error'].toString();
+        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
+    }
+
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
+  }
+
+  /// Comandi Tester esclusivi per Cloud ('sblocca_tutto' | 'ricarica_spicci' | 'reset_store')
+  Future<Utente> eseguiAzioneTesterStore(String azione) async {
+    final cur = _currentUser;
+    if (cur == null) throw Exception('Utente non autenticato');
+
+    bool receivedHttp = false;
+    for (final url in baseUrls) {
+      String? serverRuleError;
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/utenti/store/tester'),
+              headers: defaultHeaders,
+              body: jsonEncode({'azione': azione}),
+            )
+            .timeout(const Duration(seconds: 10));
+        receivedHttp = true;
+
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (res.statusCode == 200 && data['success'] == true) {
+          if (data['utente'] is Map) {
+            final serverUser = Utente.fromJson(Map<String, dynamic>.from(data['utente'] as Map));
+            final safeAv = serverUser.avatarUrl.isNotEmpty ? serverUser.avatarUrl : cur.avatarUrl;
+            _currentUser = serverUser.copyWith(avatarUrl: safeAv);
+            _syncCurrentUserIntoUtentiList();
+            await _saveSession(_currentUser!);
+          }
+          return _currentUser!;
+        } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
+          serverRuleError = data['error'].toString();
+        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
+    }
+
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   /// Aggiorna lo stato dell'abbonamento mensile "VIP No-Ads" sul profilo server

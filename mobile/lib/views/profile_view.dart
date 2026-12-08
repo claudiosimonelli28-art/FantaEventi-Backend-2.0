@@ -15,8 +15,10 @@ import '../services/tutorial_controller.dart';
 import '../widgets/tutorial_spotlight_overlay.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/context_info_modal.dart';
+import '../widgets/fanta_store_widgets.dart';
 import '../widgets/no_ads_vip_modal.dart';
 import '../services/admob_service.dart';
+import 'fanta_store_modal.dart';
 
 class ProfileView extends StatefulWidget {
   final bool openModerationOnStart;
@@ -31,50 +33,21 @@ class _ProfileViewState extends State<ProfileView> {
   final ProfileViewModel _viewModel = ProfileViewModel();
   final _codiceAmicoInputController = TextEditingController();
   bool _isLoggingOut = false;
-  bool _isLoadingRewardedSpot = false;
 
-  Future<void> _guardaSpotPerXp() async {
-    if (_isLoadingRewardedSpot) return;
-    if (_viewModel.utente.rewardedAdsToday >= 3) {
-      AppToast.showInfo(
-        context,
-        'Limite giornaliero raggiunto 🎬',
-        'Hai già ottenuto i +300 XP gratuiti di oggi (3/3). Torna domani!',
-      );
-      return;
-    }
-
-    setState(() => _isLoadingRewardedSpot = true);
-    final earned = await AdMobService.instance.showRewardedVideoForXp(
-      onError: (msg) {
+  Future<void> _apriFantaStore({int initialTab = 0}) async {
+    await FantaStoreModal.mostra(
+      context,
+      initialTabIndex: initialTab,
+      onProfileUpdated: () {
         if (mounted) {
-          AppToast.showWarning(context, 'Spot non disponibile', msg);
+          _viewModel.sincronizzaUtenteDaMemoria();
+          setState(() {});
         }
       },
     );
-
-    if (!mounted) return;
-    if (!earned) {
-      setState(() => _isLoadingRewardedSpot = false);
-      return;
-    }
-
-    final res = await ApiService().riscattaPremioSpot();
-    if (!mounted) return;
-    setState(() => _isLoadingRewardedSpot = false);
-    _viewModel.sincronizzaUtenteDaMemoria();
-
-    if (res.success) {
-      AppToast.showSuccess(
-        context,
-        '🎉 +100 XP Accreditati!',
-        res.remainingToday > 0
-            ? 'Ottimo! Ti restano altri ${res.remainingToday} bonus video disponibili oggi.'
-            : 'Hai completato tutti i 3 bonus video di oggi (+300 XP)!',
-        const Duration(seconds: 4),
-      );
-    } else if (res.error != null) {
-      AppToast.showWarning(context, 'Attenzione', res.error!);
+    if (mounted) {
+      _viewModel.sincronizzaUtenteDaMemoria();
+      setState(() {});
     }
   }
 
@@ -558,43 +531,28 @@ class _ProfileViewState extends State<ProfileView> {
                                         ),
                                         child: Row(
                                           children: [
-                                            Stack(
-                                              clipBehavior: Clip.none,
-                                              children: [
-                                                Container(
-                                                  padding: const EdgeInsets.all(2),
-                                                  decoration: BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    border: Border.all(
-                                                      color: isAmicoVip
-                                                          ? const Color(0xFFFACC15)
-                                                          : const Color(0xFF10B981).withValues(alpha: 0.6),
-                                                      width: isAmicoVip ? 2.0 : 1.5,
-                                                    ),
-                                                  ),
-                                                  child: CircleAvatar(
-                                                    radius: 22,
-                                                    backgroundImage: getAvatarImageProvider(avatarUrl),
-                                                    backgroundColor: const Color(0xFF334155),
-                                                  ),
-                                                ),
-                  if (isAmicoVip)
-                    Positioned(
-                      right: -3,
-                      bottom: -3,
-                      child: Container(
-                        width: 20,
-                        height: 20,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFFACC15), width: 1),
-                        ),
-                        child: const CenteredEmoji('👑', fontSize: 10.5),
-                      ),
-                    ),
-                                              ],
+                                            DecoratedUserAvatar.fromUtente(
+                                              utente: amicoUtente,
+                                              fallbackNickname: resolvedNick,
+                                              fallbackAvatarUrl: avatarUrl,
+                                              radius: 22,
+                                              fallbackBorderColor: isAmicoVip
+                                                  ? const Color(0xFFFACC15)
+                                                  : const Color(0xFF10B981).withValues(alpha: 0.6),
+                                              fallbackBorderWidth: isAmicoVip ? 2.0 : 1.5,
+                                              bottomRightBadge: isAmicoVip
+                                                  ? Container(
+                                                      width: 20,
+                                                      height: 20,
+                                                      alignment: Alignment.center,
+                                                      decoration: BoxDecoration(
+                                                        color: const Color(0xFF0F172A),
+                                                        shape: BoxShape.circle,
+                                                        border: Border.all(color: const Color(0xFFFACC15), width: 1),
+                                                      ),
+                                                      child: const CenteredEmoji('👑', fontSize: 10.5),
+                                                    )
+                                                  : null,
                                             ),
                                             const SizedBox(width: 12),
                                             Expanded(
@@ -621,6 +579,13 @@ class _ProfileViewState extends State<ProfileView> {
                                                         FounderBadge(nickname: resolvedNick, isLarge: false),
                                                     ],
                                                   ),
+                                                  if (amicoUtente?.targhettaEquipaggiata.isNotEmpty == true) ...[
+                                                    const SizedBox(height: 3),
+                                                    UserTarghettaPill(
+                                                      targhettaId: amicoUtente!.targhettaEquipaggiata,
+                                                      compact: true,
+                                                    ),
+                                                  ],
                                                   const SizedBox(height: 2),
                                                   Row(
                                                     children: [
@@ -866,52 +831,30 @@ class _ProfileViewState extends State<ProfileView> {
                             ),
                           );
                         },
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          alignment: Alignment.bottomRight,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: LinearGradient(
-                                  colors: isVip
-                                      ? const [Color(0xFFFACC15), Color(0xFFD97706)]
-                                      : const [Color(0xFFFACC15), Color(0xFF9333EA)],
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: (isVip ? const Color(0xFFFACC15) : const Color(0xFF9333EA))
-                                        .withValues(alpha: 0.28),
-                                    blurRadius: 16,
-                                    spreadRadius: 2,
-                                  ),
-                                ],
-                              ),
-                              child: CircleAvatar(
-                                radius: 52,
-                                backgroundImage: getAvatarImageProvider(effectiveAvatar),
-                                backgroundColor: const Color(0xFF334155),
+                        child: DecoratedUserAvatar.fromUtente(
+                          utente: amico,
+                          fallbackNickname: resolvedNick,
+                          fallbackAvatarUrl: effectiveAvatar,
+                          radius: 52,
+                          fallbackBorderColor: isVip ? const Color(0xFFFACC15) : const Color(0xFF9333EA),
+                          fallbackBorderWidth: 3.5,
+                          bottomRightBadge: Container(
+                            width: 28,
+                            height: 28,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF0F172A),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: const Color(0xFFFACC15).withValues(alpha: 0.8),
+                                width: 1.2,
                               ),
                             ),
-                            Container(
-                              width: 28,
-                              height: 28,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF0F172A),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: const Color(0xFFFACC15).withValues(alpha: 0.8),
-                                  width: 1.2,
-                                ),
-                              ),
-                              child: CenteredEmoji(
-                                isVip ? '👑' : '🔍',
-                                fontSize: 13,
-                              ),
+                            child: CenteredEmoji(
+                              isVip ? '👑' : '🔍',
+                              fontSize: 13,
                             ),
-                          ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -924,6 +867,10 @@ class _ProfileViewState extends State<ProfileView> {
                           color: Colors.white,
                         ),
                       ),
+                      if (amico?.targhettaEquipaggiata.isNotEmpty == true) ...[
+                        const SizedBox(height: 6),
+                        UserTarghettaPill(targhettaId: amico!.targhettaEquipaggiata),
+                      ],
                       if (isFounder)
                         FounderBadge(nickname: resolvedNick, isLarge: true),
                       if (isVip)
@@ -1997,36 +1944,27 @@ class _ProfileViewState extends State<ProfileView> {
                   children: [
                     GestureDetector(
                       onTap: _mostraModalCambioFoto,
-                      child: Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [Color(0xFFFACC15), Color(0xFF9333EA)],
-                              ),
-                            ),
-                            child: CircleAvatar(
-                              radius: 46,
-                              backgroundImage: avatarImage,
-                              backgroundColor: const Color(0xFF334155),
-                            ),
+                      child: DecoratedUserAvatar(
+                        avatarUrl: utente.avatarUrl,
+                        nickname: utente.nickname.isNotEmpty ? utente.nickname : utente.nome,
+                        radius: 46,
+                        overrideImageProvider: avatarImage,
+                        accessorioId: utente.accessorioEquipaggiato,
+                        corniceId: utente.corniceEquipaggiata,
+                        fallbackBorderColor: const Color(0xFFFACC15),
+                        fallbackBorderWidth: 3.5,
+                        bottomRightBadge: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFFACC15),
+                            shape: BoxShape.circle,
                           ),
-                          Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFFACC15),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.camera_alt_rounded,
-                              size: 16,
-                              color: Color(0xFF0F172A),
-                            ),
+                          child: const Icon(
+                            Icons.camera_alt_rounded,
+                            size: 16,
+                            color: Color(0xFF0F172A),
                           ),
-                        ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -2044,13 +1982,27 @@ class _ProfileViewState extends State<ProfileView> {
                         color: Colors.white,
                       ),
                     ),
+                    if (utente.targhettaEquipaggiata.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      UserTarghettaPill(targhettaId: utente.targhettaEquipaggiata),
+                    ],
                     if (FounderBadge.isFounder(utente.nickname)) ...[
                       FounderBadge(nickname: utente.nickname, isLarge: true),
                     ],
                     if (VipBadge.isVip(utente)) ...[
                       const VipBadge(isLarge: true),
                     ],
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 8),
+                    GestureDetector(
+                      onTap: () => _apriFantaStore(initialTab: 0),
+                      child: FantaSpicciBadge(
+                        amount: utente.fantaSpicci,
+                        showLabel: true,
+                        fontSize: 13,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     Text(
                       _viewModel.rankTitle,
                       style: GoogleFonts.inter(
@@ -2164,48 +2116,13 @@ class _ProfileViewState extends State<ProfileView> {
                               valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF9333EA)),
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              onPressed: (_isLoadingRewardedSpot || utente.rewardedAdsToday >= 3)
-                                  ? null
-                                  : _guardaSpotPerXp,
-                              icon: _isLoadingRewardedSpot
-                                  ? const SizedBox(
-                                      width: 15,
-                                      height: 15,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Color(0xFFFACC15),
-                                      ),
-                                    )
-                                  : Text(
-                                      utente.rewardedAdsToday >= 3 ? '✅' : '🎬',
-                                      style: const TextStyle(fontSize: 15),
-                                    ),
-                              label: Text(
-                                utente.rewardedAdsToday >= 3
-                                    ? 'Bonus Spot XP completati oggi (3/3)'
-                                    : 'Guarda 1 Spot per +100 XP (${utente.rewardedAdsToday}/3 oggi)',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: utente.rewardedAdsToday >= 3
-                                      ? const Color(0xFF64748B)
-                                      : const Color(0xFFFACC15),
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(
-                                  color: utente.rewardedAdsToday >= 3
-                                      ? const Color(0xFF334155)
-                                      : const Color(0xFFFACC15).withValues(alpha: 0.55),
-                                ),
-                                backgroundColor: const Color(0xFF1E293B).withValues(alpha: 0.6),
-                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Sali di livello giocando eventi e votando regole per sbloccare nuovi oggetti nel FantaStore!',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              color: const Color(0xFF94A3B8),
                             ),
                           ),
                         ],
@@ -2310,6 +2227,127 @@ class _ProfileViewState extends State<ProfileView> {
               ),
               const SizedBox(height: 16),
 
+              // CARD FANTASTORE & IL MIO ARMADIETTO (Posizionata dedicata nel corpo profilo, lontana dai tasti info e Area Riservata)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF1E293B), Color(0xFF1E1B4B)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: const Color(0xFFFACC15).withValues(alpha: 0.55),
+                    width: 1.3,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF9333EA).withValues(alpha: 0.14),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.5)),
+                          ),
+                          child: const CenteredEmoji('🛍️', fontSize: 19),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Personalizza il tuo Profilo',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              Text(
+                                'Accessori, cornici e targhette visibili a tutti (${utente.rewardedAdsToday}/5 video oggi)',
+                                style: GoogleFonts.inter(
+                                  fontSize: 11,
+                                  color: const Color(0xFFCBD5E1),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        FantaSpicciBadge(amount: utente.fantaSpicci, fontSize: 12),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () => _apriFantaStore(initialTab: 0),
+                            icon: const CenteredEmoji('🛍️', fontSize: 15),
+                            label: Text(
+                              'NEGOZIO',
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFFACC15),
+                              foregroundColor: const Color(0xFF0F172A),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                              elevation: 3,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _apriFantaStore(initialTab: 1),
+                            icon: const CenteredEmoji('🎒', fontSize: 15),
+                            label: Text(
+                              'IL MIO ARMADIETTO',
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 11.5,
+                                color: Colors.white,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: const Color(0xFF0F172A).withValues(alpha: 0.7),
+                              side: const BorderSide(color: Color(0xFFC084FC), width: 1.3),
+                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
               // CARD ABBONAMENTO VIP NO-ADS
               InkWell(
                 onTap: () async {
@@ -2356,7 +2394,7 @@ class _ProfileViewState extends State<ProfileView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              utente.isNoAds ? 'VIP No-Ads Attivo' : 'Rimuovi Pubblicità — No Ads',
+                              utente.isNoAds ? 'VIP No-Ads Attivo' : 'Diventa VIP — No Ads + 250 FS/mese',
                               style: GoogleFonts.poppins(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w800,
@@ -2365,8 +2403,8 @@ class _ProfileViewState extends State<ProfileView> {
                             ),
                             Text(
                               utente.isNoAds
-                                  ? 'Zero pubblicità e badge VIP attivi sul tuo profilo'
-                                  : 'Gioca senza banner e spot + Badge VIP (2,49 €/mese)',
+                                  ? 'Zero pubblicità, +250 FantaSpicci/mese e oggetti VIP attivi'
+                                  : 'Zero pubblicità + 250 FantaSpicci ogni mese + Set VIP (2,49 €/mese)',
                               style: GoogleFonts.inter(
                                 fontSize: 11.5,
                                 color: const Color(0xFFCBD5E1),

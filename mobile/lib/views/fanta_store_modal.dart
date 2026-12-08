@@ -1,0 +1,1254 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../models/fanta_store_catalog.dart';
+import '../models/utente.dart';
+import '../services/admob_service.dart';
+import '../services/api_service.dart';
+import '../widgets/app_toast.dart';
+import '../widgets/avatar_helper.dart';
+import '../widgets/fanta_store_widgets.dart';
+import '../widgets/founder_badge.dart';
+import '../widgets/no_ads_vip_modal.dart';
+import '../widgets/vip_badge.dart';
+
+class FantaStoreModal extends StatefulWidget {
+  final int initialTabIndex; // 0 = Negozio, 1 = Il Mio Armadietto
+  final VoidCallback? onProfileUpdated;
+
+  const FantaStoreModal({
+    super.key,
+    this.initialTabIndex = 0,
+    this.onProfileUpdated,
+  });
+
+  static Future<void> mostra(
+    BuildContext context, {
+    int initialTabIndex = 0,
+    VoidCallback? onProfileUpdated,
+  }) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black87,
+      builder: (_) => FantaStoreModal(
+        initialTabIndex: initialTabIndex,
+        onProfileUpdated: onProfileUpdated,
+      ),
+    );
+  }
+
+  @override
+  State<FantaStoreModal> createState() => _FantaStoreModalState();
+}
+
+class _FantaStoreModalState extends State<FantaStoreModal> {
+  final ApiService _apiService = ApiService();
+
+  late int _selectedSectionTab; // 0 = Negozio, 1 = Armadietto
+  FantaStoreCategory _selectedCategory = FantaStoreCategory.accessorio;
+
+  String? _previewItemId;
+  bool _isBusy = false;
+  bool _isLoadingVideo = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedSectionTab = widget.initialTabIndex.clamp(0, 1);
+  }
+
+  Utente get _utente => _apiService.currentUser ?? _apiService.getCurrentUser();
+  bool get _isTesterCloud => FounderBadge.isFounder(_utente.nickname);
+
+  bool _possiedeOggetto(FantaStoreItem item, Utente u) {
+    if (item.vipOnly && (u.isNoAds || _isTesterCloud)) return true;
+    return u.inventarioStore.contains(item.id);
+  }
+
+  bool _isEquipaggiato(FantaStoreItem item, Utente u) {
+    switch (item.categoria) {
+      case FantaStoreCategory.accessorio:
+        return u.accessorioEquipaggiato == item.id;
+      case FantaStoreCategory.cornice:
+        return u.corniceEquipaggiata == item.id;
+      case FantaStoreCategory.targhetta:
+        return u.targhettaEquipaggiata == item.id;
+    }
+  }
+
+  Future<void> _guardaSpotPerFantaSpicci() async {
+    if (_isLoadingVideo || _isBusy) return;
+    final u = _utente;
+    if (u.rewardedAdsToday >= 5) {
+      AppToast.showInfo(
+        context,
+        'Limite giornaliero raggiunto 🎬',
+        'Hai già ottenuto tutti i 50 FantaSpicci video di oggi (5/5). Torna domani!',
+      );
+      return;
+    }
+
+    setState(() => _isLoadingVideo = true);
+    final earned = await AdMobService.instance.showRewardedVideoForXp(
+      onError: (msg) {
+        if (mounted) {
+          AppToast.showWarning(context, 'Spot non disponibile', msg);
+        }
+      },
+    );
+
+    if (!mounted) return;
+    if (!earned) {
+      setState(() => _isLoadingVideo = false);
+      return;
+    }
+
+    final res = await _apiService.riscattaPremioSpot();
+    if (!mounted) return;
+    setState(() => _isLoadingVideo = false);
+    widget.onProfileUpdated?.call();
+
+    if (res.success) {
+      AppToast.showSuccess(
+        context,
+        '🪙 +${res.deltaFantaSpicci} FantaSpicci!',
+        res.remainingToday > 0
+            ? 'Accreditati nel tuo portafoglio! Ti restano ${res.remainingToday} video oggi.'
+            : 'Hai completato tutti i 5 bonus video di oggi (+50 FantaSpicci)!',
+        const Duration(seconds: 4),
+      );
+    } else if (res.error != null) {
+      AppToast.showWarning(context, 'Attenzione', res.error!);
+    }
+  }
+
+  Future<void> _confermaEdAcquista(FantaStoreItem item) async {
+    if (_isBusy) return;
+    final u = _utente;
+
+    if (!_isTesterCloud) {
+      if (item.vipOnly && !u.isNoAds) {
+        await NoAdsVipModal.mostra(context);
+        if (mounted) {
+          setState(() {});
+          widget.onProfileUpdated?.call();
+        }
+        return;
+      }
+      if (u.livello < item.livelloRichiesto) {
+        AppToast.showInfo(
+          context,
+          '🔒 Oggetto Bloccato (Livello ${item.livelloRichiesto})',
+          'Si sblocca al Livello ${item.livelloRichiesto}! Gioca eventi e vota regole con gli amici per salire di livello.',
+          const Duration(seconds: 4),
+        );
+        return;
+      }
+      if (u.fantaSpicci < item.prezzo) {
+        final mancanti = item.prezzo - u.fantaSpicci;
+        AppToast.showWarning(
+          context,
+          'FantaSpicci insufficienti 🪙',
+          'Ti mancano $mancanti FantaSpicci! Guarda uno spot video qui sopra o conquista il podio negli eventi.',
+          const Duration(seconds: 4),
+        );
+        return;
+      }
+    }
+
+    final int costoEffettivo = _isTesterCloud ? 0 : item.prezzo;
+    final int saldoDopo = (u.fantaSpicci - costoEffettivo) < 0 ? 0 : (u.fantaSpicci - costoEffettivo);
+
+    final bool? confermato = await showDialog<bool>(
+      context: context,
+      builder: (dCtx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E293B),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: item.primaryColor.withValues(alpha: 0.7), width: 1.5),
+        ),
+        title: Row(
+          children: [
+            const CenteredEmoji('🛍️', fontSize: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Conferma Acquisto',
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFF334155)),
+              ),
+              child: Column(
+                children: [
+                  FantaStoreItemVisualPreview(item: item, size: 58),
+                  const SizedBox(height: 10),
+                  Text(
+                    item.nome,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    item.descrizione,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Costo:', style: GoogleFonts.inter(color: const Color(0xFFCBD5E1), fontSize: 13)),
+                Text(
+                  _isTesterCloud ? '0 FS (Tester Cloud)' : '🪙 ${item.prezzo} FantaSpicci',
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFFFACC15),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Saldo dopo l\'acquisto:', style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12)),
+                Text(
+                  '🪙 $saldoDopo FS',
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF10B981),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+              ),
+              child: Text(
+                '⚠️ L\'acquisto è definitivo e non può essere annullato. L\'oggetto resterà per sempre nel tuo Armadietto!',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(
+                  color: const Color(0xFFFDE68A),
+                  fontSize: 11.5,
+                  height: 1.35,
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dCtx, false),
+            child: Text(
+              'ANNULLA',
+              style: GoogleFonts.poppins(color: const Color(0xFF94A3B8), fontWeight: FontWeight.w600),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dCtx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFACC15),
+              foregroundColor: const Color(0xFF0F172A),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: Text(
+              'CONFERMA E INDOSSA',
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12.5),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confermato != true || !mounted) return;
+
+    setState(() => _isBusy = true);
+    try {
+      await _apiService.acquistaOggettoStore(item.id, autoEquip: true);
+      if (!mounted) return;
+      setState(() {
+        _previewItemId = null;
+      });
+      widget.onProfileUpdated?.call();
+      AppToast.showSuccess(
+        context,
+        'Acquisto Completato! 🎉',
+        '"${item.nome}" è ora nel tuo Armadietto ed è stato indossato!',
+      );
+    } catch (e) {
+      if (mounted) {
+        AppToast.showError(
+          context,
+          'Acquisto non riuscito',
+          e.toString().replaceAll('Exception: ', ''),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  Future<void> _equipaggiaORimuovi(FantaStoreItem item, {required bool rimuovi}) async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    try {
+      await _apiService.equipaggiaOggettoStore(
+        categoria: item.categoriaWire,
+        itemId: rimuovi ? '' : item.id,
+      );
+      if (!mounted) return;
+      setState(() {
+        _previewItemId = null;
+      });
+      widget.onProfileUpdated?.call();
+      AppToast.showSuccess(
+        context,
+        rimuovi ? 'Oggetto Rimosso' : 'Look Aggiornato! ✨',
+        rimuovi
+            ? 'Hai tolto "${item.nome}".'
+            : 'Ora indossi "${item.nome}" — tutti i giocatori lo vedranno!',
+      );
+    } catch (e) {
+      if (mounted) {
+        AppToast.showError(
+          context,
+          'Errore Armadietto',
+          e.toString().replaceAll('Exception: ', ''),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  Future<void> _rimuoviCategoria(String categoriaWire, String label) async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    try {
+      await _apiService.equipaggiaOggettoStore(categoria: categoriaWire, itemId: '');
+      if (!mounted) return;
+      setState(() {
+        _previewItemId = null;
+      });
+      widget.onProfileUpdated?.call();
+      AppToast.showInfo(context, 'Rimosso', '$label rimosso dal tuo profilo.');
+    } catch (e) {
+      if (mounted) {
+        AppToast.showError(context, 'Errore', e.toString().replaceAll('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  Future<void> _eseguiComandoTester(String azione, String msgSuccesso) async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    try {
+      await _apiService.eseguiAzioneTesterStore(azione);
+      if (!mounted) return;
+      setState(() {
+        _previewItemId = null;
+      });
+      widget.onProfileUpdated?.call();
+      AppToast.showSuccess(context, '🧪 Tester Cloud', msgSuccesso);
+    } catch (e) {
+      if (mounted) {
+        AppToast.showError(context, 'Errore Tester', e.toString().replaceAll('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final u = _utente;
+    final previewItem = _previewItemId != null ? FantaStoreCatalog.byId[_previewItemId!] : null;
+
+    final String liveAccessorio = (previewItem?.categoria == FantaStoreCategory.accessorio)
+        ? previewItem!.id
+        : u.accessorioEquipaggiato;
+    final String liveCornice = (previewItem?.categoria == FantaStoreCategory.cornice)
+        ? previewItem!.id
+        : u.corniceEquipaggiata;
+    final String liveTarghetta = (previewItem?.categoria == FantaStoreCategory.targhetta)
+        ? previewItem!.id
+        : u.targhettaEquipaggiata;
+
+    final String avatarUrl = u.avatarUrl.isNotEmpty
+        ? u.avatarUrl
+        : _apiService.getAvatarPerUtente(u.nickname);
+
+    final categoryItems = FantaStoreCatalog.byCategory(_selectedCategory);
+    final displayedItems = _selectedSectionTab == 0
+        ? categoryItems
+        : categoryItems.where((item) => _possiedeOggetto(item, u)).toList();
+
+    final int totalOwnedCount = FantaStoreCatalog.all.where((i) => _possiedeOggetto(i, u)).length;
+
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.91,
+      decoration: const BoxDecoration(
+        color: Color(0xFF0F172A),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        border: Border(top: BorderSide(color: Color(0xFFFACC15), width: 1.6)),
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            width: 44,
+            height: 4,
+            decoration: BoxDecoration(
+              color: const Color(0xFF475569),
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+
+          // HEADER CON SALDO FANTASPICCI & CHIUDI
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 10, 12, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Text(
+                        _selectedSectionTab == 0 ? '🛍️ FantaStore' : '🎒 Il Mio Armadietto',
+                        style: GoogleFonts.poppins(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1E293B),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFF334155)),
+                        ),
+                        child: Text(
+                          'Liv. ${u.livello}',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF38BDF8),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                FantaSpicciBadge(amount: u.fantaSpicci, fontSize: 13),
+                const SizedBox(width: 4),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                ),
+              ],
+            ),
+          ),
+
+          // ANTEPRIMA LIVE DEL PROFILO GIOCATORE
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF1E293B), Color(0xFF172033)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: previewItem != null
+                    ? const Color(0xFFFACC15).withValues(alpha: 0.7)
+                    : const Color(0xFF334155),
+              ),
+            ),
+            child: Row(
+              children: [
+                DecoratedUserAvatar(
+                  avatarUrl: avatarUrl,
+                  nickname: u.nickname,
+                  radius: 30,
+                  accessorioId: liveAccessorio,
+                  corniceId: liveCornice,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              '@${u.nickname}',
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.poppins(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          if (VipBadge.isVip(u)) ...[
+                            const SizedBox(width: 6),
+                            const VipBadge(isLarge: false),
+                          ],
+                          if (_isTesterCloud) ...[
+                            const SizedBox(width: 6),
+                            FounderBadge(nickname: u.nickname, isLarge: false),
+                          ],
+                        ],
+                      ),
+                      if (liveTarghetta.isNotEmpty) ...[
+                        const SizedBox(height: 5),
+                        UserTarghettaPill(targhettaId: liveTarghetta),
+                      ] else ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          'Tocca un oggetto sotto per provarlo in diretta!',
+                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                        ),
+                      ],
+                      if (previewItem != null) ...[
+                        const SizedBox(height: 5),
+                        Row(
+                          children: [
+                            Text(
+                              '👁️ Anteprima: ${previewItem.nome}',
+                              style: GoogleFonts.inter(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFFFACC15),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            GestureDetector(
+                              onTap: () => setState(() => _previewItemId = null),
+                              child: Text(
+                                'Ripristina',
+                                style: GoogleFonts.inter(
+                                  fontSize: 11,
+                                  decoration: TextDecoration.underline,
+                                  color: const Color(0xFF94A3B8),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // BARRA TESTER ESCLUSIVA PER CLOUD
+          if (_isTesterCloud)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2E1065).withValues(alpha: 0.65),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFA855F7).withValues(alpha: 0.6)),
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    '🧪 Tester Cloud:',
+                    style: GoogleFonts.poppins(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFFE9D5FF),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      alignment: WrapAlignment.end,
+                      children: [
+                        _buildTesterChip(
+                          label: '🔓 Sblocca Tutto',
+                          color: const Color(0xFF10B981),
+                          onTap: () => _eseguiComandoTester(
+                            'sblocca_tutto',
+                            'Tutti i 47 oggetti sbloccati gratis nell\'Armadietto!',
+                          ),
+                        ),
+                        _buildTesterChip(
+                          label: '🪙 +500 FS',
+                          color: const Color(0xFFFACC15),
+                          textDark: true,
+                          onTap: () => _eseguiComandoTester(
+                            'ricarica_spicci',
+                            '+500 FantaSpicci di test aggiunti!',
+                          ),
+                        ),
+                        _buildTesterChip(
+                          label: '🔄 Reset',
+                          color: const Color(0xFF64748B),
+                          onTap: () => _eseguiComandoTester(
+                            'reset_store',
+                            'Armadietto resettato per test acquisti da zero.',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          // SELETTORE 2 TAB PRINCIPALI: NEGOZIO | IL MIO ARMADIETTO
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E293B),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFF334155)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildMainTabButton(
+                      index: 0,
+                      label: '🛍️ Negozio (${FantaStoreCatalog.all.length})',
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildMainTabButton(
+                      index: 1,
+                      label: '🎒 Armadietto ($totalOwnedCount)',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // FILTRI CATEGORIA (ACCESSORI | CORNICI | TARGHETTE)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildCategoryChip(
+                    cat: FantaStoreCategory.accessorio,
+                    label: '🎩 Accessori',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildCategoryChip(
+                    cat: FantaStoreCategory.cornice,
+                    label: '⭕ Cornici',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _buildCategoryChip(
+                    cat: FantaStoreCategory.targhetta,
+                    label: '🏷️ Targhette',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+
+          // CONTENUTO SCROLLABILE
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                4,
+                16,
+                MediaQuery.of(context).padding.bottom + 24,
+              ),
+              children: [
+                if (_selectedSectionTab == 0) ...[
+                  _buildGuadagnaFantaSpicciBox(u),
+                  const SizedBox(height: 12),
+                ] else ...[
+                  _buildSlotAttiviBar(u),
+                  const SizedBox(height: 12),
+                ],
+
+                if (displayedItems.isEmpty)
+                  _buildEmptyArmadiettoState()
+                else
+                  ...displayedItems.map((item) => _buildStoreItemCard(item, u)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTesterChip({
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+    bool textDark = false,
+  }) {
+    return InkWell(
+      onTap: _isBusy ? null : onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            color: textDark ? const Color(0xFF0F172A) : Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMainTabButton({required int index, required String label}) {
+    final bool selected = _selectedSectionTab == index;
+    return GestureDetector(
+      onTap: () => setState(() {
+        _selectedSectionTab = index;
+        _previewItemId = null;
+      }),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFFFACC15) : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w800,
+            color: selected ? const Color(0xFF0F172A) : const Color(0xFFCBD5E1),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryChip({required FantaStoreCategory cat, required String label}) {
+    final bool selected = _selectedCategory == cat;
+    return GestureDetector(
+      onTap: () => setState(() => _selectedCategory = cat),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF9333EA).withValues(alpha: 0.3) : const Color(0xFF1E293B),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected ? const Color(0xFFC084FC) : const Color(0xFF334155),
+            width: selected ? 1.4 : 1.0,
+          ),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.poppins(
+            fontSize: 11.5,
+            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            color: selected ? Colors.white : const Color(0xFF94A3B8),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGuadagnaFantaSpicciBox(Utente u) {
+    final bool videoDone = u.rewardedAdsToday >= 5;
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFF1E293B),
+            const Color(0xFF9333EA).withValues(alpha: 0.22),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const CenteredEmoji('🪙', fontSize: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Ottieni FantaSpicci Gratuiti',
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              Text(
+                'Podio: 🥇+25 • 🥈+15 • 🥉+10',
+                style: GoogleFonts.inter(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFFFACC15),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ElevatedButton.icon(
+            onPressed: (_isLoadingVideo || videoDone) ? null : _guardaSpotPerFantaSpicci,
+            icon: _isLoadingVideo
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0F172A)),
+                  )
+                : Text(videoDone ? '✅' : '🎬', style: const TextStyle(fontSize: 16)),
+            label: Text(
+              videoDone
+                  ? 'Tutti i 5 video di oggi completati (+50 FS)'
+                  : 'Guarda 1 Video → +10 FantaSpicci (${u.rewardedAdsToday}/5 oggi)',
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFACC15),
+              foregroundColor: const Color(0xFF0F172A),
+              disabledBackgroundColor: const Color(0xFF334155),
+              disabledForegroundColor: const Color(0xFF94A3B8),
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+          if (!u.isNoAds) ...[
+            const SizedBox(height: 8),
+            InkWell(
+              onTap: () async {
+                await NoAdsVipModal.mostra(context);
+                if (mounted) {
+                  setState(() {});
+                  widget.onProfileUpdated?.call();
+                }
+              },
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F172A),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.4)),
+                ),
+                child: Row(
+                  children: [
+                    const CenteredEmoji('👑', fontSize: 15),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'VIP No-Ads (2,49 €/mese): +250 FantaSpicci ogni mese + Cornice & Targhetta VIP!',
+                        style: GoogleFonts.inter(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFFFDE68A),
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: Color(0xFFFACC15), size: 18),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSlotAttiviBar(Utente u) {
+    final acc = u.accessorioEquipaggiato.isNotEmpty ? FantaStoreCatalog.byId[u.accessorioEquipaggiato] : null;
+    final cor = u.corniceEquipaggiata.isNotEmpty ? FantaStoreCatalog.byId[u.corniceEquipaggiata] : null;
+    final tag = u.targhettaEquipaggiata.isNotEmpty ? FantaStoreCatalog.byId[u.targhettaEquipaggiata] : null;
+
+    Widget buildSlotRow(String slotTitle, FantaStoreItem? item, String wire) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(
+          children: [
+            Text(
+              '$slotTitle: ',
+              style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFF94A3B8)),
+            ),
+            Expanded(
+              child: Text(
+                item?.nome ?? 'Nessuno',
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: item != null ? Colors.white : const Color(0xFF64748B),
+                ),
+              ),
+            ),
+            if (item != null)
+              TextButton(
+                onPressed: _isBusy ? null : () => _rimuoviCategoria(wire, slotTitle),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  '✕ Togli',
+                  style: GoogleFonts.poppins(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFFF87171),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E293B),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFF334155)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Oggetti Attualmente Indossati (combinabili insieme):',
+            style: GoogleFonts.poppins(
+              fontSize: 11.5,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFFFACC15),
+            ),
+          ),
+          const SizedBox(height: 4),
+          buildSlotRow('🎩 Accessorio', acc, 'accessorio'),
+          buildSlotRow('⭕ Cornice', cor, 'cornice'),
+          buildSlotRow('🏷️ Targhetta', tag, 'targhetta'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyArmadiettoState() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E293B),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFF334155)),
+      ),
+      child: Column(
+        children: [
+          const CenteredEmoji('🎒', fontSize: 38),
+          const SizedBox(height: 10),
+          Text(
+            'Nessun oggetto in questa sezione',
+            style: GoogleFonts.poppins(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Vai nella scheda "🛍️ Negozio" per sbloccare accessori, cornici e targhette con i tuoi FantaSpicci!',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFF94A3B8)),
+          ),
+          const SizedBox(height: 14),
+          ElevatedButton.icon(
+            onPressed: () => setState(() => _selectedSectionTab = 0),
+            icon: const Icon(Icons.storefront_rounded, size: 18),
+            label: Text(
+              'VAI AL NEGOZIO',
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12.5),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFACC15),
+              foregroundColor: const Color(0xFF0F172A),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStoreItemCard(FantaStoreItem item, Utente u) {
+    final bool posseduto = _possiedeOggetto(item, u);
+    final bool equipaggiato = _isEquipaggiato(item, u);
+    final bool lockedByLevel = !_isTesterCloud && !posseduto && u.livello < item.livelloRichiesto;
+    final bool lockedByVip = !_isTesterCloud && !posseduto && item.vipOnly && !u.isNoAds;
+    final bool isPreviewing = _previewItemId == item.id;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _previewItemId = isPreviewing ? null : item.id;
+        });
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1E293B),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: equipaggiato
+                ? const Color(0xFF10B981)
+                : (isPreviewing
+                    ? const Color(0xFFFACC15)
+                    : item.primaryColor.withValues(alpha: 0.35)),
+            width: (equipaggiato || isPreviewing) ? 1.6 : 1.0,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 68,
+              height: 62,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFF334155)),
+              ),
+              child: item.categoria == FantaStoreCategory.targhetta
+                  ? Text(item.emojiPreview, style: const TextStyle(fontSize: 26))
+                  : FantaStoreItemVisualPreview(item: item, size: 46),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        item.nome,
+                        style: GoogleFonts.poppins(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        decoration: BoxDecoration(
+                          color: item.rarColor.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: item.rarColor.withValues(alpha: 0.55)),
+                        ),
+                        child: Text(
+                          item.vipOnly ? '👑 VIP' : 'Liv. ${item.livelloRichiesto} • ${item.rarLabel}',
+                          style: GoogleFonts.poppins(
+                            fontSize: 9.2,
+                            fontWeight: FontWeight.w700,
+                            color: item.rarColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    item.descrizione,
+                    style: GoogleFonts.inter(
+                      fontSize: 11.2,
+                      color: const Color(0xFF94A3B8),
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            _buildActionButtonForItem(
+              item: item,
+              posseduto: posseduto,
+              equipaggiato: equipaggiato,
+              lockedByLevel: lockedByLevel,
+              lockedByVip: lockedByVip,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButtonForItem({
+    required FantaStoreItem item,
+    required bool posseduto,
+    required bool equipaggiato,
+    required bool lockedByLevel,
+    required bool lockedByVip,
+  }) {
+    if (posseduto) {
+      return ElevatedButton(
+        onPressed: _isBusy ? null : () => _equipaggiaORimuovi(item, rimuovi: equipaggiato),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: equipaggiato ? const Color(0xFF065F46) : const Color(0xFF10B981),
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+          minimumSize: const Size(82, 36),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
+            side: equipaggiato
+                ? const BorderSide(color: Color(0xFF34D399))
+                : BorderSide.none,
+          ),
+        ),
+        child: Text(
+          equipaggiato ? '✓ TOGLI' : 'INDOSSA',
+          style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800),
+        ),
+      );
+    }
+
+    if (lockedByVip) {
+      return OutlinedButton(
+        onPressed: () => _confermaEdAcquista(item),
+        style: OutlinedButton.styleFrom(
+          side: const BorderSide(color: Color(0xFFFACC15)),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          minimumSize: const Size(82, 36),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+        ),
+        child: Text(
+          '🔒 VIP',
+          style: GoogleFonts.poppins(
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFFFACC15),
+          ),
+        ),
+      );
+    }
+
+    if (lockedByLevel) {
+      return OutlinedButton(
+        onPressed: () => _confermaEdAcquista(item),
+        style: OutlinedButton.styleFrom(
+          side: const BorderSide(color: Color(0xFF475569)),
+          backgroundColor: const Color(0xFF0F172A),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+          minimumSize: const Size(82, 38),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '🔒 Liv. ${item.livelloRichiesto}',
+              style: GoogleFonts.poppins(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF94A3B8),
+              ),
+            ),
+            Text(
+              '🪙 ${item.prezzo}',
+              style: GoogleFonts.poppins(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF64748B),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ElevatedButton(
+      onPressed: _isBusy ? null : () => _confermaEdAcquista(item),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFFFACC15),
+        foregroundColor: const Color(0xFF0F172A),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+        minimumSize: const Size(82, 38),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'COMPRA',
+            style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w900),
+          ),
+          Text(
+            _isTesterCloud ? '0 FS 🧪' : '🪙 ${item.prezzo}',
+            style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
+  }
+}

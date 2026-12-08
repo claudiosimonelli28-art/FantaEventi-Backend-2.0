@@ -108,6 +108,11 @@ class Utente {
   final bool isBanned;
   final bool isNoAds;
   final int rewardedAdsToday;
+  final int fantaSpicci;
+  final List<String> inventarioStore;
+  final String accessorioEquipaggiato;
+  final String corniceEquipaggiata;
+  final String targhettaEquipaggiata;
 
   Utente({
     required this.id,
@@ -139,6 +144,11 @@ class Utente {
     this.isBanned = false,
     this.isNoAds = false,
     this.rewardedAdsToday = 0,
+    this.fantaSpicci = 0,
+    this.inventarioStore = const [],
+    this.accessorioEquipaggiato = '',
+    this.corniceEquipaggiata = '',
+    this.targhettaEquipaggiata = '',
   }) : nickname = (nickname != null && nickname.isNotEmpty) ? nickname : (nome.isNotEmpty ? nome : 'Utente');
 
   String get username => nickname;
@@ -249,6 +259,16 @@ class Utente {
       isBanned: json['isBanned'] == true,
       isNoAds: json['isNoAds'] == true,
       rewardedAdsToday: (json['rewardedAdsToday'] as num?)?.toInt() ?? 0,
+      fantaSpicci: (json['fantaSpicci'] as num?)?.toInt() ?? 0,
+      inventarioStore: (json['inventarioStore'] as List<dynamic>?)
+              ?.map((e) => e.toString().trim())
+              .where((s) => s.isNotEmpty)
+              .toSet()
+              .toList() ??
+          const [],
+      accessorioEquipaggiato: (json['accessorioEquipaggiato'] ?? '').toString().trim(),
+      corniceEquipaggiata: (json['corniceEquipaggiata'] ?? '').toString().trim(),
+      targhettaEquipaggiata: (json['targhettaEquipaggiata'] ?? '').toString().trim(),
     );
   }
 
@@ -284,6 +304,11 @@ class Utente {
       'isBanned': isBanned,
       'isNoAds': isNoAds,
       'rewardedAdsToday': rewardedAdsToday,
+      'fantaSpicci': fantaSpicci,
+      'inventarioStore': inventarioStore,
+      'accessorioEquipaggiato': accessorioEquipaggiato,
+      'corniceEquipaggiata': corniceEquipaggiata,
+      'targhettaEquipaggiata': targhettaEquipaggiata,
     };
   }
 
@@ -317,6 +342,11 @@ class Utente {
     bool? isBanned,
     bool? isNoAds,
     int? rewardedAdsToday,
+    int? fantaSpicci,
+    List<String>? inventarioStore,
+    String? accessorioEquipaggiato,
+    String? corniceEquipaggiata,
+    String? targhettaEquipaggiata,
   }) {
     return Utente(
       id: id ?? this.id,
@@ -348,6 +378,11 @@ class Utente {
       isBanned: isBanned ?? this.isBanned,
       isNoAds: isNoAds ?? this.isNoAds,
       rewardedAdsToday: rewardedAdsToday ?? this.rewardedAdsToday,
+      fantaSpicci: fantaSpicci ?? this.fantaSpicci,
+      inventarioStore: inventarioStore ?? this.inventarioStore,
+      accessorioEquipaggiato: accessorioEquipaggiato ?? this.accessorioEquipaggiato,
+      corniceEquipaggiata: corniceEquipaggiata ?? this.corniceEquipaggiata,
+      targhettaEquipaggiata: targhettaEquipaggiata ?? this.targhettaEquipaggiata,
     );
   }
 }

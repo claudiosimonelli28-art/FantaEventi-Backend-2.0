@@ -481,6 +481,9 @@ void main() async {
   app.post('/api/utenti/completa-guida', utenteCtrl.completaGuida);
   app.post('/api/utenti/premio-spot', utenteCtrl.riscattaPremioSpot);
   app.post('/api/utenti/abbonamento-noads', utenteCtrl.aggiornaAbbonamentoNoAds);
+  app.post('/api/utenti/store/acquista', utenteCtrl.acquistaOggettoStore);
+  app.post('/api/utenti/store/equipaggia', utenteCtrl.equipaggiaOggettoStore);
+  app.post('/api/utenti/store/tester', utenteCtrl.azioneTesterStore);
   app.post('/api/utenti/suoni-notifiche', utenteCtrl.aggiornaSuoniNotifiche);
   app.post('/api/utenti/amicizia/richiedi', utenteCtrl.inviaRichiestaAmicizia);
   app.post('/api/utenti/amicizia/rispondi', utenteCtrl.rispondiRichiestaAmicizia);

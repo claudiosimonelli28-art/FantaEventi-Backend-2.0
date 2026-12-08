@@ -58,6 +58,17 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Select Xcode 27 if Preinstalled
+        run: |
+          XCODE_27=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$XCODE_27" ] && [ -d "$XCODE_27" ]; then
+            echo "Selecting Xcode 27 at $XCODE_27"
+            sudo xcode-select -s "$XCODE_27/Contents/Developer"
+          else
+            echo "Xcode 27 not yet preinstalled on runner; keeping default Xcode"
+          fi
+          xcodebuild -version
+
       - name: Setup Flutter SDK
         uses: subosito/flutter-action@v2
         with:

@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../widgets/avatar_helper.dart';
+import '../widgets/fanta_store_widgets.dart';
 import '../widgets/vip_badge.dart';
 import '../widgets/live_pulse_badge.dart';
 import '../widgets/animated_points_counter.dart';
@@ -1143,22 +1144,35 @@ class _EventDetailViewState extends State<EventDetailView> {
                       _buildAvatarWidget(_viewModel.getAvatarPerUtente(nick), nick, radius: 16),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Flexible(
-                              child: Text(
-                                nick,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.poppins(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                  color: Colors.white,
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    nick,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                      color: Colors.white,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                if (VipBadge.isVip(_viewModel.getUtenteInMemoria(nick))) ...[
+                                  const SizedBox(width: 6),
+                                  const VipBadge(isLarge: false),
+                                ],
+                              ],
                             ),
-                            if (VipBadge.isVip(_viewModel.getUtenteInMemoria(nick))) ...[
-                              const SizedBox(width: 6),
-                              const VipBadge(isLarge: false),
+                            if (_viewModel.getUtenteInMemoria(nick)?.targhettaEquipaggiata.isNotEmpty == true) ...[
+                              const SizedBox(height: 2),
+                              UserTarghettaPill(
+                                targhettaId: _viewModel.getUtenteInMemoria(nick)!.targhettaEquipaggiata,
+                                compact: true,
+                              ),
                             ],
                           ],
                         ),
@@ -1205,26 +1219,12 @@ class _EventDetailViewState extends State<EventDetailView> {
     if (effectiveUrl.isEmpty) {
       effectiveUrl = _viewModel.getAvatarPerUtente(nickname);
     }
-    if (effectiveUrl.isNotEmpty) {
-      final imgProvider = getAvatarImageProvider(effectiveUrl);
-      return CircleAvatar(
-        radius: radius,
-        backgroundColor: const Color(0xFF9333EA),
-        backgroundImage: imgProvider,
-      );
-    }
-    final initial = nickname.trim().isNotEmpty ? nickname.trim()[0].toUpperCase() : 'U';
-    return CircleAvatar(
+    final memUser = _viewModel.getUtenteInMemoria(nickname);
+    return DecoratedUserAvatar.fromUtente(
+      utente: memUser,
+      fallbackNickname: nickname,
+      fallbackAvatarUrl: effectiveUrl,
       radius: radius,
-      backgroundColor: const Color(0xFF9333EA),
-      child: Text(
-        initial,
-        style: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-          fontSize: radius * 0.85,
-        ),
-      ),
     );
   }
 
@@ -2258,6 +2258,13 @@ class _EventDetailViewState extends State<EventDetailView> {
                                   const VipBadge(isLarge: false),
                               ],
                             ),
+                            if (memUser?.targhettaEquipaggiata.isNotEmpty == true) ...[
+                              const SizedBox(height: 4),
+                              UserTarghettaPill(
+                                targhettaId: memUser!.targhettaEquipaggiata,
+                                compact: true,
+                              ),
+                            ],
                             Text(
                               isEventoConcluso
                                   ? 'Punteggi congelati per l\'evento "${_evento.titolo}"'
