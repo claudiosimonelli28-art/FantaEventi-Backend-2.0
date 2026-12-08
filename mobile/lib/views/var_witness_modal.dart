@@ -84,23 +84,33 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
   }
 
   Future<void> _esprimiVoto(bool conferma) async {
-    final success = await _viewModel.votaTestimonianza(conferma);
-    if (mounted) {
-      if (success) {
-        Navigator.pop(context);
-        AppToast.showInfo(
-          context,
-          'Testimonianza Registrata ⚖️',
-          conferma
-              ? 'Hai confermato l\'accaduto al VAR.'
-              : 'Hai smentito l\'accaduto al VAR.',
-        );
-        widget.onVoted();
-      } else {
+    try {
+      final success = await _viewModel.votaTestimonianza(conferma);
+      if (mounted) {
+        if (success) {
+          Navigator.pop(context);
+          AppToast.showInfo(
+            context,
+            'Testimonianza Registrata ⚖️',
+            conferma
+                ? 'Hai confermato l\'accaduto al VAR.'
+                : 'Hai smentito l\'accaduto al VAR.',
+          );
+          widget.onVoted();
+        } else {
+          AppToast.showError(
+            context,
+            'Errore Testimonianza',
+            'Impossibile registrare il voto: il caso potrebbe essere già stato chiuso dall\'arbitro.',
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
         AppToast.showError(
           context,
           'Errore Testimonianza',
-          'Impossibile registrare il voto: il caso potrebbe essere già stato chiuso dall\'arbitro.',
+          e.toString().replaceAll('Exception: ', ''),
         );
       }
     }

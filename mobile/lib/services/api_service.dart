@@ -1433,6 +1433,14 @@ class ApiService {
         : NetworkFailureKind.noInternet;
   }
 
+  Future<Never> _throwActionNetworkError({bool receivedHttpResponse = false}) async {
+    final kind = await diagnoseNetworkFailure(receivedHttpResponse: receivedHttpResponse);
+    if (kind == NetworkFailureKind.serverUnavailable) {
+      throw Exception('Il server non risponde in questo momento. Riprova tra qualche istante.');
+    }
+    throw Exception('Connessione non disponibile. Verifica di essere collegato a internet e riprova.');
+  }
+
   Future<Utente?> syncCurrentUserFromDb() async {
     if (_currentUser == null) return null;
     final int epochAtStart = _avatarUpdateEpoch;
@@ -1485,17 +1493,49 @@ class ApiService {
   }
 
   Future<void> aggiornaAvatarUtente(String username, String newAvatarUrl) async {
+    bool uploaded = false;
+    bool receivedHttp = false;
+
+    for (int attempt = 0; attempt < 2 && !uploaded; attempt++) {
+      if (attempt > 0) {
+        await Future.delayed(const Duration(milliseconds: 500));
+      }
+      for (final url in baseUrls) {
+        try {
+          final res = await http
+              .post(
+                Uri.parse('$url/utenti/avatar'),
+                headers: defaultHeaders,
+                body: jsonEncode({
+                  'utente': username,
+                  'avatarUrl': newAvatarUrl,
+                }),
+              )
+              .timeout(const Duration(seconds: 10));
+          receivedHttp = true;
+          if (res.statusCode == 200) {
+            uploaded = true;
+            break;
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (!uploaded) {
+      await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
+    }
+
     _avatarUpdateEpoch++;
     _lastLocalAvatarUpdateTime = DateTime.now();
     _lastLocalAvatarValue = newAvatarUrl;
-    _pendingAvatarSyncValue = newAvatarUrl;
-    _pendingAvatarSyncOwner = username;
+    _pendingAvatarSyncValue = null;
+    _pendingAvatarSyncOwner = null;
 
     try {
       final prefKey = _pendingAvatarPrefKey(username);
-      if (prefKey.isNotEmpty && newAvatarUrl.isNotEmpty) {
+      if (prefKey.isNotEmpty) {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(prefKey, newAvatarUrl);
+        await prefs.remove(prefKey);
       }
     } catch (_) {}
 
@@ -1523,12 +1563,6 @@ class ApiService {
         if (cNome.isNotEmpty) _avatarCache[cNome] = newAvatarUrl;
       }
       await _saveCachedUsersAndAvatars();
-    }
-
-    final uploaded = await flushPendingAvatarUpload();
-    if (!uploaded) {
-      await Future.delayed(const Duration(milliseconds: 800));
-      unawaited(flushPendingAvatarUpload());
     }
   }
 
@@ -1870,8 +1904,10 @@ class ApiService {
   Future<void> partecipaAdEvento(String eventoId, String nicknameOrId) async {
     invalidateCache();
     final resolvedNick = resolveNickname(nicknameOrId);
+    bool receivedHttp = false;
 
     for (String url in baseUrls) {
+      String? serverRuleError;
       try {
         final res = await http
             .post(
@@ -1883,6 +1919,7 @@ class ApiService {
               }),
             )
             .timeout(const Duration(seconds: 10));
+        receivedHttp = true;
 
         if (res.statusCode == 200) {
           final evIdx = _eventi.indexWhere((e) => e.id == eventoId);
@@ -1895,21 +1932,22 @@ class ApiService {
               updatedPart.add(resolvedNick);
             }
             _eventi[evIdx] = ev.copyWith(partecipanti: updatedPart, invitati: updatedInv);
+            unawaited(_saveCachedEventiForCurrentUser());
           }
           return;
-        } else {
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
           final data = jsonDecode(res.body);
           if (data is Map && data['error'] != null) {
-            throw Exception(data['error'].toString());
+            serverRuleError = data['error'].toString();
           }
         }
-      } catch (e) {
-        if (e is Exception &&
-            (e.toString().contains('iscrizioni') || e.toString().contains('Non sei nella lista'))) {
-          rethrow;
-        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
       }
     }
+
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<void> invitaAmiciAdEvento(String eventoId, List<String> nuoviInvitati) async {
@@ -1917,8 +1955,10 @@ class ApiService {
     invalidateCache();
 
     final curNick = (_currentUser?.nickname.isNotEmpty == true ? _currentUser!.nickname : _currentUser?.nome) ?? 'Cloud';
+    bool receivedHttp = false;
 
     for (String url in baseUrls) {
+      String? serverRuleError;
       try {
         final res = await http
             .post(
@@ -1931,6 +1971,7 @@ class ApiService {
               }),
             )
             .timeout(const Duration(seconds: 10));
+        receivedHttp = true;
 
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body) as Map<String, dynamic>;
@@ -1946,6 +1987,7 @@ class ApiService {
               if (!updatedInv.contains(a)) updatedInv.add(a);
             }
             _eventi[evIdx] = ev.copyWith(invitati: updatedInv);
+            unawaited(_saveCachedEventiForCurrentUser());
           }
 
           if (aggiunti.isNotEmpty) {
@@ -1962,30 +2004,26 @@ class ApiService {
             );
           }
           return;
-        } else {
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
           final data = jsonDecode(res.body);
           if (data is Map && data['error'] != null) {
-            throw Exception(data['error'].toString());
+            serverRuleError = data['error'].toString();
           }
         }
-      } catch (e) {
-        if (e is Exception && e.toString().contains('Non è più possibile invitare')) {
-          rethrow;
-        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
       }
     }
-    throw Exception('Impossibile inviare gli inviti. Verifica la connessione di rete.');
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<void> eliminaEvento(String eventoId, [String utente = 'Cloud']) async {
     invalidateCache();
-
-    _eventi.removeWhere((e) => e.id == eventoId);
-    _bonusMalusList.removeWhere((b) => b.eventoId == eventoId || b.id == eventoId);
-    _votazioniList.removeWhere((v) => v.bonusMalus?.eventoId == eventoId || v.id == eventoId);
-    unawaited(_saveCachedEventiForCurrentUser());
+    bool receivedHttp = false;
 
     for (String url in baseUrls) {
+      String? serverRuleError;
       try {
         final res = await http
             .post(
@@ -1997,18 +2035,26 @@ class ApiService {
               }),
             )
             .timeout(const Duration(seconds: 8));
+        receivedHttp = true;
         if (res.statusCode == 200) {
+          _eventi.removeWhere((e) => e.id == eventoId);
+          _bonusMalusList.removeWhere((b) => b.eventoId == eventoId || b.id == eventoId);
+          _votazioniList.removeWhere((v) => v.bonusMalus?.eventoId == eventoId || v.id == eventoId);
+          unawaited(_saveCachedEventiForCurrentUser());
           return;
-        } else if (res.statusCode == 403) {
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
           final data = jsonDecode(res.body);
           if (data is Map && data['error'] != null) {
-            throw Exception(data['error'].toString());
+            serverRuleError = data['error'].toString();
           }
         }
-      } catch (e) {
-        if (e is Exception && e.toString().contains('Solo il creatore')) rethrow;
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
       }
     }
+
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<List<Map<String, dynamic>>> getNotifiche(String nickname) async {
@@ -2082,8 +2128,10 @@ class ApiService {
   Future<void> rispondiNotifica(String notificaId, String azione, String utente) async {
     invalidateCache();
     final resolvedNick = resolveNickname(utente);
+    bool receivedHttp = false;
 
     for (String url in baseUrls) {
+      String? serverRuleError;
       try {
         final res = await http
             .post(
@@ -2096,12 +2144,22 @@ class ApiService {
               }),
             )
             .timeout(const Duration(seconds: 8));
+        receivedHttp = true;
 
         if (res.statusCode == 200) {
           return;
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
+          final data = jsonDecode(res.body);
+          if (data is Map && data['error'] != null) {
+            serverRuleError = data['error'].toString();
+          }
         }
       } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
     }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<Evento> creaEvento(Evento nuovoEvento, {bool awardXp = true}) async {
@@ -2123,8 +2181,10 @@ class ApiService {
     );
 
     String realEvId = eventPayload.id;
+    bool receivedHttp = false;
 
     for (String url in baseUrls) {
+      String? serverRuleError;
       try {
         final res = await http
             .post(
@@ -2146,12 +2206,14 @@ class ApiService {
               }),
             )
             .timeout(const Duration(seconds: 15));
+        receivedHttp = true;
 
         if (res.statusCode == 200 && !res.body.contains('<html>')) {
           final resData = jsonDecode(res.body) as Map<String, dynamic>;
           final insertedEvId = resData['id']?.toString() ?? '';
           final savedEvento = eventPayload.copyWith(id: insertedEvId.isNotEmpty ? insertedEvId : realEvId);
           _eventi.insert(0, savedEvento);
+          unawaited(_saveCachedEventiForCurrentUser());
 
           if (invitati.isNotEmpty) {
             unawaited(
@@ -2178,25 +2240,27 @@ class ApiService {
           }
 
           return savedEvento;
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
+          final data = jsonDecode(res.body);
+          if (data is Map && data['error'] != null) {
+            serverRuleError = data['error'].toString();
+          }
         }
       } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
     }
 
-    throw Exception('Impossibile creare l\'evento sul server. Verifica la connessione internet e riprova.');
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<void> aggiornaCopertinaEvento(String eventoId, String newCopertinaUrl) async {
-    final evIndex = _eventi.indexWhere(
-      (e) =>
-          e.id.trim().toLowerCase() == eventoId.trim().toLowerCase() ||
-          e.titolo.trim().toLowerCase() == eventoId.trim().toLowerCase(),
-    );
-    if (evIndex != -1) {
-      _eventi[evIndex] = _eventi[evIndex].copyWith(copertinaUrl: newCopertinaUrl);
-    }
     invalidateCache();
+    bool receivedHttp = false;
 
     for (String url in baseUrls) {
+      String? serverRuleError;
       try {
         final res = await http
             .post(
@@ -2207,10 +2271,32 @@ class ApiService {
                 'copertinaUrl': newCopertinaUrl,
               }),
             )
-            .timeout(const Duration(seconds: 8));
-        if (res.statusCode == 200) return;
+            .timeout(const Duration(seconds: 10));
+        receivedHttp = true;
+        if (res.statusCode == 200) {
+          final evIndex = _eventi.indexWhere(
+            (e) =>
+                e.id.trim().toLowerCase() == eventoId.trim().toLowerCase() ||
+                e.titolo.trim().toLowerCase() == eventoId.trim().toLowerCase(),
+          );
+          if (evIndex != -1) {
+            _eventi[evIndex] = _eventi[evIndex].copyWith(copertinaUrl: newCopertinaUrl);
+            unawaited(_saveCachedEventiForCurrentUser());
+          }
+          return;
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
+          final data = jsonDecode(res.body);
+          if (data is Map && data['error'] != null) {
+            serverRuleError = data['error'].toString();
+          }
+        }
       } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
     }
+
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<BonusMalus> proponiBonusMalusPerEvento(
@@ -2376,21 +2462,28 @@ class ApiService {
           }
 
           return finalBonus;
-        } else if (res.statusCode == 400) {
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
           final resData = jsonDecode(res.body) as Map<String, dynamic>;
           if (resData['error'] != null) {
             throw Exception(resData['error'].toString());
           }
         }
       } catch (e) {
-        if (e is Exception && e.toString().contains('esiste già')) rethrow;
+        if (e is Exception &&
+            (e.toString().contains('esiste già') ||
+                e.toString().contains('concluso') ||
+                e.toString().contains('autorizzato'))) {
+          rethrow;
+        }
       }
     }
 
-    throw Exception('Impossibile inviare la proposta. Controlla la connessione internet e riprova.');
+    await _throwActionNetworkError();
   }
 
   Future<void> eliminaBonusMalus(String bonusMalusId) async {
+    bool deleted = false;
+    bool receivedHttp = false;
     for (String url in baseUrls) {
       try {
         final res = await http
@@ -2400,8 +2493,16 @@ class ApiService {
               body: jsonEncode({'bonusId': bonusMalusId, 'id': bonusMalusId}),
             )
             .timeout(const Duration(seconds: 8));
-        if (res.statusCode == 200) break;
+        receivedHttp = true;
+        if (res.statusCode == 200) {
+          deleted = true;
+          break;
+        }
       } catch (_) {}
+    }
+
+    if (!deleted) {
+      await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
     }
 
     _bonusMalusList.removeWhere((b) => b.id == bonusMalusId || b.titolo.contains(bonusMalusId));
@@ -2424,6 +2525,7 @@ class ApiService {
           .toList();
       _eventi[i] = ev.copyWith(votazioniAttive: vAggiornate);
     }
+    unawaited(_saveCachedEventiForCurrentUser());
   }
 
   Future<void> assegnaBonusMalusAPartecipante({
@@ -2519,7 +2621,7 @@ class ApiService {
           }
 
           return;
-        } else if (res.statusCode == 400) {
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
           final data = jsonDecode(res.body) as Map<String, dynamic>;
           throw Exception(data['error']?.toString() ?? 'Impossibile assegnare il punteggio.');
         }
@@ -2527,14 +2629,18 @@ class ApiService {
         if (e is Exception &&
             (e.toString().contains('disponibile solo') ||
                 e.toString().contains('è concluso') ||
+                e.toString().contains('autorizzato') ||
                 e.toString().contains('Impossibile assegnare'))) {
           rethrow;
         }
       }
     }
+
+    await _throwActionNetworkError();
   }
 
   Future<void> segnaNotificheComeLette(String nickname) async {
+    bool receivedHttp = false;
     for (String url in baseUrls) {
       try {
         final res = await http
@@ -2544,12 +2650,15 @@ class ApiService {
               body: jsonEncode({'destinatario': resolveNickname(nickname)}),
             )
             .timeout(const Duration(seconds: 8));
+        receivedHttp = true;
         if (res.statusCode == 200) return;
       } catch (_) {}
     }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<void> segnaSingolaNotificaComeLetta(String notificaId) async {
+    bool receivedHttp = false;
     for (String url in baseUrls) {
       try {
         final res = await http
@@ -2559,15 +2668,18 @@ class ApiService {
               body: jsonEncode({'notificaId': notificaId}),
             )
             .timeout(const Duration(seconds: 8));
+        receivedHttp = true;
 
         if (res.statusCode == 200) {
           return;
         }
       } catch (_) {}
     }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<void> eliminaNotifica(String notificaId) async {
+    bool receivedHttp = false;
     for (String url in baseUrls) {
       try {
         final res = await http
@@ -2577,13 +2689,16 @@ class ApiService {
               body: jsonEncode({'notificaId': notificaId}),
             )
             .timeout(const Duration(seconds: 8));
+        receivedHttp = true;
         if (res.statusCode == 200) return;
       } catch (_) {}
     }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<void> eliminaNotificheMultiple(List<String> notificaIds) async {
     if (notificaIds.isEmpty) return;
+    bool receivedHttp = false;
     for (String url in baseUrls) {
       try {
         final res = await http
@@ -2593,12 +2708,15 @@ class ApiService {
               body: jsonEncode({'notificaIds': notificaIds}),
             )
             .timeout(const Duration(seconds: 8));
+        receivedHttp = true;
         if (res.statusCode == 200) return;
       } catch (_) {}
     }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<void> eliminaTutteNotifiche({required String destinatario, bool soloLette = false}) async {
+    bool receivedHttp = false;
     for (String url in baseUrls) {
       try {
         final res = await http
@@ -2611,9 +2729,11 @@ class ApiService {
               }),
             )
             .timeout(const Duration(seconds: 8));
+        receivedHttp = true;
         if (res.statusCode == 200) return;
       } catch (_) {}
     }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<List<BonusMalus>> getBonusMalusList() async {
@@ -2680,8 +2800,9 @@ class ApiService {
           v.titolo.toLowerCase().contains(idOrEventoId.toLowerCase()),
     );
 
+    final bool existedBefore = index != -1;
     Votazione v;
-    if (index != -1) {
+    if (existedBefore) {
       v = _votazioniList[index];
     } else {
       v = Votazione(
@@ -2693,8 +2814,56 @@ class ApiService {
         quorum: 2,
         stato: 'attiva',
         scadenza: DateTime.now().add(const Duration(days: 7)),
-        votiUtenti: {userNick: aFavore ? 'pro' : 'contro'},
+        votiUtenti: {},
       );
+    }
+
+    final targetBmId = v.bonusMalus?.id ?? v.id;
+    final targetBmTitle = v.bonusMalus?.titolo ?? v.titolo;
+    final targetEvId = (v.bonusMalus?.eventoId != null && v.bonusMalus!.eventoId.isNotEmpty)
+        ? v.bonusMalus!.eventoId
+        : idOrEventoId;
+
+    bool voteConfirmed = false;
+    bool receivedHttp = false;
+    for (String url in baseUrls) {
+      String? serverRuleError;
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/votazioni/vota'),
+              headers: defaultHeaders,
+              body: jsonEncode({
+                'id': targetBmId,
+                'votazioneId': targetBmId,
+                'bonusId': targetBmId,
+                'aFavore': aFavore,
+                'voto': aFavore ? 'pro' : 'contro',
+                'utente': userNick,
+              }),
+            )
+            .timeout(const Duration(seconds: 8));
+        receivedHttp = true;
+        if (res.statusCode == 200) {
+          voteConfirmed = true;
+          break;
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
+          final data = jsonDecode(res.body);
+          if (data is Map && data['error'] != null) {
+            serverRuleError = data['error'].toString();
+          }
+        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
+    }
+
+    if (!voteConfirmed) {
+      await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
+    }
+
+    if (!existedBefore) {
       _votazioniList.add(v);
       index = _votazioniList.length - 1;
     }
@@ -2773,34 +2942,6 @@ class ApiService {
       nomeOrganizzatore: nomeOrganizzatore,
     );
     _votazioniList[index] = votazioneAggiornata;
-
-    final targetBmId = v.bonusMalus?.id ?? v.id;
-    final targetBmTitle = v.bonusMalus?.titolo ?? v.titolo;
-    final targetEvId = (v.bonusMalus?.eventoId != null && v.bonusMalus!.eventoId.isNotEmpty)
-        ? v.bonusMalus!.eventoId
-        : idOrEventoId;
-
-    for (String url in baseUrls) {
-      try {
-        final res = await http
-            .post(
-              Uri.parse('$url/votazioni/vota'),
-              headers: defaultHeaders,
-              body: jsonEncode({
-                'id': targetBmId,
-                'votazioneId': targetBmId,
-                'bonusId': targetBmId,
-                'aFavore': aFavore,
-                'voto': aFavore ? 'pro' : 'contro',
-                'utente': userNick,
-              }),
-            )
-            .timeout(const Duration(seconds: 8));
-        if (res.statusCode == 200) {
-          break;
-        }
-      } catch (_) {}
-    }
 
     if (nuovoStato == 'approvato') {
       final Set<String> allParticipants = {};
@@ -2904,16 +3045,22 @@ class ApiService {
             }
           }
           return;
-        } else {
+          } else if (res.statusCode >= 400 && res.statusCode < 500) {
           final data = jsonDecode(res.body);
           if (data is Map && data['error'] != null) {
             throw Exception(data['error'].toString());
           }
         }
       } catch (e) {
-        if (e is Exception && e.toString().contains('VAR')) rethrow;
+        if (e is Exception &&
+            (e.toString().contains('VAR') ||
+                e.toString().contains('concluso') ||
+                e.toString().contains('autorizzato'))) {
+          rethrow;
+        }
       }
     }
+    await _throwActionNetworkError();
   }
 
   // --- SISTEMA DI GESTIONE AMICIZIE ---
@@ -2925,7 +3072,9 @@ class ApiService {
       throw Exception('Non puoi inviare una richiesta di amicizia a te stesso!');
     }
 
+    bool receivedHttp = false;
     for (String url in baseUrls) {
+      String? serverRuleError;
       try {
         final res = await http
             .post(
@@ -2937,6 +3086,7 @@ class ApiService {
               }),
             )
             .timeout(const Duration(seconds: 8));
+        receivedHttp = true;
 
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         if (res.statusCode == 200) {
@@ -2952,26 +3102,23 @@ class ApiService {
             );
           }
           return;
-        } else if (data['error'] != null) {
-          throw Exception(data['error'].toString());
+        } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
+          serverRuleError = data['error'].toString();
         }
-      } catch (e) {
-        if (e is Exception &&
-            (e.toString().contains('Nessun utente trovato') ||
-                e.toString().contains('Siete già amici') ||
-                e.toString().contains('a te stesso'))) {
-          rethrow;
-        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
       }
     }
 
-    throw Exception('Impossibile inviare la richiesta di amicizia. Verifica la connessione.');
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<void> rispondiRichiestaAmicizia(String notificaId, String mittente, bool accetta) async {
     final curUser = _currentUser;
     if (curUser == null) return;
 
+    bool receivedHttp = false;
     for (String url in baseUrls) {
       try {
         final res = await http
@@ -2986,6 +3133,7 @@ class ApiService {
               }),
             )
             .timeout(const Duration(seconds: 8));
+        receivedHttp = true;
 
         if (res.statusCode == 200) {
           if (accetta) {
@@ -3008,6 +3156,8 @@ class ApiService {
         }
       } catch (_) {}
     }
+
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   Future<List<Utente>> getGiocatoriInvitabili() async {
@@ -3405,10 +3555,20 @@ class ApiService {
           }
           invalidateCache();
           return varId;
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
+          final data = jsonDecode(res.body);
+          if (data is Map && data['error'] != null) {
+            throw Exception(data['error'].toString());
+          }
+          return null;
         }
-      } catch (_) {}
+      } catch (e) {
+        if (e is Exception && !e.toString().contains('TimeoutException') && !e.toString().contains('SocketException') && !e.toString().contains('ClientException')) {
+          rethrow;
+        }
+      }
     }
-    return null;
+    await _throwActionNetworkError();
   }
 
   Future<RichiestaVar?> getRichiestaVar(String id) async {
@@ -3489,10 +3649,12 @@ class ApiService {
         if (res.statusCode == 200) {
           invalidateCache();
           return true;
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
+          return false;
         }
       } catch (_) {}
     }
-    return false;
+    await _throwActionNetworkError();
   }
 
   Future<bool> decidiRichiestaVar({
@@ -3612,10 +3774,12 @@ class ApiService {
           return true;
         } else if (res.statusCode == 400 && res.body.contains('già stata decisa')) {
           return true;
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
+          return false;
         }
       } catch (_) {}
     }
 
-    return false;
+    await _throwActionNetworkError();
   }
 }

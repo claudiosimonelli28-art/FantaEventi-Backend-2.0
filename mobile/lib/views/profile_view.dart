@@ -1598,8 +1598,8 @@ class _ProfileViewState extends State<ProfileView> {
       if (!mounted) return;
       AppToast.showError(
         context,
-        'Errore Fotocamera',
-        'Impossibile scattare o salvare la foto: $e',
+        'Errore Salvataggio Foto',
+        e.toString().replaceAll('Exception: ', ''),
       );
     }
   }
@@ -1619,8 +1619,8 @@ class _ProfileViewState extends State<ProfileView> {
       if (!mounted) return;
       AppToast.showError(
         context,
-        'Errore Galleria',
-        'Impossibile caricare o salvare la foto: $e',
+        'Errore Salvataggio Foto',
+        e.toString().replaceAll('Exception: ', ''),
       );
     }
   }
@@ -1785,9 +1785,26 @@ class _ProfileViewState extends State<ProfileView> {
                 itemBuilder: (context, index) {
                   final url = _viewModel.avatarsPredefiniti[index];
                   return GestureDetector(
-                    onTap: () {
-                      _viewModel.impostaAvatarUrl(url);
+                    onTap: () async {
                       Navigator.pop(ctx);
+                      try {
+                        await _viewModel.impostaAvatarUrl(url);
+                        if (mounted) {
+                          AppToast.showSuccess(
+                            this.context,
+                            'Avatar Aggiornato ✨',
+                            'Foto profilo aggiornata con successo!',
+                          );
+                        }
+                      } catch (e) {
+                        if (mounted) {
+                          AppToast.showError(
+                            this.context,
+                            'Errore Salvataggio Foto',
+                            e.toString().replaceAll('Exception: ', ''),
+                          );
+                        }
+                      }
                     },
                     child: Container(
                       margin: const EdgeInsets.only(right: 10),
@@ -1827,11 +1844,28 @@ class _ProfileViewState extends State<ProfileView> {
             const SizedBox(height: 12),
 
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 final newUrl = customUrlController.text.trim();
                 if (newUrl.isNotEmpty) {
-                  _viewModel.impostaAvatarUrl(newUrl);
                   Navigator.pop(ctx);
+                  try {
+                    await _viewModel.impostaAvatarUrl(newUrl);
+                    if (mounted) {
+                      AppToast.showSuccess(
+                        context,
+                        'Avatar Aggiornato ✨',
+                        'Foto profilo aggiornata con successo!',
+                      );
+                    }
+                  } catch (e) {
+                    if (mounted) {
+                      AppToast.showError(
+                        context,
+                        'Errore Salvataggio Foto',
+                        e.toString().replaceAll('Exception: ', ''),
+                      );
+                    }
+                  }
                 }
               },
               style: ElevatedButton.styleFrom(

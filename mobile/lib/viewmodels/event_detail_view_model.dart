@@ -470,45 +470,41 @@ class EventDetailViewModel extends BaseViewModel {
   }
 
   Future<String?> scattaFotoCopertina() async {
-    try {
-      final photo = await _picker.pickImage(
-        source: ImageSource.camera,
-        imageQuality: 80,
-        maxWidth: 1080,
-        maxHeight: 1080,
-      );
-      if (photo != null) {
-        final bytes = await photo.readAsBytes();
-        final b64 = 'data:image/png;base64,${base64Encode(bytes)}';
-        await aggiornaCopertina(b64);
-        return b64;
-      }
-    } catch (_) {}
+    final photo = await _picker.pickImage(
+      source: ImageSource.camera,
+      imageQuality: 80,
+      maxWidth: 1080,
+      maxHeight: 1080,
+    );
+    if (photo != null) {
+      final bytes = await photo.readAsBytes();
+      final b64 = 'data:image/png;base64,${base64Encode(bytes)}';
+      await aggiornaCopertina(b64);
+      return b64;
+    }
     return null;
   }
 
   Future<String?> selezionaFotoCopertinaDaGalleria() async {
-    try {
-      final photo = await _picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 80,
-        maxWidth: 1080,
-        maxHeight: 1080,
-      );
-      if (photo != null) {
-        final bytes = await photo.readAsBytes();
-        final b64 = 'data:image/png;base64,${base64Encode(bytes)}';
-        await aggiornaCopertina(b64);
-        return b64;
-      }
-    } catch (_) {}
+    final photo = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 80,
+      maxWidth: 1080,
+      maxHeight: 1080,
+    );
+    if (photo != null) {
+      final bytes = await photo.readAsBytes();
+      final b64 = 'data:image/png;base64,${base64Encode(bytes)}';
+      await aggiornaCopertina(b64);
+      return b64;
+    }
     return null;
   }
 
   Future<void> aggiornaCopertina(String nuovaCopertina) async {
+    await _apiService.aggiornaCopertinaEvento(_evento.id, nuovaCopertina);
     _evento = _evento.copyWith(copertinaUrl: nuovaCopertina);
     notifyListeners();
-    await _apiService.aggiornaCopertinaEvento(_evento.id, nuovaCopertina);
   }
 
   Future<void> annullaAssegnazioneBonus({

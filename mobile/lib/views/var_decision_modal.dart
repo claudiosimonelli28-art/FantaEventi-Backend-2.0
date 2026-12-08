@@ -116,12 +116,12 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
           widget.onResolved();
         }
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         AppToast.showError(
           context,
           'Errore Decisione VAR',
-          'Si è verificato un errore imprevisto durante la decisione.',
+          e.toString().replaceAll('Exception: ', ''),
         );
       }
     }

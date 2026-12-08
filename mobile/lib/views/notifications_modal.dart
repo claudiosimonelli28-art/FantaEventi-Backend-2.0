@@ -203,17 +203,26 @@ class _NotificationsModalState extends State<NotificationsModal> {
   Future<void> _segnaComeLetta(String notificaId) async {
     final idx = _notifiche.indexWhere((n) => (n['id'] ?? n['notificaId'] ?? '').toString() == notificaId);
     if (idx != -1 && _notifiche[idx]['letto'] != true) {
-      setState(() {
-        _notifiche[idx]['letto'] = true;
-      });
-      await _apiService.segnaSingolaNotificaComeLetta(notificaId);
-      widget.onRefreshHome();
-      if (mounted) {
+      try {
+        await _apiService.segnaSingolaNotificaComeLetta(notificaId);
+        if (!mounted) return;
+        setState(() {
+          _notifiche[idx]['letto'] = true;
+        });
+        widget.onRefreshHome();
         AppToast.showInfo(
           context,
           'Notifica Letta 📬',
           'Spostata nella sezione "Già Lette".',
         );
+      } catch (e) {
+        if (mounted) {
+          AppToast.showError(
+            context,
+            'Errore Notifica',
+            e.toString().replaceAll('Exception: ', ''),
+          );
+        }
       }
     }
   }
@@ -221,38 +230,57 @@ class _NotificationsModalState extends State<NotificationsModal> {
   Future<void> _segnaTutteComeLette() async {
     final curUser = _apiService.currentUser;
     final nick = _apiService.resolveNickname(curUser?.nickname.isNotEmpty == true ? curUser!.nickname : curUser?.nome);
-    setState(() {
-      for (var n in _notifiche) {
-        n['letto'] = true;
-      }
-      _selectedNotificationIds.clear();
-      _isSelectionMode = false;
-      _selectedTabIndex = 1; // Sposta visivamente alla tab "Già Lette"
-    });
-    await _apiService.segnaNotificheComeLette(nick);
-    widget.onRefreshHome();
-    if (mounted) {
+    try {
+      await _apiService.segnaNotificheComeLette(nick);
+      if (!mounted) return;
+      setState(() {
+        for (var n in _notifiche) {
+          n['letto'] = true;
+        }
+        _selectedNotificationIds.clear();
+        _isSelectionMode = false;
+        _selectedTabIndex = 1; // Sposta visivamente alla tab "Già Lette"
+      });
+      widget.onRefreshHome();
       AppToast.showSuccess(
         context,
         'Tutte Lette 🎉',
         'Tutte le notifiche sono state trasferite in "Già Lette".',
       );
+    } catch (e) {
+      if (mounted) {
+        AppToast.showError(
+          context,
+          'Errore Notifiche',
+          e.toString().replaceAll('Exception: ', ''),
+        );
+      }
     }
   }
 
   Future<void> _eliminaSingolaNotifica(String notificaId) async {
-    await _apiService.eliminaNotifica(notificaId);
-    if (mounted) {
-      setState(() {
-        _notifiche.removeWhere((n) => (n['id'] ?? n['notificaId']) == notificaId);
-        _selectedNotificationIds.remove(notificaId);
-        if (_selectedNotificationIds.isEmpty) {
-          _isSelectionMode = false;
-        }
-      });
-      AppToast.showInfo(context, 'Eliminata', 'Notifica rimossa con successo.');
+    try {
+      await _apiService.eliminaNotifica(notificaId);
+      if (mounted) {
+        setState(() {
+          _notifiche.removeWhere((n) => (n['id'] ?? n['notificaId']) == notificaId);
+          _selectedNotificationIds.remove(notificaId);
+          if (_selectedNotificationIds.isEmpty) {
+            _isSelectionMode = false;
+          }
+        });
+        AppToast.showInfo(context, 'Eliminata', 'Notifica rimossa con successo.');
+      }
+      widget.onRefreshHome();
+    } catch (e) {
+      if (mounted) {
+        AppToast.showError(
+          context,
+          'Errore Eliminazione',
+          e.toString().replaceAll('Exception: ', ''),
+        );
+      }
     }
-    widget.onRefreshHome();
   }
 
   void _toggleSelection(String notId) {
@@ -319,15 +347,24 @@ class _NotificationsModalState extends State<NotificationsModal> {
             onPressed: () async {
               Navigator.pop(dCtx);
               final idsToDelete = _selectedNotificationIds.toList();
-              setState(() {
-                _notifiche.removeWhere((n) => idsToDelete.contains((n['id'] ?? n['notificaId']).toString()));
-                _selectedNotificationIds.clear();
-                _isSelectionMode = false;
-              });
-              await _apiService.eliminaNotificheMultiple(idsToDelete);
-              widget.onRefreshHome();
-              if (mounted) {
+              try {
+                await _apiService.eliminaNotificheMultiple(idsToDelete);
+                if (!mounted) return;
+                setState(() {
+                  _notifiche.removeWhere((n) => idsToDelete.contains((n['id'] ?? n['notificaId']).toString()));
+                  _selectedNotificationIds.clear();
+                  _isSelectionMode = false;
+                });
+                widget.onRefreshHome();
                 AppToast.showSuccess(context, 'Eliminate', '$count ${count == 1 ? "notifica rimossa" : "notifiche rimosse"}.');
+              } catch (e) {
+                if (mounted) {
+                  AppToast.showError(
+                    context,
+                    'Errore Eliminazione',
+                    e.toString().replaceAll('Exception: ', ''),
+                  );
+                }
               }
             },
             child: Text('Elimina ($count)', style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -381,23 +418,32 @@ class _NotificationsModalState extends State<NotificationsModal> {
 
               final idsToRemove = currentList.map((n) => (n['id'] ?? n['notificaId'] ?? '').toString()).where((id) => id.isNotEmpty).toList();
 
-              setState(() {
-                _notifiche.removeWhere((n) => idsToRemove.contains((n['id'] ?? n['notificaId']).toString()));
-                _selectedNotificationIds.removeAll(idsToRemove);
-                if (_selectedNotificationIds.isEmpty) {
-                  _isSelectionMode = false;
+              try {
+                if (isTabLette) {
+                  await _apiService.eliminaTutteNotifiche(destinatario: nick, soloLette: true);
+                } else {
+                  await _apiService.eliminaNotificheMultiple(idsToRemove);
                 }
-              });
 
-              if (isTabLette) {
-                await _apiService.eliminaTutteNotifiche(destinatario: nick, soloLette: true);
-              } else {
-                await _apiService.eliminaNotificheMultiple(idsToRemove);
-              }
+                if (!mounted) return;
+                setState(() {
+                  _notifiche.removeWhere((n) => idsToRemove.contains((n['id'] ?? n['notificaId']).toString()));
+                  _selectedNotificationIds.removeAll(idsToRemove);
+                  if (_selectedNotificationIds.isEmpty) {
+                    _isSelectionMode = false;
+                  }
+                });
 
-              widget.onRefreshHome();
-              if (mounted) {
+                widget.onRefreshHome();
                 AppToast.showSuccess(context, 'Sezione Svuotata', 'Tutte le notifiche in "$labelSezione" sono state rimosse.');
+              } catch (e) {
+                if (mounted) {
+                  AppToast.showError(
+                    context,
+                    'Errore Eliminazione',
+                    e.toString().replaceAll('Exception: ', ''),
+                  );
+                }
               }
             },
             child: Text('Svuota Tutte', style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold)),

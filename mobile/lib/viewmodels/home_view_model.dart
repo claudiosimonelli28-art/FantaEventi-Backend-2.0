@@ -294,13 +294,11 @@ class HomeViewModel extends BaseViewModel {
 
   // --- AZIONI SUI DATI ---
   Future<void> eliminaEvento(String eventoId, String nick) async {
-    // Aggiornamento ISTANTANEO in-memory (zero latenza UI)
+    await _apiService.eliminaEvento(eventoId, nick);
     _eventi = _eventi.where((e) => e.id != eventoId).toList();
     _bonusMalusList = _bonusMalusList.where((b) => b.eventoId != eventoId && b.id != eventoId).toList();
     _votazioniList = _votazioniList.where((v) => v.bonusMalus?.eventoId != eventoId && v.id != eventoId).toList();
     notifyListeners();
-
-    await _apiService.eliminaEvento(eventoId, nick);
   }
 
   Future<void> partecipaAdEvento(String eventoId, String nick) async {

@@ -221,16 +221,16 @@ class ProfileViewModel extends BaseViewModel {
       if (photo != null) {
         final bytes = await photo.readAsBytes();
         final base64String = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+        await _apiService.aggiornaAvatarUtente(_utente.nickname, base64String);
         _fotoLocaleFile = null;
         _utente = _utente.copyWith(avatarUrl: base64String);
         notifyListeners();
-
-        await _apiService.aggiornaAvatarUtente(_utente.nickname, base64String);
         return true;
       }
       return false;
     } catch (e) {
-      setError('Impossibile scattare o salvare la foto: $e');
+      final cleanMsg = e.toString().replaceAll('Exception: ', '');
+      setError(cleanMsg);
       rethrow;
     }
   }
@@ -248,16 +248,16 @@ class ProfileViewModel extends BaseViewModel {
       if (image != null) {
         final bytes = await image.readAsBytes();
         final base64String = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+        await _apiService.aggiornaAvatarUtente(_utente.nickname, base64String);
         _fotoLocaleFile = null;
         _utente = _utente.copyWith(avatarUrl: base64String);
         notifyListeners();
-
-        await _apiService.aggiornaAvatarUtente(_utente.nickname, base64String);
         return true;
       }
       return false;
     } catch (e) {
-      setError('Impossibile caricare o salvare la foto: $e');
+      final cleanMsg = e.toString().replaceAll('Exception: ', '');
+      setError(cleanMsg);
       rethrow;
     }
   }
@@ -267,14 +267,14 @@ class ProfileViewModel extends BaseViewModel {
     if (cleanUrl.isEmpty) return;
 
     clearError();
-    _fotoLocaleFile = null;
-    _utente = _utente.copyWith(avatarUrl: cleanUrl);
-    notifyListeners();
-
     try {
       await _apiService.aggiornaAvatarUtente(_utente.nickname, cleanUrl);
+      _fotoLocaleFile = null;
+      _utente = _utente.copyWith(avatarUrl: cleanUrl);
+      notifyListeners();
     } catch (e) {
-      setError('Impossibile aggiornare l\'avatar: $e');
+      final cleanMsg = e.toString().replaceAll('Exception: ', '');
+      setError(cleanMsg);
       rethrow;
     }
   }

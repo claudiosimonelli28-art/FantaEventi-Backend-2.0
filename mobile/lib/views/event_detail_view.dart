@@ -2073,7 +2073,15 @@ class _EventDetailViewState extends State<EventDetailView> {
                             );
                           }
                         }
-                      } catch (_) {}
+                      } catch (e) {
+                        if (mounted) {
+                          AppToast.showError(
+                            context,
+                            'Errore Copertina',
+                            e.toString().replaceAll('Exception: ', ''),
+                          );
+                        }
+                      }
                     },
                     icon: const Icon(Icons.camera_alt_rounded, size: 18, color: Color(0xFF0F172A)),
                     label: const Text('SCATTA FOTO'),
@@ -2103,7 +2111,15 @@ class _EventDetailViewState extends State<EventDetailView> {
                             );
                           }
                         }
-                      } catch (_) {}
+                      } catch (e) {
+                        if (mounted) {
+                          AppToast.showError(
+                            context,
+                            'Errore Copertina',
+                            e.toString().replaceAll('Exception: ', ''),
+                          );
+                        }
+                      }
                     },
                     icon: const Icon(Icons.photo_library_rounded, size: 18, color: Colors.white),
                     label: const Text('DALLA GALLERIA'),
@@ -2140,14 +2156,24 @@ class _EventDetailViewState extends State<EventDetailView> {
                     onPressed: () async {
                       Navigator.pop(ctx);
                       final newUrl = item['url']!;
-                      await _viewModel.aggiornaCopertina(newUrl);
-                      widget.onRefresh();
-                      if (mounted) {
-                        AppToast.showSuccess(
-                          context,
-                          'Tema Copertina Applicato ✨',
-                          'Nuovo tema impostato con successo!',
-                        );
+                      try {
+                        await _viewModel.aggiornaCopertina(newUrl);
+                        widget.onRefresh();
+                        if (mounted) {
+                          AppToast.showSuccess(
+                            context,
+                            'Tema Copertina Applicato ✨',
+                            'Nuovo tema impostato con successo!',
+                          );
+                        }
+                      } catch (e) {
+                        if (mounted) {
+                          AppToast.showError(
+                            context,
+                            'Errore Copertina',
+                            e.toString().replaceAll('Exception: ', ''),
+                          );
+                        }
                       }
                     },
                   );
@@ -2516,13 +2542,32 @@ class _EventDetailViewState extends State<EventDetailView> {
                                       );
 
                                       if (conf == true) {
-                                        await _viewModel.annullaAssegnazioneBonus(
-                                          bonusId: bm.id,
-                                          utenteDestinatario: targetNick,
-                                          punti: bm.punti,
-                                        );
-                                        Navigator.pop(ctx);
-                                        widget.onRefresh();
+                                        try {
+                                          await _viewModel.annullaAssegnazioneBonus(
+                                            bonusId: bm.id,
+                                            utenteDestinatario: targetNick,
+                                            punti: bm.punti,
+                                          );
+                                          if (ctx.mounted) {
+                                            Navigator.pop(ctx);
+                                          }
+                                          widget.onRefresh();
+                                          if (mounted) {
+                                            AppToast.showSuccess(
+                                              this.context,
+                                              'Punteggio Stornato ↩️',
+                                              'Assegnazione di "${bm.titolo}" annullata con successo.',
+                                            );
+                                          }
+                                        } catch (e) {
+                                          if (mounted) {
+                                            AppToast.showError(
+                                              this.context,
+                                              'Errore Storno',
+                                              e.toString().replaceAll('Exception: ', ''),
+                                            );
+                                          }
+                                        }
                                       }
                                     },
                                   ),
