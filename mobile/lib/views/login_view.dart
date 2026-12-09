@@ -21,6 +21,8 @@ class _LoginViewState extends State<LoginView> {
 
   final _identifierController = TextEditingController();
   final _loginPasswordController = TextEditingController();
+  String? _loginIdentifierError;
+  String? _loginPasswordError;
 
   // Campi per la Registrazione
   final _nomeController = TextEditingController();
@@ -92,12 +94,27 @@ class _LoginViewState extends State<LoginView> {
 
   // Handle Login Rigoroso con Password
   Future<void> _handleLogin() async {
+    if (_loginIdentifierError != null || _loginPasswordError != null) {
+      setState(() {
+        _loginIdentifierError = null;
+        _loginPasswordError = null;
+      });
+    }
     if (!(_loginFormKey.currentState?.validate() ?? false)) return;
+
+    final enteredIdentifier = _identifierController.text.trim();
+    final enteredPassword = _loginPasswordController.text;
+    if (enteredPassword.isEmpty) {
+      setState(() {
+        _loginPasswordError = 'Inserisci la tua password per accedere';
+      });
+      return;
+    }
 
     try {
       await _viewModel.login(
-        identifier: _identifierController.text.trim(),
-        password: _loginPasswordController.text,
+        identifier: enteredIdentifier,
+        password: enteredPassword,
       );
 
       if (!mounted) return;
@@ -117,7 +134,32 @@ class _LoginViewState extends State<LoginView> {
       _showPasswordSetupModal(e.username, e.email);
     } catch (e) {
       if (!mounted) return;
-      _showError(e.toString());
+      final cleanErr = e.toString().replaceAll('Exception: ', '').trim();
+      final lower = cleanErr.toLowerCase();
+      if (lower.contains('nessun utente trovato') ||
+          lower.contains('utente non trovato') ||
+          lower.contains('non registrat')) {
+        final isEmail = enteredIdentifier.contains('@');
+        final fieldMsg = isEmail
+            ? 'Email sbagliata o non registrata, riprova'
+            : 'Nickname sbagliato, riprova';
+        setState(() {
+          _loginIdentifierError = fieldMsg;
+          _loginPasswordError = null;
+        });
+        _showError(fieldMsg);
+      } else if (lower.contains('password non corretta') ||
+          lower.contains('password errata') ||
+          lower.contains('inserisci la tua password')) {
+        const fieldMsg = 'Password sbagliata, riprova';
+        setState(() {
+          _loginPasswordError = fieldMsg;
+          _loginIdentifierError = null;
+        });
+        _showError(fieldMsg);
+      } else {
+        _showError(cleanErr);
+      }
     }
   }
 
@@ -938,17 +980,41 @@ class _LoginViewState extends State<LoginView> {
                               TextFormField(
                                 controller: _identifierController,
                                 style: const TextStyle(color: Colors.white),
+                                onChanged: (_) {
+                                  if (_loginIdentifierError != null) {
+                                    setState(() => _loginIdentifierError = null);
+                                  }
+                                },
                                 decoration: InputDecoration(
                                   labelText: 'Nickname o Email',
                                   hintText: 'Es. mario_rossi oppure utente@email.it',
                                   hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
                                   labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                                  prefixIcon: const Icon(Icons.person_outline, color: Color(0xFFFACC15)),
+                                  prefixIcon: Icon(
+                                    Icons.person_outline,
+                                    color: _loginIdentifierError != null
+                                        ? const Color(0xFFEF4444)
+                                        : const Color(0xFFFACC15),
+                                  ),
+                                  errorText: _loginIdentifierError,
+                                  errorStyle: GoogleFonts.inter(
+                                    color: const Color(0xFFF87171),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                   filled: true,
                                   fillColor: const Color(0xFF0F172A),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide.none,
+                                  ),
+                                  errorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
+                                  ),
+                                  focusedErrorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.8),
                                   ),
                                 ),
                                 validator: (val) {
@@ -964,12 +1030,22 @@ class _LoginViewState extends State<LoginView> {
                                 controller: _loginPasswordController,
                                 obscureText: _viewModel.obscureLoginPassword,
                                 style: const TextStyle(color: Colors.white),
+                                onChanged: (_) {
+                                  if (_loginPasswordError != null) {
+                                    setState(() => _loginPasswordError = null);
+                                  }
+                                },
                                 decoration: InputDecoration(
                                   labelText: 'Password',
                                   hintText: 'Inserisci la tua password',
                                   hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
                                   labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                                  prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFFFACC15)),
+                                  prefixIcon: Icon(
+                                    Icons.lock_outline,
+                                    color: _loginPasswordError != null
+                                        ? const Color(0xFFEF4444)
+                                        : const Color(0xFFFACC15),
+                                  ),
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _viewModel.obscureLoginPassword ? Icons.visibility_off : Icons.visibility,
@@ -977,11 +1053,25 @@ class _LoginViewState extends State<LoginView> {
                                     ),
                                     onPressed: _viewModel.toggleObscureLoginPassword,
                                   ),
+                                  errorText: _loginPasswordError,
+                                  errorStyle: GoogleFonts.inter(
+                                    color: const Color(0xFFF87171),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                   filled: true,
                                   fillColor: const Color(0xFF0F172A),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide.none,
+                                  ),
+                                  errorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
+                                  ),
+                                  focusedErrorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.8),
                                   ),
                                 ),
                               ),

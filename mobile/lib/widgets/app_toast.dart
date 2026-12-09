@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -170,18 +171,33 @@ class AppToast {
       ),
     );
 
-    // Mostra sempre sul root Overlay così il banner appare in primo piano anche sopra BottomSheet e Dialoghi aperti
+    // Mostra sempre sul root Overlay sopra BottomSheet, Dialoghi e SOPRA la tastiera aperta (viewInsets.bottom)
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay != null) {
       _dismissActiveOverlay();
-      final bottomInset = MediaQuery.maybeOf(context)?.padding.bottom ?? 16.0;
       final entry = OverlayEntry(
-        builder: (ctx) => Positioned(
-          left: 16,
-          right: 16,
-          bottom: bottomInset + 16,
-          child: SafeArea(
-            top: false,
+        builder: (ctx) {
+          final mq = MediaQuery.maybeOf(ctx);
+          final view = View.maybeOf(ctx);
+          final viewData = view != null ? MediaQueryData.fromView(view) : null;
+          final double keyboardHeight = math.max(
+            mq?.viewInsets.bottom ?? 0.0,
+            viewData?.viewInsets.bottom ?? 0.0,
+          );
+          final double safeBottom = math.max(
+            mq?.padding.bottom ?? 0.0,
+            viewData?.padding.bottom ?? 0.0,
+          );
+          final double bottomOffset = keyboardHeight > 0
+              ? (keyboardHeight + 12.0)
+              : (safeBottom + 16.0);
+
+          return AnimatedPositioned(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            left: 16,
+            right: 16,
+            bottom: bottomOffset,
             child: Material(
               color: Colors.transparent,
               child: GestureDetector(
@@ -189,8 +205,8 @@ class AppToast {
                 child: toastCard,
               ),
             ),
-          ),
-        ),
+          );
+        },
       );
       _activeOverlayEntry = entry;
       overlay.insert(entry);
