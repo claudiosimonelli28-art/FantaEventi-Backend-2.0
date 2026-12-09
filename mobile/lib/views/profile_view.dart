@@ -7,7 +7,6 @@ import '../models/utente.dart';
 import '../services/api_service.dart';
 import '../services/push_notification_service.dart';
 import '../widgets/avatar_helper.dart';
-import '../widgets/founder_badge.dart';
 import '../widgets/vip_badge.dart';
 import 'login_view.dart';
 import '../viewmodels/profile_view_model.dart';
@@ -18,7 +17,6 @@ import '../widgets/context_info_modal.dart';
 import '../widgets/fanta_store_widgets.dart';
 import '../widgets/no_ads_vip_modal.dart';
 import '../services/admob_service.dart';
-import 'fanta_store_modal.dart';
 
 class ProfileView extends StatefulWidget {
   final bool openModerationOnStart;
@@ -33,23 +31,6 @@ class _ProfileViewState extends State<ProfileView> {
   final ProfileViewModel _viewModel = ProfileViewModel();
   final _codiceAmicoInputController = TextEditingController();
   bool _isLoggingOut = false;
-
-  Future<void> _apriFantaStore({int initialTab = 0}) async {
-    await FantaStoreModal.mostra(
-      context,
-      initialTabIndex: initialTab,
-      onProfileUpdated: () {
-        if (mounted) {
-          _viewModel.sincronizzaUtenteDaMemoria();
-          setState(() {});
-        }
-      },
-    );
-    if (mounted) {
-      _viewModel.sincronizzaUtenteDaMemoria();
-      setState(() {});
-    }
-  }
 
   Future<void> _eseguiLogout([BuildContext? modalContext]) async {
     if (_isLoggingOut) return;
@@ -504,7 +485,6 @@ class _ProfileViewState extends State<ProfileView> {
                               final points = amicoUtente?.puntiTotali ?? 0;
                               final level = amicoUtente?.livello ?? 1;
                               final bool isAmicoVip = VipBadge.isVip(amicoUtente);
-                              final bool isAmicoFounder = FounderBadge.isFounder(resolvedNick) || FounderBadge.isFounder(rawAmico);
 
                               return Container(
                                 margin: const EdgeInsets.only(bottom: 10),
@@ -559,25 +539,14 @@ class _ProfileViewState extends State<ProfileView> {
                                               child: Column(
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
-                                                  Wrap(
-                                                    crossAxisAlignment: WrapCrossAlignment.center,
-                                                    spacing: 6,
-                                                    runSpacing: 4,
-                                                    children: [
-                                                      Text(
-                                                        displayName,
-                                                        overflow: TextOverflow.ellipsis,
-                                                        style: GoogleFonts.poppins(
-                                                          fontWeight: FontWeight.bold,
-                                                          fontSize: 14,
-                                                          color: Colors.white,
-                                                        ),
-                                                      ),
-                                                      if (isAmicoVip)
-                                                        const VipBadge(isLarge: false),
-                                                      if (isAmicoFounder)
-                                                        FounderBadge(nickname: resolvedNick, isLarge: false),
-                                                    ],
+                                                  Text(
+                                                    displayName,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: GoogleFonts.poppins(
+                                                      fontWeight: FontWeight.bold,
+                                                      fontSize: 14,
+                                                      color: Colors.white,
+                                                    ),
                                                   ),
                                                   if (amicoUtente?.targhettaEquipaggiata.isNotEmpty == true) ...[
                                                     const SizedBox(height: 3),
@@ -739,7 +708,6 @@ class _ProfileViewState extends State<ProfileView> {
             final List<Map<String, dynamic>> vittorie = amico?.badgeVincitore ?? const [];
             final int numBadge = amico?.badgeList.length ?? 0;
             final bool isVip = VipBadge.isVip(amico);
-            final bool isFounder = FounderBadge.isFounder(resolvedNick);
             final String rankLabel = ProfileViewModel.calcolaRankTitle(livello);
 
             final int cCampione = amico?.countCampione ?? vittorie.length;
@@ -871,10 +839,6 @@ class _ProfileViewState extends State<ProfileView> {
                         const SizedBox(height: 6),
                         UserTarghettaPill(targhettaId: amico!.targhettaEquipaggiata),
                       ],
-                      if (isFounder)
-                        FounderBadge(nickname: resolvedNick, isLarge: true),
-                      if (isVip)
-                        const VipBadge(isLarge: true),
                       const SizedBox(height: 4),
                       Text(
                         rankLabel,
@@ -1986,21 +1950,12 @@ class _ProfileViewState extends State<ProfileView> {
                       const SizedBox(height: 6),
                       UserTarghettaPill(targhettaId: utente.targhettaEquipaggiata),
                     ],
-                    if (FounderBadge.isFounder(utente.nickname)) ...[
-                      FounderBadge(nickname: utente.nickname, isLarge: true),
-                    ],
-                    if (VipBadge.isVip(utente)) ...[
-                      const VipBadge(isLarge: true),
-                    ],
                     const SizedBox(height: 8),
-                    GestureDetector(
-                      onTap: () => _apriFantaStore(initialTab: 0),
-                      child: FantaSpicciBadge(
-                        amount: utente.fantaSpicci,
-                        showLabel: true,
-                        fontSize: 13,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                      ),
+                    FantaSpicciBadge(
+                      amount: utente.fantaSpicci,
+                      showLabel: true,
+                      fontSize: 13,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -2226,127 +2181,6 @@ class _ProfileViewState extends State<ProfileView> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // CARD FANTASTORE & IL MIO ARMADIETTO (Posizionata dedicata nel corpo profilo, lontana dai tasti info e Area Riservata)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF1E293B), Color(0xFF1E1B4B)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: const Color(0xFFFACC15).withValues(alpha: 0.55),
-                    width: 1.3,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF9333EA).withValues(alpha: 0.14),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFACC15).withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.5)),
-                          ),
-                          child: const CenteredEmoji('🛍️', fontSize: 19),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Personalizza il tuo Profilo',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              Text(
-                                'Accessori, cornici e targhette visibili a tutti (${utente.rewardedAdsToday}/5 video oggi)',
-                                style: GoogleFonts.inter(
-                                  fontSize: 11,
-                                  color: const Color(0xFFCBD5E1),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        FantaSpicciBadge(amount: utente.fantaSpicci, fontSize: 12),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () => _apriFantaStore(initialTab: 0),
-                            icon: const CenteredEmoji('🛍️', fontSize: 15),
-                            label: Text(
-                              'NEGOZIO',
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 12.5,
-                              ),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFACC15),
-                              foregroundColor: const Color(0xFF0F172A),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              elevation: 3,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => _apriFantaStore(initialTab: 1),
-                            icon: const CenteredEmoji('🎒', fontSize: 15),
-                            label: Text(
-                              'IL MIO ARMADIETTO',
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11.5,
-                                color: Colors.white,
-                              ),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0F172A).withValues(alpha: 0.7),
-                              side: const BorderSide(color: Color(0xFFC084FC), width: 1.3),
-                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
 
               // CARD ABBONAMENTO VIP NO-ADS
               InkWell(

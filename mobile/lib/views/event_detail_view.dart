@@ -1148,24 +1148,14 @@ class _EventDetailViewState extends State<EventDetailView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    nick,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                                if (VipBadge.isVip(_viewModel.getUtenteInMemoria(nick))) ...[
-                                  const SizedBox(width: 6),
-                                  const VipBadge(isLarge: false),
-                                ],
-                              ],
+                            Text(
+                              nick,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                color: Colors.white,
+                              ),
                             ),
                             if (_viewModel.getUtenteInMemoria(nick)?.targhettaEquipaggiata.isNotEmpty == true) ...[
                               const SizedBox(height: 2),
@@ -2245,18 +2235,9 @@ class _EventDetailViewState extends State<EventDetailView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Wrap(
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 8,
-                              runSpacing: 4,
-                              children: [
-                                Text(
-                                  'Storico Bonus: $targetNick',
-                                  style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
-                                ),
-                                if (VipBadge.isVip(memUser))
-                                  const VipBadge(isLarge: false),
-                              ],
+                            Text(
+                              'Storico Bonus: $targetNick',
+                              style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
                             ),
                             if (memUser?.targhettaEquipaggiata.isNotEmpty == true) ...[
                               const SizedBox(height: 4),

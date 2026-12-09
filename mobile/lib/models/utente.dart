@@ -113,6 +113,7 @@ class Utente {
   final String accessorioEquipaggiato;
   final String corniceEquipaggiata;
   final String targhettaEquipaggiata;
+  final bool isStoreTesterActive;
 
   Utente({
     required this.id,
@@ -149,6 +150,7 @@ class Utente {
     this.accessorioEquipaggiato = '',
     this.corniceEquipaggiata = '',
     this.targhettaEquipaggiata = '',
+    this.isStoreTesterActive = false,
   }) : nickname = (nickname != null && nickname.isNotEmpty) ? nickname : (nome.isNotEmpty ? nome : 'Utente');
 
   String get username => nickname;
@@ -269,6 +271,7 @@ class Utente {
       accessorioEquipaggiato: (json['accessorioEquipaggiato'] ?? '').toString().trim(),
       corniceEquipaggiata: (json['corniceEquipaggiata'] ?? '').toString().trim(),
       targhettaEquipaggiata: (json['targhettaEquipaggiata'] ?? '').toString().trim(),
+      isStoreTesterActive: json['isStoreTesterActive'] == true,
     );
   }
 
@@ -309,6 +312,7 @@ class Utente {
       'accessorioEquipaggiato': accessorioEquipaggiato,
       'corniceEquipaggiata': corniceEquipaggiata,
       'targhettaEquipaggiata': targhettaEquipaggiata,
+      'isStoreTesterActive': isStoreTesterActive,
     };
   }
 
@@ -347,6 +351,7 @@ class Utente {
     String? accessorioEquipaggiato,
     String? corniceEquipaggiata,
     String? targhettaEquipaggiata,
+    bool? isStoreTesterActive,
   }) {
     return Utente(
       id: id ?? this.id,
@@ -383,6 +388,7 @@ class Utente {
       accessorioEquipaggiato: accessorioEquipaggiato ?? this.accessorioEquipaggiato,
       corniceEquipaggiata: corniceEquipaggiata ?? this.corniceEquipaggiata,
       targhettaEquipaggiata: targhettaEquipaggiata ?? this.targhettaEquipaggiata,
+      isStoreTesterActive: isStoreTesterActive ?? this.isStoreTesterActive,
     );
   }
 }

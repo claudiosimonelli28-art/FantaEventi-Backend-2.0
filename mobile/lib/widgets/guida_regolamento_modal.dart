@@ -467,16 +467,16 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
               '• 👑 Abbonamento VIP (2,49 €/mese): Zero pubblicità + 250 FantaSpicci accreditati ogni mese + Set VIP esclusivo!',
         ),
         _buildInfoItem(
-          icon: '🛍️',
-          title: 'FantaStore & Sblocco a Livelli',
+          icon: '🏪',
+          title: 'Negozio & Sblocco a Livelli',
           description:
-              'Nel Negozio del tuo Profilo trovi oltre 45 oggetti tra Accessori sopra la foto (corone, fiocchi, aureola, corna...), Cornici luminose e Targhette sotto il nome. Gli oggetti più rari si sbloccano salendo di Livello XP giocando gli eventi!',
+              'Tocca il pulsante oro con il Carrello in basso a sinistra nella Home e apri il "🏪 Negozio": trovi oltre 45 oggetti tra Accessori sopra la foto (corone, fiocchi, aureola, corna...), Cornici luminose e Targhette sotto il nome. Gli oggetti più rari si sbloccano salendo di Livello XP!',
         ),
         _buildInfoItem(
           icon: '🎒',
           title: 'Il Mio Armadietto (Visibile a Tutti!)',
           description:
-              'Ogni acquisto confermato è definitivo e resta per sempre nel tuo Armadietto: puoi indossare insieme 1 Accessorio + 1 Cornice + 1 Targhetta, cambiarli o toglierli quando vuoi. Tutti i giocatori vedranno il tuo look in Classifica Live, sul Podio e nella Lista Amici!',
+              'Ogni acquisto confermato è definitivo e va subito nel tuo "🎒 Armadietto" (sempre dal pulsante Carrello nella Home): puoi indossare insieme 1 Accessorio + 1 Cornice + 1 sola Targhetta sotto il nickname, cambiarli o toglierli quando vuoi. Tutti vedranno il tuo look in Classifica Live, sul Podio e nella Lista Amici!',
         ),
       ],
     );

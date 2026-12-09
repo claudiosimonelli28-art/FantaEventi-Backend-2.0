@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../models/fanta_store_catalog.dart';
 import '../models/utente.dart';
 import 'avatar_helper.dart';
+import 'founder_badge.dart';
+import 'vip_badge.dart';
 
 /// Badge compatto per mostrare un importo di FantaSpicci 🪙
 class FantaSpicciBadge extends StatelessWidget {
@@ -66,10 +68,24 @@ class UserTarghettaPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (targhettaId == null || targhettaId!.trim().isEmpty) {
+    final cleanId = (targhettaId ?? '').trim();
+    if (cleanId.isEmpty) {
       return const SizedBox.shrink();
     }
-    final item = FantaStoreCatalog.byId[targhettaId!.trim()];
+    if (cleanId == 'tag_founder_cloud') {
+      return FounderBadge(nickname: 'Cloud', isLarge: !compact);
+    }
+    if (cleanId == 'tag_cofounder_ziogab') {
+      return FounderBadge(nickname: 'ziogab', isLarge: !compact);
+    }
+    if (cleanId == 'tag_cofounder_ale04') {
+      return FounderBadge(nickname: 'ale04', isLarge: !compact);
+    }
+    if (cleanId == 'tag_vip_club') {
+      return VipBadge(isLarge: !compact);
+    }
+
+    final item = FantaStoreCatalog.byId[cleanId];
     if (item == null || item.categoria != FantaStoreCategory.targhetta) {
       return const SizedBox.shrink();
     }

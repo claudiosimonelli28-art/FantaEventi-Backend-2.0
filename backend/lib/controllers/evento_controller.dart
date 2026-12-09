@@ -457,23 +457,30 @@ class EventoController {
                         ? ((uDoc['dailyPodiumFsCount'] as num?)?.toInt() ?? 0)
                         : 0;
                     if (curPodCount < 2) {
-                      final int curFs = (uDoc['fantaSpicci'] as num?)?.toInt() ?? 0;
-                      final int newFs = (curFs < 0 ? 0 : curFs) + premioFs;
+                      final int curRealFs = Utente.extractRealFantaSpicciFromMap(uDoc);
+                      final int newRealFs = curRealFs + premioFs;
                       final int newPodCount = curPodCount + 1;
                       final List<dynamic> curStorico = List.from(uDoc['storicoVoti'] ?? []);
                       curStorico.insert(
                         0,
                         '[$todayPodStr $timeStr] 🪙 Premio Podio "$evTitolo" ($medaglia posto: +$premioFs FantaSpicci)',
                       );
+                      var podMod = modify
+                          .set('fantaSpicciReali', newRealFs)
+                          .set('fantaSpicci', newRealFs)
+                          .set('dailyPodiumFsDate', todayPodStr)
+                          .set('dailyPodiumFsCount', newPodCount)
+                          .set('storicoVoti', curStorico);
+                      if (uDoc['isStoreTesterActive'] == true) {
+                        final curTesterFs = (uDoc['testerFantaSpicci'] as num?)?.toInt() ?? 500;
+                        podMod = podMod.set('testerFantaSpicci', (curTesterFs < 0 ? 0 : curTesterFs) + premioFs);
+                      }
                       await DbService.instance.utentiCollection.update(
                         where.id(uDoc['_id'] as ObjectId),
-                        modify
-                            .set('fantaSpicci', newFs)
-                            .set('dailyPodiumFsDate', todayPodStr)
-                            .set('dailyPodiumFsCount', newPodCount)
-                            .set('storicoVoti', curStorico),
+                        podMod,
                       );
-                      uDoc['fantaSpicci'] = newFs;
+                      uDoc['fantaSpicciReali'] = newRealFs;
+                      uDoc['fantaSpicci'] = newRealFs;
                       uDoc['dailyPodiumFsDate'] = todayPodStr;
                       uDoc['dailyPodiumFsCount'] = newPodCount;
                       uDoc['storicoVoti'] = curStorico;

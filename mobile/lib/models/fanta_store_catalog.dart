@@ -6,6 +6,35 @@ enum FantaStoreCategory {
   targhetta,
 }
 
+class TesterHelper {
+  static String normalize(String? nickname) =>
+      (nickname ?? '').replaceAll(' ', '').trim().toLowerCase();
+
+  /// Restituisce true ESCLUSIVAMENTE per Cloud e Zio Gab (MAI per Ale04 o altri)
+  static bool isOfficialTester(String? nickname) {
+    final clean = normalize(nickname);
+    return clean == 'cloud' ||
+        clean == 'claudio' ||
+        clean == 'claude' ||
+        clean == 'ziogab';
+  }
+
+  /// Restituisce l'ID della targhetta esclusiva Fondatore/Co-Fondatore per Cloud, Zio Gab e Ale04
+  static String? founderTagIdForNickname(String? nickname) {
+    final clean = normalize(nickname);
+    if (clean == 'cloud' || clean == 'claudio' || clean == 'claude') {
+      return 'tag_founder_cloud';
+    }
+    if (clean == 'ziogab') {
+      return 'tag_cofounder_ziogab';
+    }
+    if (clean == 'ale04') {
+      return 'tag_cofounder_ale04';
+    }
+    return null;
+  }
+}
+
 class FantaStoreItem {
   final String id;
   final FantaStoreCategory categoria;
@@ -14,6 +43,7 @@ class FantaStoreItem {
   final int prezzo;
   final int livelloRichiesto;
   final bool vipOnly;
+  final bool founderOnly;
   final Color primaryColor;
   final Color secondaryColor;
   final String emojiPreview;
@@ -29,6 +59,7 @@ class FantaStoreItem {
     required this.secondaryColor,
     required this.emojiPreview,
     this.vipOnly = false,
+    this.founderOnly = false,
   });
 
   String get categoriaWire {
@@ -43,6 +74,7 @@ class FantaStoreItem {
   }
 
   String get rarLabel {
+    if (founderOnly) return 'ESCLUSIVA FONDATORE';
     if (vipOnly) return 'ESCLUSIVA VIP';
     if (livelloRichiesto >= 8) return 'LEGGENDARIO';
     if (livelloRichiesto >= 5) return 'EPICO';
@@ -51,6 +83,7 @@ class FantaStoreItem {
   }
 
   Color get rarColor {
+    if (founderOnly) return const Color(0xFFC084FC);
     if (vipOnly) return const Color(0xFFFACC15);
     if (livelloRichiesto >= 8) return const Color(0xFFF43F5E);
     if (livelloRichiesto >= 5) return const Color(0xFFA855F7);
@@ -582,14 +615,50 @@ class FantaStoreCatalog {
     FantaStoreItem(
       id: 'tag_vip_club',
       categoria: FantaStoreCategory.targhetta,
-      nome: '💎 VIP Club',
-      descrizione: 'Targhetta esclusiva riservata ai membri FantaEventi VIP.',
+      nome: '⭐ VIP • CLUB SUPPORTER',
+      descrizione: 'Targhetta dorata animata sbloccata automaticamente nell\'Armadietto con l\'abbonamento VIP No-Ads.',
       prezzo: 0,
       livelloRichiesto: 1,
       vipOnly: true,
       primaryColor: Color(0xFFFACC15),
-      secondaryColor: Color(0xFF38BDF8),
-      emojiPreview: '💎',
+      secondaryColor: Color(0xFFD97706),
+      emojiPreview: '⭐',
+    ),
+    FantaStoreItem(
+      id: 'tag_founder_cloud',
+      categoria: FantaStoreCategory.targhetta,
+      nome: '👑 FONDATORE • MASTERMIND',
+      descrizione: 'Targhetta leggendaria esclusiva dell\'Ideatore & Creatore di FantaEventi.',
+      prezzo: 0,
+      livelloRichiesto: 1,
+      founderOnly: true,
+      primaryColor: Color(0xFFFACC15),
+      secondaryColor: Color(0xFF9333EA),
+      emojiPreview: '👑',
+    ),
+    FantaStoreItem(
+      id: 'tag_cofounder_ziogab',
+      categoria: FantaStoreCategory.targhetta,
+      nome: '🛡️ CO-FONDATORE • PILASTRO',
+      descrizione: 'Targhetta leggendaria esclusiva Co-Fondatore — Colonna Portante & Stratega.',
+      prezzo: 0,
+      livelloRichiesto: 1,
+      founderOnly: true,
+      primaryColor: Color(0xFFFB923C),
+      secondaryColor: Color(0xFFCA8A04),
+      emojiPreview: '🛡️',
+    ),
+    FantaStoreItem(
+      id: 'tag_cofounder_ale04',
+      categoria: FantaStoreCategory.targhetta,
+      nome: '🚀 CO-FONDATORE • PIONIERE',
+      descrizione: 'Targhetta leggendaria esclusiva Co-Fondatore — Pioniere & Game Master Storico.',
+      prezzo: 0,
+      livelloRichiesto: 1,
+      founderOnly: true,
+      primaryColor: Color(0xFF38BDF8),
+      secondaryColor: Color(0xFF4338CA),
+      emojiPreview: '🚀',
     ),
   ];
 
@@ -597,6 +666,11 @@ class FantaStoreCatalog {
     for (final item in all) item.id: item,
   };
 
+  /// Tutti gli oggetti di una categoria (inclusi VIP e Fondatore, per l'Armadietto)
   static List<FantaStoreItem> byCategory(FantaStoreCategory cat) =>
       all.where((e) => e.categoria == cat).toList();
+
+  /// Solo gli oggetti acquistabili con FantaSpicci nel Negozio (tutti con prezzo reale > 0 FS)
+  static List<FantaStoreItem> storeByCategory(FantaStoreCategory cat) =>
+      all.where((e) => e.categoria == cat && !e.founderOnly && !e.vipOnly).toList();
 }

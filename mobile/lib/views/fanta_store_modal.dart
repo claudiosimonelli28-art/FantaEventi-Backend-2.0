@@ -7,23 +7,26 @@ import '../services/api_service.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/avatar_helper.dart';
 import '../widgets/fanta_store_widgets.dart';
-import '../widgets/founder_badge.dart';
 import '../widgets/no_ads_vip_modal.dart';
-import '../widgets/vip_badge.dart';
+
+enum FantaModalMode {
+  negozio,
+  armadietto,
+}
 
 class FantaStoreModal extends StatefulWidget {
-  final int initialTabIndex; // 0 = Negozio, 1 = Il Mio Armadietto
+  final FantaModalMode mode;
   final VoidCallback? onProfileUpdated;
 
   const FantaStoreModal({
     super.key,
-    this.initialTabIndex = 0,
+    this.mode = FantaModalMode.negozio,
     this.onProfileUpdated,
   });
 
   static Future<void> mostra(
     BuildContext context, {
-    int initialTabIndex = 0,
+    FantaModalMode mode = FantaModalMode.negozio,
     VoidCallback? onProfileUpdated,
   }) async {
     await showModalBottomSheet<void>(
@@ -32,7 +35,7 @@ class FantaStoreModal extends StatefulWidget {
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black87,
       builder: (_) => FantaStoreModal(
-        initialTabIndex: initialTabIndex,
+        mode: mode,
         onProfileUpdated: onProfileUpdated,
       ),
     );
@@ -45,24 +48,22 @@ class FantaStoreModal extends StatefulWidget {
 class _FantaStoreModalState extends State<FantaStoreModal> {
   final ApiService _apiService = ApiService();
 
-  late int _selectedSectionTab; // 0 = Negozio, 1 = Armadietto
   FantaStoreCategory _selectedCategory = FantaStoreCategory.accessorio;
-
   String? _previewItemId;
   bool _isBusy = false;
   bool _isLoadingVideo = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _selectedSectionTab = widget.initialTabIndex.clamp(0, 1);
-  }
-
+  bool get _isNegozio => widget.mode == FantaModalMode.negozio;
   Utente get _utente => _apiService.currentUser ?? _apiService.getCurrentUser();
-  bool get _isTesterCloud => FounderBadge.isFounder(_utente.nickname);
+  bool get _isOfficialTester => TesterHelper.isOfficialTester(_utente.nickname);
 
   bool _possiedeOggetto(FantaStoreItem item, Utente u) {
-    if (item.vipOnly && (u.isNoAds || _isTesterCloud)) return true;
+    if (item.founderOnly) {
+      return TesterHelper.founderTagIdForNickname(u.nickname) == item.id;
+    }
+    if (item.vipOnly) {
+      return u.isNoAds;
+    }
     return u.inventarioStore.contains(item.id);
   }
 
@@ -126,38 +127,32 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
   Future<void> _confermaEdAcquista(FantaStoreItem item) async {
     if (_isBusy) return;
     final u = _utente;
+    final bool testerActive = _isOfficialTester && u.isStoreTesterActive;
 
-    if (!_isTesterCloud) {
-      if (item.vipOnly && !u.isNoAds) {
-        await NoAdsVipModal.mostra(context);
-        if (mounted) {
-          setState(() {});
-          widget.onProfileUpdated?.call();
-        }
-        return;
-      }
-      if (u.livello < item.livelloRichiesto) {
-        AppToast.showInfo(
-          context,
-          '🔒 Oggetto Bloccato (Livello ${item.livelloRichiesto})',
-          'Si sblocca al Livello ${item.livelloRichiesto}! Gioca eventi e vota regole con gli amici per salire di livello.',
-          const Duration(seconds: 4),
-        );
-        return;
-      }
-      if (u.fantaSpicci < item.prezzo) {
-        final mancanti = item.prezzo - u.fantaSpicci;
-        AppToast.showWarning(
-          context,
-          'FantaSpicci insufficienti 🪙',
-          'Ti mancano $mancanti FantaSpicci! Guarda uno spot video qui sopra o conquista il podio negli eventi.',
-          const Duration(seconds: 4),
-        );
-        return;
-      }
+    if (!testerActive && u.livello < item.livelloRichiesto) {
+      AppToast.showInfo(
+        context,
+        '🔒 Oggetto Bloccato (Livello ${item.livelloRichiesto})',
+        'Si sblocca al Livello ${item.livelloRichiesto}! Gioca eventi e vota regole con gli amici per salire di livello.',
+        const Duration(seconds: 4),
+      );
+      return;
     }
 
-    final int costoEffettivo = _isTesterCloud ? 0 : item.prezzo;
+    if (u.fantaSpicci < item.prezzo) {
+      final mancanti = item.prezzo - u.fantaSpicci;
+      AppToast.showWarning(
+        context,
+        'FantaSpicci insufficienti 🪙',
+        testerActive
+            ? 'Ti mancano $mancanti FantaSpicci di test! Usa il tasto "🪙 +500 FS" nel pannello Tester qui sopra.'
+            : 'Ti mancano $mancanti FantaSpicci! Guarda uno spot video qui sopra o conquista il podio negli eventi.',
+        const Duration(seconds: 4),
+      );
+      return;
+    }
+
+    final int costoEffettivo = item.prezzo;
     final int saldoDopo = (u.fantaSpicci - costoEffettivo) < 0 ? 0 : (u.fantaSpicci - costoEffettivo);
 
     final bool? confermato = await showDialog<bool>(
@@ -170,7 +165,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         ),
         title: Row(
           children: [
-            const CenteredEmoji('🛍️', fontSize: 22),
+            const CenteredEmoji('🏪', fontSize: 22),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -220,9 +215,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Costo:', style: GoogleFonts.inter(color: const Color(0xFFCBD5E1), fontSize: 13)),
+                Text('Prezzo:', style: GoogleFonts.inter(color: const Color(0xFFCBD5E1), fontSize: 13)),
                 Text(
-                  _isTesterCloud ? '0 FS (Tester Cloud)' : '🪙 ${item.prezzo} FantaSpicci',
+                  '🪙 ${item.prezzo} FantaSpicci',
                   style: GoogleFonts.poppins(
                     color: const Color(0xFFFACC15),
                     fontWeight: FontWeight.w800,
@@ -255,7 +250,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
               ),
               child: Text(
-                '⚠️ L\'acquisto è definitivo e non può essere annullato. L\'oggetto resterà per sempre nel tuo Armadietto!',
+                '⚠️ L\'acquisto è definitivo e non può essere annullato. Dopo la conferma troverai "${item.nome}" nel tuo Armadietto per indossarlo quando vuoi!',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   color: const Color(0xFFFDE68A),
@@ -282,7 +277,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: Text(
-              'CONFERMA E INDOSSA',
+              'CONFERMA ACQUISTO',
               style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12.5),
             ),
           ),
@@ -294,7 +289,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
 
     setState(() => _isBusy = true);
     try {
-      await _apiService.acquistaOggettoStore(item.id, autoEquip: true);
+      await _apiService.acquistaOggettoStore(item.id, autoEquip: false);
       if (!mounted) return;
       setState(() {
         _previewItemId = null;
@@ -303,7 +298,8 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
       AppToast.showSuccess(
         context,
         'Acquisto Completato! 🎉',
-        '"${item.nome}" è ora nel tuo Armadietto ed è stato indossato!',
+        'Puoi vedere e indossare "${item.nome}" e tutti i tuoi oggetti nella voce "🎒 Armadietto"!',
+        const Duration(seconds: 4),
       );
     } catch (e) {
       if (mounted) {
@@ -371,6 +367,33 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     }
   }
 
+  Future<void> _toggleModalitaTester(bool attivo) async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    try {
+      await _apiService.eseguiAzioneTesterStore('toggle_tester', attivo: attivo);
+      if (!mounted) return;
+      setState(() {
+        _previewItemId = null;
+      });
+      widget.onProfileUpdated?.call();
+      AppToast.showSuccess(
+        context,
+        attivo ? '🧪 Modalità Tester ATTIVA' : '🧪 Modalità Tester SPENTA',
+        attivo
+            ? 'Ora puoi sbloccare tutto o ricaricare FantaSpicci di test mantenendo visibili i prezzi reali!'
+            : 'Ripristinati il tuo saldo FantaSpicci reale (più eventuale bonus VIP attivo) e il tuo inventario reale.',
+        const Duration(seconds: 4),
+      );
+    } catch (e) {
+      if (mounted) {
+        AppToast.showError(context, 'Errore Tester', e.toString().replaceAll('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
   Future<void> _eseguiComandoTester(String azione, String msgSuccesso) async {
     if (_isBusy) return;
     setState(() => _isBusy = true);
@@ -381,7 +404,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         _previewItemId = null;
       });
       widget.onProfileUpdated?.call();
-      AppToast.showSuccess(context, '🧪 Tester Cloud', msgSuccesso);
+      AppToast.showSuccess(context, '🧪 Tester Negozio', msgSuccesso);
     } catch (e) {
       if (mounted) {
         AppToast.showError(context, 'Errore Tester', e.toString().replaceAll('Exception: ', ''));
@@ -410,12 +433,11 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         ? u.avatarUrl
         : _apiService.getAvatarPerUtente(u.nickname);
 
-    final categoryItems = FantaStoreCatalog.byCategory(_selectedCategory);
-    final displayedItems = _selectedSectionTab == 0
-        ? categoryItems
-        : categoryItems.where((item) => _possiedeOggetto(item, u)).toList();
-
-    final int totalOwnedCount = FantaStoreCatalog.all.where((i) => _possiedeOggetto(i, u)).length;
+    final List<FantaStoreItem> displayedItems = _isNegozio
+        ? FantaStoreCatalog.storeByCategory(_selectedCategory)
+        : FantaStoreCatalog.byCategory(_selectedCategory)
+            .where((item) => _possiedeOggetto(item, u))
+            .toList();
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.91,
@@ -444,12 +466,15 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 Expanded(
                   child: Row(
                     children: [
-                      Text(
-                        _selectedSectionTab == 0 ? '🛍️ FantaStore' : '🎒 Il Mio Armadietto',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                      Flexible(
+                        child: Text(
+                          _isNegozio ? '🏪 Negozio' : '🎒 Il Mio Armadietto',
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -483,7 +508,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             ),
           ),
 
-          // ANTEPRIMA LIVE DEL PROFILO GIOCATORE
+          // ANTEPRIMA LIVE DEL PROFILO GIOCATORE (Mostra sempre al massimo 1 Targhetta!)
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -514,36 +539,24 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              '@${u.nickname}',
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.poppins(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          if (VipBadge.isVip(u)) ...[
-                            const SizedBox(width: 6),
-                            const VipBadge(isLarge: false),
-                          ],
-                          if (_isTesterCloud) ...[
-                            const SizedBox(width: 6),
-                            FounderBadge(nickname: u.nickname, isLarge: false),
-                          ],
-                        ],
+                      Text(
+                        '@${u.nickname}',
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
                       ),
                       if (liveTarghetta.isNotEmpty) ...[
                         const SizedBox(height: 5),
-                        UserTarghettaPill(targhettaId: liveTarghetta),
+                        UserTarghettaPill(targhettaId: liveTarghetta, compact: true),
                       ] else ...[
                         const SizedBox(height: 3),
                         Text(
-                          'Tocca un oggetto sotto per provarlo in diretta!',
+                          _isNegozio
+                              ? 'Tocca un oggetto del negozio per provarlo in anteprima!'
+                              : 'Nessuna targhetta indossata — scegline una sotto!',
                           style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
                         ),
                       ],
@@ -551,12 +564,15 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                         const SizedBox(height: 5),
                         Row(
                           children: [
-                            Text(
-                              '👁️ Anteprima: ${previewItem.nome}',
-                              style: GoogleFonts.inter(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFFFACC15),
+                            Flexible(
+                              child: Text(
+                                '👁️ Prova: ${previewItem.nome}',
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.inter(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFFFACC15),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -581,39 +597,75 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             ),
           ),
 
-          // BARRA TESTER ESCLUSIVA PER CLOUD
-          if (_isTesterCloud)
+          // INTERRUTTORE TESTER ON/OFF (VISIBILE ESCLUSIVAMENTE A CLOUD & ZIO GAB NEL NEGOZIO)
+          if (_isNegozio && _isOfficialTester)
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF2E1065).withValues(alpha: 0.65),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFA855F7).withValues(alpha: 0.6)),
+                color: const Color(0xFF2E1065).withValues(alpha: 0.68),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: u.isStoreTesterActive
+                      ? const Color(0xFFFACC15).withValues(alpha: 0.8)
+                      : const Color(0xFFA855F7).withValues(alpha: 0.6),
+                ),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    '🧪 Tester Cloud:',
-                    style: GoogleFonts.poppins(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFFE9D5FF),
-                    ),
+                  Row(
+                    children: [
+                      const Icon(Icons.science_rounded, color: Color(0xFFC084FC), size: 19),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Modalità Tester Negozio (Cloud & Zio Gab)',
+                              style: GoogleFonts.poppins(
+                                fontSize: 11.2,
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFFE9D5FF),
+                              ),
+                            ),
+                            Text(
+                              u.isStoreTesterActive
+                                  ? 'ATTIVA: sblocca tutto o carica FS di test (prezzi reali sempre visibili)'
+                                  : 'SPENTA: saldo e oggetti reali attivi',
+                              style: GoogleFonts.inter(
+                                fontSize: 10.2,
+                                color: u.isStoreTesterActive
+                                    ? const Color(0xFFFDE68A)
+                                    : const Color(0xFFCBD5E1),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        height: 32,
+                        child: Switch(
+                          value: u.isStoreTesterActive,
+                          activeThumbColor: const Color(0xFFFACC15),
+                          onChanged: _isBusy ? null : _toggleModalitaTester,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Wrap(
+                  if (u.isStoreTesterActive) ...[
+                    const SizedBox(height: 6),
+                    Wrap(
                       spacing: 6,
                       runSpacing: 4,
-                      alignment: WrapAlignment.end,
                       children: [
                         _buildTesterChip(
                           label: '🔓 Sblocca Tutto',
                           color: const Color(0xFF10B981),
                           onTap: () => _eseguiComandoTester(
                             'sblocca_tutto',
-                            'Tutti i 47 oggetti sbloccati gratis nell\'Armadietto!',
+                            'Tutti gli oggetti di test sono ora disponibili nel tuo Armadietto!',
                           ),
                         ),
                         _buildTesterChip(
@@ -626,52 +678,23 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                           ),
                         ),
                         _buildTesterChip(
-                          label: '🔄 Reset',
+                          label: '🔄 Reset Test',
                           color: const Color(0xFF64748B),
                           onTap: () => _eseguiComandoTester(
-                            'reset_store',
-                            'Armadietto resettato per test acquisti da zero.',
+                            'reset_tester',
+                            'Inventario di test azzerato e saldo test riportato a 500 FS.',
                           ),
                         ),
                       ],
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
-
-          // SELETTORE 2 TAB PRINCIPALI: NEGOZIO | IL MIO ARMADIETTO
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF334155)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _buildMainTabButton(
-                      index: 0,
-                      label: '🛍️ Negozio (${FantaStoreCatalog.all.length})',
-                    ),
-                  ),
-                  Expanded(
-                    child: _buildMainTabButton(
-                      index: 1,
-                      label: '🎒 Armadietto ($totalOwnedCount)',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
 
           // FILTRI CATEGORIA (ACCESSORI | CORNICI | TARGHETTE)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
             child: Row(
               children: [
                 Expanded(
@@ -697,7 +720,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               ],
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
 
           // CONTENUTO SCROLLABILE
           Expanded(
@@ -709,7 +732,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 MediaQuery.of(context).padding.bottom + 24,
               ),
               children: [
-                if (_selectedSectionTab == 0) ...[
+                if (_isNegozio) ...[
                   _buildGuadagnaFantaSpicciBox(u),
                   const SizedBox(height: 12),
                 ] else ...[
@@ -739,7 +762,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
       onTap: _isBusy ? null : onTap,
       borderRadius: BorderRadius.circular(8),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(8),
@@ -747,36 +770,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         child: Text(
           label,
           style: GoogleFonts.poppins(
-            fontSize: 10,
+            fontSize: 10.5,
             fontWeight: FontWeight.w800,
             color: textDark ? const Color(0xFF0F172A) : Colors.white,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMainTabButton({required int index, required String label}) {
-    final bool selected = _selectedSectionTab == index;
-    return GestureDetector(
-      onTap: () => setState(() {
-        _selectedSectionTab = index;
-        _previewItemId = null;
-      }),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 9),
-        decoration: BoxDecoration(
-          color: selected ? const Color(0xFFFACC15) : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.poppins(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w800,
-            color: selected ? const Color(0xFF0F172A) : const Color(0xFFCBD5E1),
           ),
         ),
       ),
@@ -877,44 +873,44 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
-          if (!u.isNoAds) ...[
-            const SizedBox(height: 8),
-            InkWell(
-              onTap: () async {
-                await NoAdsVipModal.mostra(context);
-                if (mounted) {
-                  setState(() {});
-                  widget.onProfileUpdated?.call();
-                }
-              },
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.4)),
-                ),
-                child: Row(
-                  children: [
-                    const CenteredEmoji('👑', fontSize: 15),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'VIP No-Ads (2,49 €/mese): +250 FantaSpicci ogni mese + Cornice & Targhetta VIP!',
-                        style: GoogleFonts.inter(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFFFDE68A),
-                        ),
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: () async {
+              await NoAdsVipModal.mostra(context);
+              if (mounted) {
+                setState(() {});
+                widget.onProfileUpdated?.call();
+              }
+            },
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                children: [
+                  const CenteredEmoji('👑', fontSize: 15),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      u.isNoAds
+                          ? 'VIP No-Ads Attivo: Cornice VIP Gold e Targhetta VIP Club sbloccate nel tuo Armadietto!'
+                          : 'VIP No-Ads (2,49 €/mese): +250 FantaSpicci ogni mese + Cornice & Targhetta VIP!',
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFFFDE68A),
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded, color: Color(0xFFFACC15), size: 18),
-                  ],
-                ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, color: Color(0xFFFACC15), size: 18),
+                ],
               ),
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -978,7 +974,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Oggetti Attualmente Indossati (combinabili insieme):',
+            'Look Attivo (max 1 Accessorio + 1 Cornice + 1 Targhetta):',
             style: GoogleFonts.poppins(
               fontSize: 11.5,
               fontWeight: FontWeight.bold,
@@ -995,6 +991,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
   }
 
   Widget _buildEmptyArmadiettoState() {
+    final onProfileUpdatedCb = widget.onProfileUpdated;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -1007,7 +1004,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           const CenteredEmoji('🎒', fontSize: 38),
           const SizedBox(height: 10),
           Text(
-            'Nessun oggetto in questa sezione',
+            'Nessun oggetto in questa categoria',
             style: GoogleFonts.poppins(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -1016,16 +1013,29 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Vai nella scheda "🛍️ Negozio" per sbloccare accessori, cornici e targhette con i tuoi FantaSpicci!',
+            'Non hai ancora sbloccato oggetti qui. Apri il "🏪 Negozio" per acquistarli con i tuoi FantaSpicci!',
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFF94A3B8)),
           ),
           const SizedBox(height: 14),
           ElevatedButton.icon(
-            onPressed: () => setState(() => _selectedSectionTab = 0),
+            onPressed: () {
+              final nav = Navigator.of(context);
+              final rootCtx = nav.context;
+              nav.pop();
+              Future.microtask(() {
+                if (rootCtx.mounted) {
+                  FantaStoreModal.mostra(
+                    rootCtx,
+                    mode: FantaModalMode.negozio,
+                    onProfileUpdated: onProfileUpdatedCb,
+                  );
+                }
+              });
+            },
             icon: const Icon(Icons.storefront_rounded, size: 18),
             label: Text(
-              'VAI AL NEGOZIO',
+              'APRI IL NEGOZIO',
               style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12.5),
             ),
             style: ElevatedButton.styleFrom(
@@ -1042,8 +1052,8 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
   Widget _buildStoreItemCard(FantaStoreItem item, Utente u) {
     final bool posseduto = _possiedeOggetto(item, u);
     final bool equipaggiato = _isEquipaggiato(item, u);
-    final bool lockedByLevel = !_isTesterCloud && !posseduto && u.livello < item.livelloRichiesto;
-    final bool lockedByVip = !_isTesterCloud && !posseduto && item.vipOnly && !u.isNoAds;
+    final bool testerActive = _isOfficialTester && u.isStoreTesterActive;
+    final bool lockedByLevel = !testerActive && !posseduto && u.livello < item.livelloRichiesto;
     final bool isPreviewing = _previewItemId == item.id;
 
     return GestureDetector(
@@ -1059,12 +1069,12 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           color: const Color(0xFF1E293B),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: equipaggiato
+            color: (!_isNegozio && equipaggiato)
                 ? const Color(0xFF10B981)
                 : (isPreviewing
                     ? const Color(0xFFFACC15)
                     : item.primaryColor.withValues(alpha: 0.35)),
-            width: (equipaggiato || isPreviewing) ? 1.6 : 1.0,
+            width: ((!_isNegozio && equipaggiato) || isPreviewing) ? 1.6 : 1.0,
           ),
         ),
         child: Row(
@@ -1079,7 +1089,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 border: Border.all(color: const Color(0xFF334155)),
               ),
               child: item.categoria == FantaStoreCategory.targhetta
-                  ? Text(item.emojiPreview, style: const TextStyle(fontSize: 26))
+                  ? CenteredEmoji(item.emojiPreview, fontSize: 26)
                   : FantaStoreItemVisualPreview(item: item, size: 46),
             ),
             const SizedBox(width: 12),
@@ -1108,7 +1118,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                           border: Border.all(color: item.rarColor.withValues(alpha: 0.55)),
                         ),
                         child: Text(
-                          item.vipOnly ? '👑 VIP' : 'Liv. ${item.livelloRichiesto} • ${item.rarLabel}',
+                          item.founderOnly
+                              ? '👑 FONDATORE'
+                              : (item.vipOnly ? '⭐ VIP' : 'Liv. ${item.livelloRichiesto} • ${item.rarLabel}'),
                           style: GoogleFonts.poppins(
                             fontSize: 9.2,
                             fontWeight: FontWeight.w700,
@@ -1131,64 +1143,57 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               ),
             ),
             const SizedBox(width: 10),
-            _buildActionButtonForItem(
-              item: item,
-              posseduto: posseduto,
-              equipaggiato: equipaggiato,
-              lockedByLevel: lockedByLevel,
-              lockedByVip: lockedByVip,
-            ),
+            _isNegozio
+                ? _buildNegozioActionButton(
+                    item: item,
+                    posseduto: posseduto,
+                    lockedByLevel: lockedByLevel,
+                  )
+                : _buildArmadiettoActionButton(
+                    item: item,
+                    equipaggiato: equipaggiato,
+                  ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildActionButtonForItem({
+  /// Pulsante azione nel NEGOZIO: mostra SEMPRE il prezzo reale in FantaSpicci!
+  Widget _buildNegozioActionButton({
     required FantaStoreItem item,
     required bool posseduto,
-    required bool equipaggiato,
     required bool lockedByLevel,
-    required bool lockedByVip,
   }) {
     if (posseduto) {
-      return ElevatedButton(
-        onPressed: _isBusy ? null : () => _equipaggiaORimuovi(item, rimuovi: equipaggiato),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: equipaggiato ? const Color(0xFF065F46) : const Color(0xFF10B981),
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-          minimumSize: const Size(82, 36),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(11),
-            side: equipaggiato
-                ? const BorderSide(color: Color(0xFF34D399))
-                : BorderSide.none,
-          ),
+      return Container(
+        constraints: const BoxConstraints(minWidth: 86),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+        decoration: BoxDecoration(
+          color: const Color(0xFF065F46).withValues(alpha: 0.35),
+          borderRadius: BorderRadius.circular(11),
+          border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.7)),
         ),
-        child: Text(
-          equipaggiato ? '✓ TOGLI' : 'INDOSSA',
-          style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800),
-        ),
-      );
-    }
-
-    if (lockedByVip) {
-      return OutlinedButton(
-        onPressed: () => _confermaEdAcquista(item),
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFFACC15)),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          minimumSize: const Size(82, 36),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-        ),
-        child: Text(
-          '🔒 VIP',
-          style: GoogleFonts.poppins(
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            color: const Color(0xFFFACC15),
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '✅ Sbloccato',
+              style: GoogleFonts.poppins(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF34D399),
+              ),
+            ),
+            Text(
+              '🪙 ${item.prezzo} FS',
+              style: GoogleFonts.poppins(
+                fontSize: 9.8,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF94A3B8),
+              ),
+            ),
+          ],
         ),
       );
     }
@@ -1200,7 +1205,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           side: const BorderSide(color: Color(0xFF475569)),
           backgroundColor: const Color(0xFF0F172A),
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-          minimumSize: const Size(82, 38),
+          minimumSize: const Size(86, 38),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
         ),
         child: Column(
@@ -1217,9 +1222,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             Text(
               '🪙 ${item.prezzo}',
               style: GoogleFonts.poppins(
-                fontSize: 10,
+                fontSize: 10.5,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF64748B),
+                color: const Color(0xFFFACC15),
               ),
             ),
           ],
@@ -1233,7 +1238,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         backgroundColor: const Color(0xFFFACC15),
         foregroundColor: const Color(0xFF0F172A),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-        minimumSize: const Size(82, 38),
+        minimumSize: const Size(86, 38),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
       ),
       child: Column(
@@ -1244,10 +1249,36 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w900),
           ),
           Text(
-            _isTesterCloud ? '0 FS 🧪' : '🪙 ${item.prezzo}',
-            style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800),
+            '🪙 ${item.prezzo}',
+            style: GoogleFonts.poppins(fontSize: 11.2, fontWeight: FontWeight.w800),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Pulsante azione nell'ARMADIETTO: permette di indossare, sostituire o togliere
+  Widget _buildArmadiettoActionButton({
+    required FantaStoreItem item,
+    required bool equipaggiato,
+  }) {
+    return ElevatedButton(
+      onPressed: _isBusy ? null : () => _equipaggiaORimuovi(item, rimuovi: equipaggiato),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: equipaggiato ? const Color(0xFF065F46) : const Color(0xFF10B981),
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        minimumSize: const Size(86, 36),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(11),
+          side: equipaggiato
+              ? const BorderSide(color: Color(0xFF34D399))
+              : BorderSide.none,
+        ),
+      ),
+      child: Text(
+        equipaggiato ? '✓ TOGLI' : 'INDOSSA',
+        style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800),
       ),
     );
   }

@@ -1907,8 +1907,8 @@ class UtenteController {
       }
 
       final uId = targetDoc['_id'] as ObjectId;
-      final int curFs = (targetDoc['fantaSpicci'] as num?)?.toInt() ?? 0;
-      final int newFs = (curFs < 0 ? 0 : curFs) + rewardFsPerVideo;
+      final int curRealFs = Utente.extractRealFantaSpicciFromMap(targetDoc);
+      final int newRealFs = curRealFs + rewardFsPerVideo;
 
       final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
       final logVoce = '[$todayStr $timeStr] 🪙 Spot Video FantaStore completato (+$rewardFsPerVideo FantaSpicci)';
@@ -1922,29 +1922,33 @@ class UtenteController {
       }
 
       final newCount = currentCount + 1;
-      await DbService.instance.utentiCollection.update(
-        where.id(uId),
-        modify
-            .set('fantaSpicci', newFs)
-            .set('dailySpotFsDate', todayStr)
-            .set('dailySpotFsCount', newCount)
-            .set('storicoVoti', updatedStorico),
-      );
+      var mod = modify
+          .set('fantaSpicciReali', newRealFs)
+          .set('fantaSpicci', newRealFs)
+          .set('dailySpotFsDate', todayStr)
+          .set('dailySpotFsCount', newCount)
+          .set('storicoVoti', updatedStorico);
+      if (targetDoc['isStoreTesterActive'] == true) {
+        final curTesterFs = (targetDoc['testerFantaSpicci'] as num?)?.toInt() ?? 500;
+        mod = mod.set('testerFantaSpicci', (curTesterFs < 0 ? 0 : curTesterFs) + rewardFsPerVideo);
+      }
+      await DbService.instance.utentiCollection.update(where.id(uId), mod);
 
       invalidateCache();
       final updatedDoc = await DbService.instance.utentiCollection.findOne(where.id(uId));
       if (updatedDoc != null && _cachedAvatars.containsKey(uId.oid)) {
         updatedDoc['avatarUrl'] = _cachedAvatars[uId.oid];
       }
+      final updatedUtente = updatedDoc != null ? Utente.fromMap(updatedDoc) : null;
 
       return Response.ok(
         jsonEncode({
           'success': true,
           'deltaFantaSpicci': rewardFsPerVideo,
-          'fantaSpicci': newFs,
+          'fantaSpicci': updatedUtente?.fantaSpicci ?? newRealFs,
           'rewardedAdsToday': newCount,
           'remainingToday': maxDailyVideos - newCount,
-          if (updatedDoc != null) 'utente': Utente.fromMap(updatedDoc).toJson(),
+          if (updatedUtente != null) 'utente': updatedUtente.toJson(),
         }),
         headers: {'content-type': 'application/json'},
       );
@@ -1978,6 +1982,13 @@ class UtenteController {
       final String platform = (data['platform'] ?? '').toString().trim();
       final String purchaseId = (data['purchaseId'] ?? '').toString().trim();
 
+      if (platform == 'admin_preview' && !AuthTokenHelper.isTesterRequest(request)) {
+        return Response.forbidden(
+          jsonEncode({'error': 'Modalità Tester VIP riservata esclusivamente a Cloud e Zio Gab.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
       final uDocs = await getCachedUtentiDocs(forceRefresh: true);
       final cleanNick = NicknameHelper.resolve(rawNick, uDocs);
       Map<String, dynamic>? targetDoc;
@@ -2005,50 +2016,66 @@ class UtenteController {
       const vipBadge = '👑 VIP No-Ads';
       const int vipMonthlyBonusFs = 250;
 
+      final int realFs = Utente.extractRealFantaSpicciFromMap(targetDoc);
+      final List<String> realInv = Utente.extractRealInventarioFromMap(targetDoc);
+
       bool vipBonusGrantedNow = false;
       var mod = modify
           .set('isNoAds', attivo)
           .set('noAdsProductId', productId)
           .set('noAdsPlatform', platform)
-          .set('noAdsUpdatedAt', nowIso);
+          .set('noAdsUpdatedAt', nowIso)
+          .set('fantaSpicciReali', realFs)
+          .set('inventarioStoreReale', realInv);
       if (purchaseId.isNotEmpty) {
         mod = mod.set('noAdsPurchaseId', purchaseId);
       }
-      if (attivo) {
-        mod = mod.addToSet('badgeList', vipBadge);
-        final List<String> inv = (targetDoc['inventarioStore'] as List<dynamic>?)
-                ?.map((e) => e.toString().trim())
-                .where((s) => s.isNotEmpty)
-                .toSet()
-                .toList() ??
-            [];
-        if (!inv.contains('cor_vip_gold')) inv.add('cor_vip_gold');
-        if (!inv.contains('tag_vip_club')) inv.add('tag_vip_club');
-        mod = mod.set('inventarioStore', inv);
 
-        final lastGrantMonth = (targetDoc['lastVipFsGrantMonth'] ?? '').toString().trim();
-        if (lastGrantMonth != currentMonthKey) {
-          final int curFs = (targetDoc['fantaSpicci'] as num?)?.toInt() ?? 0;
-          final int updatedFs = (curFs < 0 ? 0 : curFs) + vipMonthlyBonusFs;
-          final currentStorico = (targetDoc['storicoVoti'] as List<dynamic>?)
-                  ?.map((e) => e.toString())
-                  .toList() ??
-              <String>[];
-          final updatedStorico = <String>[
-            '[$todayStr $timeStr] 👑 Tesoretto Mensile VIP accreditato (+$vipMonthlyBonusFs FantaSpicci 🪙)',
-            ...currentStorico,
-          ];
-          if (updatedStorico.length > 80) {
-            updatedStorico.removeRange(80, updatedStorico.length);
-          }
-          mod = mod
-              .set('fantaSpicci', updatedFs)
-              .set('lastVipFsGrantMonth', currentMonthKey)
-              .set('storicoVoti', updatedStorico);
+      if (platform == 'admin_preview') {
+        // Interruttore Tester VIP (Cloud & Zio Gab): +250 FS attivi solo finché l'interruttore VIP è ON
+        mod = mod.set('vipPreviewBonusFs', attivo ? vipMonthlyBonusFs : 0);
+        if (attivo) {
+          mod = mod.addToSet('badgeList', vipBadge);
           vipBonusGrantedNow = true;
+        } else {
+          mod = mod.pull('badgeList', vipBadge);
         }
       } else {
-        mod = mod.pull('badgeList', vipBadge);
+        // Abbonamento reale App Store / Google Play (2,49 €/mese)
+        mod = mod.set('vipPreviewBonusFs', 0);
+        if (attivo) {
+          mod = mod.addToSet('badgeList', vipBadge);
+          final String curEquippedTag = (targetDoc['targhettaEquipaggiata'] ?? '').toString().trim();
+          if (curEquippedTag.isEmpty && FantaStoreItems.founderTagIdForNickname(cleanNick) == null) {
+            mod = mod
+                .set('targhettaEquipaggiata', 'tag_vip_club')
+                .set('targhettaInitialized', true);
+          }
+
+          final lastGrantMonth = (targetDoc['lastVipFsGrantMonth'] ?? '').toString().trim();
+          if (lastGrantMonth != currentMonthKey) {
+            final int updatedRealFs = realFs + vipMonthlyBonusFs;
+            final currentStorico = (targetDoc['storicoVoti'] as List<dynamic>?)
+                    ?.map((e) => e.toString())
+                    .toList() ??
+                <String>[];
+            final updatedStorico = <String>[
+              '[$todayStr $timeStr] 👑 Tesoretto Mensile VIP accreditato (+$vipMonthlyBonusFs FantaSpicci 🪙)',
+              ...currentStorico,
+            ];
+            if (updatedStorico.length > 80) {
+              updatedStorico.removeRange(80, updatedStorico.length);
+            }
+            mod = mod
+                .set('fantaSpicciReali', updatedRealFs)
+                .set('fantaSpicci', updatedRealFs)
+                .set('lastVipFsGrantMonth', currentMonthKey)
+                .set('storicoVoti', updatedStorico);
+            vipBonusGrantedNow = true;
+          }
+        } else {
+          mod = mod.pull('badgeList', vipBadge);
+        }
       }
 
       await DbService.instance.utentiCollection.update(where.id(uId), mod);
@@ -2084,7 +2111,6 @@ class UtenteController {
       final data = body.isNotEmpty ? (jsonDecode(body) as Map<String, dynamic>) : <String, dynamic>{};
       final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request) ?? '';
       final verifiedSub = AuthTokenHelper.getVerifiedUserId(request) ?? '';
-      final bool isTesterCloud = AuthTokenHelper.isAdminRequest(request);
 
       if (verifiedCaller.isEmpty && verifiedSub.isEmpty) {
         return Response.forbidden(
@@ -2099,6 +2125,18 @@ class UtenteController {
       if (item == null) {
         return Response.badRequest(
           body: jsonEncode({'error': 'Oggetto non valido o non presente nel FantaStore.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      if (item.founderOnly) {
+        return Response.forbidden(
+          jsonEncode({'error': 'Questa targhetta esclusiva è riservata ai Fondatori di FantaEventi.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      if (item.vipOnly) {
+        return Response.forbidden(
+          jsonEncode({'error': 'Questo oggetto esclusivo si sblocca automaticamente con l\'abbonamento VIP No-Ads!'}),
           headers: {'content-type': 'application/json'},
         );
       }
@@ -2124,9 +2162,8 @@ class UtenteController {
 
       final uId = targetDoc['_id'] as ObjectId;
       final utenteObj = Utente.fromMap(targetDoc);
-      final List<String> inv = List<String>.from(utenteObj.inventarioStore);
 
-      if (inv.contains(itemId)) {
+      if (utenteObj.inventarioStore.contains(itemId)) {
         return Response(
           409,
           body: jsonEncode({'error': 'Possiedi già "${item.nome}" nel tuo Armadietto!'}),
@@ -2134,57 +2171,90 @@ class UtenteController {
         );
       }
 
-      if (!isTesterCloud) {
-        if (item.vipOnly && !utenteObj.isNoAds) {
-          return Response.forbidden(
-            jsonEncode({'error': 'Questo oggetto esclusivo è riservato agli abbonati VIP No-Ads!'}),
-            headers: {'content-type': 'application/json'},
-          );
-        }
-        if (utenteObj.livello < item.livelloRichiesto) {
-          return Response.forbidden(
-            jsonEncode({'error': 'Si sblocca al Livello ${item.livelloRichiesto}! Gioca eventi per salire di livello.'}),
-            headers: {'content-type': 'application/json'},
-          );
-        }
-        if (utenteObj.fantaSpicci < item.prezzo) {
-          final mancanti = item.prezzo - utenteObj.fantaSpicci;
-          return Response.badRequest(
-            body: jsonEncode({
-              'error': 'FantaSpicci insufficienti! Ti mancano ancora $mancanti FantaSpicci.',
-            }),
-            headers: {'content-type': 'application/json'},
-          );
-        }
+      final bool isTesterModeActive =
+          AuthTokenHelper.isTesterRequest(request) && utenteObj.isStoreTesterActive;
+
+      if (!isTesterModeActive && utenteObj.livello < item.livelloRichiesto) {
+        return Response.forbidden(
+          jsonEncode({'error': 'Si sblocca al Livello ${item.livelloRichiesto}! Gioca eventi per salire di livello.'}),
+          headers: {'content-type': 'application/json'},
+        );
       }
 
-      final int costoEffettivo = isTesterCloud ? 0 : item.prezzo;
-      final int nuovoSaldo = (utenteObj.fantaSpicci - costoEffettivo) < 0
-          ? 0
-          : (utenteObj.fantaSpicci - costoEffettivo);
-      inv.add(itemId);
-
-      final now = ItalianTime.now();
-      final todayStr = now.toIso8601String().substring(0, 10);
-      final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-      final currentStorico = List<String>.from(utenteObj.storicoVoti);
-      currentStorico.insert(
-        0,
-        '[$todayStr $timeStr] 🛍️ Sbloccato "${item.nome}" nel FantaStore (${costoEffettivo == 0 ? "Tester/VIP" : "-$costoEffettivo FantaSpicci"})',
-      );
-      if (currentStorico.length > 80) {
-        currentStorico.removeRange(80, currentStorico.length);
+      if (utenteObj.fantaSpicci < item.prezzo) {
+        final mancanti = item.prezzo - utenteObj.fantaSpicci;
+        return Response.badRequest(
+          body: jsonEncode({
+            'error': isTesterModeActive
+                ? 'FantaSpicci di test insufficienti! Ti mancano $mancanti FS (usa "+500 FS" nel box Tester).'
+                : 'FantaSpicci insufficienti! Ti mancano ancora $mancanti FantaSpicci.',
+          }),
+          headers: {'content-type': 'application/json'},
+        );
       }
 
-      var mod = modify
-          .set('fantaSpicci', nuovoSaldo)
-          .set('inventarioStore', inv)
-          .set('storicoVoti', currentStorico);
+      var mod = modify;
+      int nuovoSaldo = utenteObj.fantaSpicci - item.prezzo;
+      if (nuovoSaldo < 0) nuovoSaldo = 0;
+
+      if (isTesterModeActive) {
+        final List<String> testerInv = (targetDoc['testerInventarioStore'] as List<dynamic>?)
+                ?.map((e) => e.toString().trim())
+                .where((s) => s.isNotEmpty)
+                .toSet()
+                .toList() ??
+            <String>[];
+        if (!testerInv.contains(itemId)) testerInv.add(itemId);
+        mod = mod
+            .set('testerFantaSpicci', nuovoSaldo)
+            .set('testerInventarioStore', testerInv);
+      } else {
+        int realFs = Utente.extractRealFantaSpicciFromMap(targetDoc);
+        final String noAdsPlat = (targetDoc['noAdsPlatform'] ?? '').toString().trim();
+        int vipPrevFs = utenteObj.isNoAds
+            ? ((targetDoc['vipPreviewBonusFs'] as num?)?.toInt() ??
+                (noAdsPlat == 'admin_preview' ? 250 : 0))
+            : 0;
+        if (realFs >= item.prezzo) {
+          realFs -= item.prezzo;
+        } else {
+          final int rem = item.prezzo - realFs;
+          realFs = 0;
+          vipPrevFs = (vipPrevFs - rem) < 0 ? 0 : (vipPrevFs - rem);
+        }
+
+        final List<String> realInv = Utente.extractRealInventarioFromMap(targetDoc);
+        if (!realInv.contains(itemId)) realInv.add(itemId);
+
+        final now = ItalianTime.now();
+        final todayStr = now.toIso8601String().substring(0, 10);
+        final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+        final currentStorico = List<String>.from(utenteObj.storicoVoti);
+        currentStorico.insert(
+          0,
+          '[$todayStr $timeStr] 🛍️ Sbloccato "${item.nome}" nel FantaStore (-${item.prezzo} FantaSpicci)',
+        );
+        if (currentStorico.length > 80) {
+          currentStorico.removeRange(80, currentStorico.length);
+        }
+
+        mod = mod
+            .set('fantaSpicciReali', realFs)
+            .set('vipPreviewBonusFs', vipPrevFs)
+            .set('fantaSpicci', realFs + vipPrevFs)
+            .set('inventarioStoreReale', realInv)
+            .set('inventarioStore', realInv)
+            .set('storicoVoti', currentStorico);
+      }
 
       if (autoEquip) {
         if (item.categoria == 'accessorio') mod = mod.set('accessorioEquipaggiato', itemId);
         if (item.categoria == 'cornice') mod = mod.set('corniceEquipaggiata', itemId);
-        if (item.categoria == 'targhetta') mod = mod.set('targhettaEquipaggiata', itemId);
+        if (item.categoria == 'targhetta') {
+          mod = mod
+              .set('targhettaEquipaggiata', itemId)
+              .set('targhettaInitialized', true);
+        }
       }
 
       await DbService.instance.utentiCollection.update(where.id(uId), mod);
@@ -2194,13 +2264,14 @@ class UtenteController {
       if (updatedDoc != null && _cachedAvatars.containsKey(uId.oid)) {
         updatedDoc['avatarUrl'] = _cachedAvatars[uId.oid];
       }
+      final updatedUtente = updatedDoc != null ? Utente.fromMap(updatedDoc) : null;
 
       return Response.ok(
         jsonEncode({
           'success': true,
           'itemId': itemId,
-          'fantaSpicci': nuovoSaldo,
-          if (updatedDoc != null) 'utente': Utente.fromMap(updatedDoc).toJson(),
+          'fantaSpicci': updatedUtente?.fantaSpicci ?? nuovoSaldo,
+          if (updatedUtente != null) 'utente': updatedUtente.toJson(),
         }),
         headers: {'content-type': 'application/json'},
       );
@@ -2219,7 +2290,6 @@ class UtenteController {
       final data = body.isNotEmpty ? (jsonDecode(body) as Map<String, dynamic>) : <String, dynamic>{};
       final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request) ?? '';
       final verifiedSub = AuthTokenHelper.getVerifiedUserId(request) ?? '';
-      final bool isTesterCloud = AuthTokenHelper.isAdminRequest(request);
 
       if (verifiedCaller.isEmpty && verifiedSub.isEmpty) {
         return Response.forbidden(
@@ -2268,19 +2338,24 @@ class UtenteController {
             headers: {'content-type': 'application/json'},
           );
         }
-        if (!isTesterCloud) {
-          if (item.vipOnly && !utenteObj.isNoAds) {
-            return Response.forbidden(
-              jsonEncode({'error': 'Oggetto riservato agli abbonati VIP attivi!'}),
-              headers: {'content-type': 'application/json'},
-            );
-          }
-          if (!utenteObj.inventarioStore.contains(itemId)) {
-            return Response.forbidden(
-              jsonEncode({'error': 'Devi prima sbloccare questo oggetto nel FantaStore!'}),
-              headers: {'content-type': 'application/json'},
-            );
-          }
+        if (item.founderOnly &&
+            FantaStoreItems.founderTagIdForNickname(utenteObj.nickname) != itemId) {
+          return Response.forbidden(
+            jsonEncode({'error': 'Questa targhetta appartiene a un altro Fondatore.'}),
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        if (item.vipOnly && !utenteObj.isNoAds) {
+          return Response.forbidden(
+            jsonEncode({'error': 'Oggetto riservato agli abbonati VIP attivi!'}),
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        if (!utenteObj.inventarioStore.contains(itemId)) {
+          return Response.forbidden(
+            jsonEncode({'error': 'Devi prima sbloccare questo oggetto nel Negozio!'}),
+            headers: {'content-type': 'application/json'},
+          );
         }
       }
 
@@ -2289,8 +2364,8 @@ class UtenteController {
       if (categoria == 'targhetta') fieldName = 'targhettaEquipaggiata';
 
       var mod = modify.set(fieldName, itemId);
-      if (isTesterCloud && itemId.isNotEmpty && !utenteObj.inventarioStore.contains(itemId)) {
-        mod = mod.addToSet('inventarioStore', itemId);
+      if (categoria == 'targhetta') {
+        mod = mod.set('targhettaInitialized', true);
       }
 
       await DbService.instance.utentiCollection.update(where.id(uId), mod);
@@ -2318,21 +2393,21 @@ class UtenteController {
     }
   }
 
-  /// Comandi esclusivi Tester Admin per Cloud (POST /api/utenti/store/tester)
+  /// Comandi esclusivi Tester Ufficiali per Cloud e Zio Gab (POST /api/utenti/store/tester)
   Future<Response> azioneTesterStore(Request request) async {
     try {
-      if (!AuthTokenHelper.isAdminRequest(request)) {
+      if (!AuthTokenHelper.isTesterRequest(request)) {
         return Response.forbidden(
-          jsonEncode({'error': 'Funzione riservata esclusivamente al Tester Founder (Cloud).'}),
+          jsonEncode({'error': 'Funzione riservata esclusivamente ai Tester Ufficiali (Cloud e Zio Gab).'}),
           headers: {'content-type': 'application/json'},
         );
       }
 
       final body = await request.readAsString();
       final data = body.isNotEmpty ? (jsonDecode(body) as Map<String, dynamic>) : <String, dynamic>{};
-      final String azione = (data['azione'] ?? 'sblocca_tutto').toString().trim().toLowerCase();
+      final String azione = (data['azione'] ?? 'toggle_tester').toString().trim().toLowerCase();
       final verifiedSub = AuthTokenHelper.getVerifiedUserId(request) ?? '';
-      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request) ?? 'Cloud';
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request) ?? '';
 
       final uDocs = await getCachedUtentiDocs(forceRefresh: true);
       Map<String, dynamic>? targetDoc;
@@ -2340,7 +2415,7 @@ class UtenteController {
         final dId = d['_id'] is ObjectId ? (d['_id'] as ObjectId).oid : '';
         final uNick = (d['nickname'] ?? d['username'] ?? d['nome'] ?? '').toString().trim();
         if ((verifiedSub.isNotEmpty && dId == verifiedSub) ||
-            NicknameHelper.isSame(uNick, verifiedCaller, uDocs)) {
+            (verifiedCaller.isNotEmpty && NicknameHelper.isSame(uNick, verifiedCaller, uDocs))) {
           targetDoc = d;
           break;
         }
@@ -2354,23 +2429,35 @@ class UtenteController {
       }
 
       final uId = targetDoc['_id'] as ObjectId;
-      final int curFs = (targetDoc['fantaSpicci'] as num?)?.toInt() ?? 0;
-      var mod = modify;
+      final int realFs = Utente.extractRealFantaSpicciFromMap(targetDoc);
+      final List<String> realInv = Utente.extractRealInventarioFromMap(targetDoc);
+      final int curTesterFs = (targetDoc['testerFantaSpicci'] as num?)?.toInt() ?? 500;
 
-      if (azione == 'sblocca_tutto') {
-        final allIds = FantaStoreItems.all.map((e) => e.id).toList();
+      var mod = modify
+          .set('fantaSpicciReali', realFs)
+          .set('inventarioStoreReale', realInv);
+
+      if (azione == 'toggle_tester') {
+        final bool attivo = data['attivo'] == true;
+        mod = mod.set('isStoreTesterActive', attivo);
+        if (attivo && !targetDoc.containsKey('testerFantaSpicci')) {
+          mod = mod.set('testerFantaSpicci', 500);
+        }
+      } else if (azione == 'sblocca_tutto') {
+        final allPurchasableIds = FantaStoreItems.purchasableItems.map((e) => e.id).toList();
         mod = mod
-            .set('inventarioStore', allIds)
-            .set('fantaSpicci', curFs < 5000 ? 5000 : curFs);
+            .set('isStoreTesterActive', true)
+            .set('testerUnlockAll', true)
+            .set('testerInventarioStore', allPurchasableIds);
       } else if (azione == 'ricarica_spicci') {
-        mod = mod.set('fantaSpicci', (curFs < 0 ? 0 : curFs) + 500);
-      } else if (azione == 'reset_store') {
         mod = mod
-            .set('inventarioStore', <String>[])
-            .set('accessorioEquipaggiato', '')
-            .set('corniceEquipaggiata', '')
-            .set('targhettaEquipaggiata', '')
-            .set('fantaSpicci', 150);
+            .set('isStoreTesterActive', true)
+            .set('testerFantaSpicci', (curTesterFs < 0 ? 0 : curTesterFs) + 500);
+      } else if (azione == 'reset_store' || azione == 'reset_tester') {
+        mod = mod
+            .set('testerUnlockAll', false)
+            .set('testerInventarioStore', <String>[])
+            .set('testerFantaSpicci', 500);
       }
 
       await DbService.instance.utentiCollection.update(where.id(uId), mod);

@@ -5,6 +5,7 @@ class FantaStoreItemSpec {
   final int prezzo;
   final int livelloRichiesto;
   final bool vipOnly;
+  final bool founderOnly;
 
   const FantaStoreItemSpec({
     required this.id,
@@ -13,10 +14,39 @@ class FantaStoreItemSpec {
     required this.prezzo,
     required this.livelloRichiesto,
     this.vipOnly = false,
+    this.founderOnly = false,
   });
 }
 
 class FantaStoreItems {
+  /// Normalizza un nickname rimuovendo spazi e forzando lowercase
+  static String normalizeNick(String? nick) =>
+      (nick ?? '').replaceAll(' ', '').trim().toLowerCase();
+
+  /// Restituisce true ESCLUSIVAMENTE per i due Tester Ufficiali: Cloud e Zio Gab (MAI Ale04 o altri)
+  static bool isOfficialTesterNickname(String? nick) {
+    final clean = normalizeNick(nick);
+    return clean == 'cloud' ||
+        clean == 'claudio' ||
+        clean == 'claude' ||
+        clean == 'ziogab';
+  }
+
+  /// Restituisce l'ID della targhetta esclusiva Fondatore / Co-Fondatore per Cloud, Zio Gab e Ale04
+  static String? founderTagIdForNickname(String? nick) {
+    final clean = normalizeNick(nick);
+    if (clean == 'cloud' || clean == 'claudio' || clean == 'claude') {
+      return 'tag_founder_cloud';
+    }
+    if (clean == 'ziogab') {
+      return 'tag_cofounder_ziogab';
+    }
+    if (clean == 'ale04') {
+      return 'tag_cofounder_ale04';
+    }
+    return null;
+  }
+
   static const List<FantaStoreItemSpec> all = [
     // --- ACCESSORI SOPRA IL CERCHIO FOTO (18) ---
     FantaStoreItemSpec(id: 'acc_fiocco_rosa', categoria: 'accessorio', nome: 'Fiocco Rosa', prezzo: 20, livelloRichiesto: 1),
@@ -53,7 +83,7 @@ class FantaStoreItems {
     FantaStoreItemSpec(id: 'cor_leggenda', categoria: 'cornice', nome: 'Cornice Leggenda Suprema', prezzo: 480, livelloRichiesto: 10),
     FantaStoreItemSpec(id: 'cor_vip_gold', categoria: 'cornice', nome: 'Cornice VIP Gold', prezzo: 0, livelloRichiesto: 1, vipOnly: true),
 
-    // --- TARGHETTE SOTTO IL NICKNAME (16) ---
+    // --- TARGHETTE SOTTO IL NICKNAME (16 + 3 Esclusive Fondatori) ---
     FantaStoreItemSpec(id: 'tag_anima_festa', categoria: 'targhetta', nome: '🎉 Anima della Festa', prezzo: 20, livelloRichiesto: 1),
     FantaStoreItemSpec(id: 'tag_sempre_presente', categoria: 'targhetta', nome: '🍕 Sempre Presente', prezzo: 25, livelloRichiesto: 1),
     FantaStoreItemSpec(id: 'tag_re_brindisi', categoria: 'targhetta', nome: '🥂 Re del Brindisi', prezzo: 35, livelloRichiesto: 1),
@@ -69,8 +99,15 @@ class FantaStoreItems {
     FantaStoreItemSpec(id: 'tag_boss_serata', categoria: 'targhetta', nome: '👑 Boss della Serata', prezzo: 260, livelloRichiesto: 6),
     FantaStoreItemSpec(id: 'tag_divinita', categoria: 'targhetta', nome: '⚡ Divinità FantaEventi', prezzo: 380, livelloRichiesto: 8),
     FantaStoreItemSpec(id: 'tag_immortale', categoria: 'targhetta', nome: '🏆 Immortale', prezzo: 490, livelloRichiesto: 10),
-    FantaStoreItemSpec(id: 'tag_vip_club', categoria: 'targhetta', nome: '💎 VIP Club', prezzo: 0, livelloRichiesto: 1, vipOnly: true),
+    FantaStoreItemSpec(id: 'tag_vip_club', categoria: 'targhetta', nome: '⭐ VIP • CLUB SUPPORTER', prezzo: 0, livelloRichiesto: 1, vipOnly: true),
+    FantaStoreItemSpec(id: 'tag_founder_cloud', categoria: 'targhetta', nome: '👑 FONDATORE • MASTERMIND', prezzo: 0, livelloRichiesto: 1, founderOnly: true),
+    FantaStoreItemSpec(id: 'tag_cofounder_ziogab', categoria: 'targhetta', nome: '🛡️ CO-FONDATORE • PILASTRO', prezzo: 0, livelloRichiesto: 1, founderOnly: true),
+    FantaStoreItemSpec(id: 'tag_cofounder_ale04', categoria: 'targhetta', nome: '🚀 CO-FONDATORE • PIONIERE', prezzo: 0, livelloRichiesto: 1, founderOnly: true),
   ];
+
+  /// Solo gli oggetti acquistabili con FantaSpicci nel Negozio
+  static List<FantaStoreItemSpec> get purchasableItems =>
+      all.where((e) => !e.vipOnly && !e.founderOnly).toList();
 
   static final Map<String, FantaStoreItemSpec> byId = {
     for (final item in all) item.id: item,

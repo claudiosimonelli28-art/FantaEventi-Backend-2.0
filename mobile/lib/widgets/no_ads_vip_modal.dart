@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../models/fanta_store_catalog.dart';
 import '../services/api_service.dart';
 import '../services/subscription_service.dart';
 import 'app_toast.dart';
-import 'founder_badge.dart';
 
 class NoAdsVipModal extends StatefulWidget {
   const NoAdsVipModal({super.key});
@@ -59,7 +59,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
   Widget build(BuildContext context) {
     final curUser = _apiService.currentUser;
     final bool isVipActive = curUser?.isNoAds == true;
-    final bool isAdminCloud = curUser != null && FounderBadge.isFounder(curUser.nickname);
+    final bool isOfficialTester = curUser != null && TesterHelper.isOfficialTester(curUser.nickname);
     final String priceStr = _subService.displayPrice;
 
     return Container(
@@ -254,7 +254,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                 color: const Color(0xFF64748B),
               ),
             ),
-            if (isAdminCloud) ...[
+            if (isOfficialTester) ...[
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -272,7 +272,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Test Admin (Visibile solo a Cloud)',
+                            'Modalità Tester VIP (Cloud & Zio Gab)',
                             style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               fontWeight: FontWeight.bold,
@@ -280,7 +280,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                             ),
                           ),
                           Text(
-                            'Simula attivazione/disattivazione VIP No-Ads',
+                            'Attiva/disattiva VIP di test (+250 FS finché attivo)',
                             style: GoogleFonts.inter(fontSize: 10.5, color: const Color(0xFF94A3B8)),
                           ),
                         ],

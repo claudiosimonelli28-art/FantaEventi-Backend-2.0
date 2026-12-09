@@ -454,9 +454,9 @@ class ContextInfoModal extends StatelessWidget {
             ),
             InfoSectionData(
               icon: '🪙',
-              title: 'FantaSpicci, Negozio & Il Mio Armadietto',
+              title: 'FantaSpicci, Negozio & Armadietto',
               description:
-                  'Guadagna FantaSpicci salendo sul podio degli eventi (🥇+25, 🥈+15, 🥉+10 FS su eventi reali di almeno 1 ora con almeno 2 partecipanti e 1 regola assegnata, max 2 podi/giorno), guardando gli spot nel Negozio (+10 FS, max 5/giorno) o con il VIP No-Ads (+250 FS ogni mese). Gli oggetti acquistati restano per sempre nel tuo Armadietto e sono visibili a tutti in Classifica e Lista Amici!',
+                  'Dal pulsante oro con il Carrello in basso a sinistra nella Home puoi aprire "🏪 Negozio" e "🎒 Armadietto". Guadagna FantaSpicci salendo sul podio degli eventi (🥇+25, 🥈+15, 🥉+10 FS su eventi reali di almeno 1 ora con almeno 2 partecipanti e 1 regola assegnata, max 2 podi/giorno), guardando gli spot nel Negozio (+10 FS, max 5/giorno) o con il VIP No-Ads (+250 FS ogni mese). Dall\'Armadietto puoi indossare 1 Accessorio, 1 Cornice e 1 Targhetta visibili a tutti!',
             ),
             InfoSectionData(
               icon: '📜',

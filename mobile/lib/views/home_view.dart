@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/evento.dart';
@@ -22,6 +23,7 @@ import '../viewmodels/home_view_model.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/ad_banner_card.dart';
 import '../widgets/no_ads_vip_modal.dart';
+import 'fanta_store_modal.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -35,12 +37,18 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
 
   late TabController _tabController;
 
-  // Controller e animazioni per lo Speed Dial FAB
+  // Controller e animazioni per lo Speed Dial FAB destro (+)
   late AnimationController _fabAnimationController;
   late Animation<double> _fabRotationAnimation;
   late Animation<double> _fabMenuAnimation;
   late Animation<Offset> _fabSlideAnimation;
   bool _isFabMenuOpen = false;
+
+  // Controller e animazioni per lo Speed Dial FAB sinistro oro (Carrello -> Negozio / Armadietto)
+  late AnimationController _storeFabAnimationController;
+  late Animation<double> _storeFabMenuAnimation;
+  late Animation<Offset> _storeFabSlideAnimation;
+  bool _isStoreFabMenuOpen = false;
 
   // Filtro Tab 1: Feed Eventi
   String _filtroFeedEventi = 'tutti'; // 'tutti', 'in_corso', 'in_programma', 'conclusi'
@@ -65,8 +73,9 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
     TutorialController.instance.addListener(_onTutorialChanged);
     _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() {
-      if (_tabController.indexIsChanging && _isFabMenuOpen) {
-        _closeFabMenu();
+      if (_tabController.indexIsChanging) {
+        if (_isFabMenuOpen) _closeFabMenu();
+        if (_isStoreFabMenuOpen) _closeStoreFabMenu();
       }
     });
 
@@ -109,6 +118,31 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
         if (TutorialController.instance.stage == TutorialStage.step2_tap_crea_evento) {
           TutorialController.instance.setStage(TutorialStage.step1_tap_plus);
         }
+        if (mounted) setState(() {});
+      }
+    });
+
+    _storeFabAnimationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 240),
+    );
+    _storeFabMenuAnimation = CurvedAnimation(
+      parent: _storeFabAnimationController,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    _storeFabSlideAnimation = Tween<Offset>(
+      begin: const Offset(0.0, 0.45),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _storeFabAnimationController,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      ),
+    );
+    _storeFabAnimationController.addStatusListener((status) {
+      if (status == AnimationStatus.completed || status == AnimationStatus.dismissed) {
         if (mounted) setState(() {});
       }
     });
@@ -593,11 +627,16 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
     _viewModel.dispose();
     _tabController.dispose();
     _fabAnimationController.dispose();
+    _storeFabAnimationController.dispose();
     super.dispose();
   }
 
   void _toggleFabMenu() {
     setState(() {
+      if (_isStoreFabMenuOpen) {
+        _isStoreFabMenuOpen = false;
+        _storeFabAnimationController.reverse();
+      }
       _isFabMenuOpen = !_isFabMenuOpen;
       if (_isFabMenuOpen) {
         _fabAnimationController.forward();
@@ -612,6 +651,31 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
       setState(() {
         _isFabMenuOpen = false;
         _fabAnimationController.reverse();
+      });
+    }
+  }
+
+  void _toggleStoreFabMenu() {
+    if (TutorialController.instance.isActive) return;
+    setState(() {
+      if (_isFabMenuOpen) {
+        _isFabMenuOpen = false;
+        _fabAnimationController.reverse();
+      }
+      _isStoreFabMenuOpen = !_isStoreFabMenuOpen;
+      if (_isStoreFabMenuOpen) {
+        _storeFabAnimationController.forward();
+      } else {
+        _storeFabAnimationController.reverse();
+      }
+    });
+  }
+
+  void _closeStoreFabMenu() {
+    if (_isStoreFabMenuOpen) {
+      setState(() {
+        _isStoreFabMenuOpen = false;
+        _storeFabAnimationController.reverse();
       });
     }
   }
@@ -825,22 +889,141 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                     _buildVotazioniTab(),
                   ],
                 ),
-          // Backdrop Overlay quando il menu del FAB è aperto (solo quando tutorial non attivo per non sovrapporsi)
-          if (_isFabMenuOpen && !TutorialController.instance.isActive)
+          // Backdrop Overlay quando uno dei due menu FAB è aperto (solo quando tutorial non attivo per non sovrapporsi)
+          if ((_isFabMenuOpen || _isStoreFabMenuOpen) && !TutorialController.instance.isActive)
             Positioned.fill(
               child: GestureDetector(
-                onTap: () => _closeFabMenu(),
+                onTap: () {
+                  _closeFabMenu();
+                  _closeStoreFabMenu();
+                },
                 behavior: HitTestBehavior.opaque,
                 child: AnimatedBuilder(
-                  animation: _fabAnimationController,
+                  animation: Listenable.merge([
+                    _fabAnimationController,
+                    _storeFabAnimationController,
+                  ]),
                   builder: (context, child) {
+                    final double maxVal = math.max(
+                      _fabAnimationController.value,
+                      _storeFabAnimationController.value,
+                    );
                     return Container(
-                      color: Colors.black.withValues(alpha: 0.55 * _fabAnimationController.value),
+                      color: Colors.black.withValues(alpha: 0.55 * maxVal),
                     );
                   },
                 ),
               ),
             ),
+
+          // FAB Speed Dial Sinistro Oro (Carrello -> Negozio / Armadietto), simmetrico al + a destra
+          Positioned(
+            left: 16,
+            bottom: 16 + MediaQuery.of(context).padding.bottom,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_isStoreFabMenuOpen || _storeFabAnimationController.isAnimating)
+                  SlideTransition(
+                    position: _storeFabSlideAnimation,
+                    child: FadeTransition(
+                      opacity: _storeFabMenuAnimation,
+                      child: ScaleTransition(
+                        scale: _storeFabMenuAnimation,
+                        alignment: Alignment.bottomLeft,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildLeftStoreSpeedDialItem(
+                              label: 'Negozio',
+                              emoji: '🏪',
+                              color: const Color(0xFFFACC15),
+                              darkCircleContent: true,
+                              onTap: () async {
+                                _closeStoreFabMenu();
+                                await FantaStoreModal.mostra(
+                                  context,
+                                  mode: FantaModalMode.negozio,
+                                  onProfileUpdated: () {
+                                    if (mounted) setState(() {});
+                                  },
+                                );
+                                if (mounted) setState(() {});
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            _buildLeftStoreSpeedDialItem(
+                              label: 'Armadietto',
+                              emoji: '🎒',
+                              color: const Color(0xFF9333EA),
+                              onTap: () async {
+                                _closeStoreFabMenu();
+                                await FantaStoreModal.mostra(
+                                  context,
+                                  mode: FantaModalMode.armadietto,
+                                  onProfileUpdated: () {
+                                    if (mounted) setState(() {});
+                                  },
+                                );
+                                if (mounted) setState(() {});
+                              },
+                            ),
+                            const SizedBox(height: 14),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                FloatingActionButton(
+                  heroTag: 'fab_store_speed_dial',
+                  onPressed: _toggleStoreFabMenu,
+                  backgroundColor: const Color(0xFFFACC15),
+                  elevation: 6,
+                  shape: const CircleBorder(),
+                  child: AnimatedBuilder(
+                    animation: _storeFabAnimationController,
+                    builder: (context, _) {
+                      final double t = _storeFabMenuAnimation.value.clamp(0.0, 1.0);
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Opacity(
+                            opacity: (1.0 - t).clamp(0.0, 1.0),
+                            child: Transform.rotate(
+                              angle: t * (math.pi * 0.5),
+                              child: Transform.scale(
+                                scale: 1.0 - (0.35 * t),
+                                child: const Icon(
+                                  Icons.shopping_cart_rounded,
+                                  color: Color(0xFF0F172A),
+                                  size: 27,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Opacity(
+                            opacity: t,
+                            child: Transform.rotate(
+                              angle: (1.0 - t) * (-math.pi * 0.5),
+                              child: Transform.scale(
+                                scale: 0.65 + (0.35 * t),
+                                child: const Icon(
+                                  Icons.close_rounded,
+                                  color: Color(0xFF0F172A),
+                                  size: 30,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
       floatingActionButton: Column(
@@ -1210,6 +1393,75 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLeftStoreSpeedDialItem({
+    required String label,
+    required String emoji,
+    required Color color,
+    required VoidCallback onTap,
+    bool darkCircleContent = false,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 4.0),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [
+                    color,
+                    darkCircleContent ? const Color(0xFFEAB308) : color.withValues(alpha: 0.8),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.5),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: CenteredEmoji(emoji, fontSize: 22),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E293B),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: color.withValues(alpha: 0.7), width: 1.2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Text(
+                label,
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -851,7 +851,7 @@ class ApiService {
   }
 
   /// Acquisto definitivo di un oggetto nel FantaStore
-  Future<Utente> acquistaOggettoStore(String itemId, {bool autoEquip = true}) async {
+  Future<Utente> acquistaOggettoStore(String itemId, {bool autoEquip = false}) async {
     final cur = _currentUser;
     if (cur == null) throw Exception('Utente non autenticato');
 
@@ -939,8 +939,8 @@ class ApiService {
     await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
-  /// Comandi Tester esclusivi per Cloud ('sblocca_tutto' | 'ricarica_spicci' | 'reset_store')
-  Future<Utente> eseguiAzioneTesterStore(String azione) async {
+  /// Comandi Tester esclusivi per Cloud e Zio Gab ('toggle_tester' | 'sblocca_tutto' | 'ricarica_spicci' | 'reset_tester')
+  Future<Utente> eseguiAzioneTesterStore(String azione, {bool? attivo}) async {
     final cur = _currentUser;
     if (cur == null) throw Exception('Utente non autenticato');
 
@@ -952,7 +952,10 @@ class ApiService {
             .post(
               Uri.parse('$url/utenti/store/tester'),
               headers: defaultHeaders,
-              body: jsonEncode({'azione': azione}),
+              body: jsonEncode({
+                'azione': azione,
+                'attivo': ?attivo,
+              }),
             )
             .timeout(const Duration(seconds: 10));
         receivedHttp = true;

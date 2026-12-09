@@ -1,4 +1,5 @@
 import 'package:mongo_dart/mongo_dart.dart';
+import '../utils/fanta_store_items.dart';
 import '../utils/italian_time.dart';
 
 class XpProgression {
@@ -119,6 +120,74 @@ class Utente {
   final String accessorioEquipaggiato;
   final String corniceEquipaggiata;
   final String targhettaEquipaggiata;
+  final bool isStoreTesterActive;
+
+  /// Calcola i FantaSpicci reali guadagnati da spot video e podi (escludendo bonus VIP preview o ricariche Tester)
+  static int extractRealFantaSpicciFromMap(Map<String, dynamic> map) {
+    if (map.containsKey('fantaSpicciReali') && map['fantaSpicciReali'] != null) {
+      final v = (map['fantaSpicciReali'] as num?)?.toInt() ?? 0;
+      return v < 0 ? 0 : v;
+    }
+    final rawNick = (map['nickname'] ?? map['username'] ?? map['nome'] ?? '').toString().trim();
+    if (!FantaStoreItems.isOfficialTesterNickname(rawNick)) {
+      final v = (map['fantaSpicci'] as num?)?.toInt() ?? 0;
+      return v < 0 ? 0 : v;
+    }
+    // Per Cloud e Zio Gab alla prima migrazione da Build 234: ricostruiamo i soli FS reali da spot video e podi
+    int realEarned = 0;
+    final storico = map['storicoVoti'];
+    if (storico is List) {
+      final plusRegex = RegExp(r'\+(\d+)\s*FantaSpicci');
+      final minusRegex = RegExp(r'-(\d+)\s*FantaSpicci');
+      for (final entry in storico) {
+        final s = entry?.toString() ?? '';
+        if (s.contains('Spot Video FantaStore completato') || s.contains('Premio Podio')) {
+          final m = plusRegex.firstMatch(s);
+          if (m != null) {
+            realEarned += int.tryParse(m.group(1) ?? '0') ?? 0;
+          }
+        } else if (s.contains('Sbloccato') && s.contains('FantaStore')) {
+          final m = minusRegex.firstMatch(s);
+          if (m != null) {
+            realEarned -= int.tryParse(m.group(1) ?? '0') ?? 0;
+          }
+        }
+      }
+    }
+    return realEarned < 0 ? 0 : realEarned;
+  }
+
+  /// Estrae l'inventario reale acquistato fuori dalla modalità Tester (escludendo oggetti VIP/Founder dinamici)
+  static List<String> extractRealInventarioFromMap(Map<String, dynamic> map) {
+    if (map.containsKey('inventarioStoreReale') && map['inventarioStoreReale'] is List) {
+      return (map['inventarioStoreReale'] as List<dynamic>)
+          .map((e) => e.toString().trim())
+          .where((s) =>
+              s.isNotEmpty &&
+              s != 'cor_vip_gold' &&
+              s != 'tag_vip_club' &&
+              !s.startsWith('tag_founder_') &&
+              !s.startsWith('tag_cofounder_'))
+          .toSet()
+          .toList();
+    }
+    final rawNick = (map['nickname'] ?? map['username'] ?? map['nome'] ?? '').toString().trim();
+    if (FantaStoreItems.isOfficialTesterNickname(rawNick)) {
+      // Eventuali sblocchi fatti da Cloud in Build 234 erano in modalità tester a costo 0
+      return <String>[];
+    }
+    return (map['inventarioStore'] as List<dynamic>?)
+            ?.map((e) => e.toString().trim())
+            .where((s) =>
+                s.isNotEmpty &&
+                s != 'cor_vip_gold' &&
+                s != 'tag_vip_club' &&
+                !s.startsWith('tag_founder_') &&
+                !s.startsWith('tag_cofounder_'))
+            .toSet()
+            .toList() ??
+        <String>[];
+  }
 
   Utente({
     this.mongoId,
@@ -158,6 +227,7 @@ class Utente {
     this.accessorioEquipaggiato = '',
     this.corniceEquipaggiata = '',
     this.targhettaEquipaggiata = '',
+    this.isStoreTesterActive = false,
   }) : nickname = (nickname != null && nickname.isNotEmpty) ? nickname : (nome.isNotEmpty ? nome : 'Utente');
 
   String get username => nickname;
@@ -251,28 +321,68 @@ class Utente {
         : 0;
 
     final bool parsedNoAds = map['isNoAds'] == true;
-    final bool isFounderCloud = parsedNick.trim().toLowerCase() == 'cloud' ||
-        parsedNome.trim().toLowerCase() == 'cloud';
+    final bool isOfficialTester = FantaStoreItems.isOfficialTesterNickname(parsedNick);
+    final bool parsedStoreTesterActive = isOfficialTester && (map['isStoreTesterActive'] == true);
+    final String? founderTagId = FantaStoreItems.founderTagIdForNickname(parsedNick);
 
-    final int parsedFantaSpicci = (map['fantaSpicci'] as num?)?.toInt() ?? 0;
-    final List<String> parsedInventario = (map['inventarioStore'] as List<dynamic>?)
-            ?.map((e) => e.toString().trim())
-            .where((s) => s.isNotEmpty)
-            .toSet()
-            .toList() ??
-        [];
-    if (parsedNoAds || isFounderCloud) {
-      if (!parsedInventario.contains('cor_vip_gold')) parsedInventario.add('cor_vip_gold');
-      if (!parsedInventario.contains('tag_vip_club')) parsedInventario.add('tag_vip_club');
+    final int realFs = extractRealFantaSpicciFromMap(map);
+    final String noAdsPlatform = (map['noAdsPlatform'] ?? '').toString().trim();
+    final int vipPreviewBonusFs = parsedNoAds
+        ? ((map['vipPreviewBonusFs'] as num?)?.toInt() ??
+            (noAdsPlatform == 'admin_preview' ? 250 : 0))
+        : 0;
+    final int testerFs = (map['testerFantaSpicci'] as num?)?.toInt() ?? 500;
+
+    final int parsedFantaSpicci = parsedStoreTesterActive
+        ? (testerFs < 0 ? 0 : testerFs)
+        : (realFs + (vipPreviewBonusFs < 0 ? 0 : vipPreviewBonusFs));
+
+    final Set<String> effectiveInvSet = <String>{
+      ...extractRealInventarioFromMap(map),
+    };
+    if (founderTagId != null) {
+      effectiveInvSet.add(founderTagId);
     }
+    if (parsedNoAds) {
+      effectiveInvSet.add('cor_vip_gold');
+      effectiveInvSet.add('tag_vip_club');
+    }
+    if (parsedStoreTesterActive) {
+      if (map['testerUnlockAll'] == true) {
+        for (final it in FantaStoreItems.purchasableItems) {
+          effectiveInvSet.add(it.id);
+        }
+      }
+      final testerInvRaw = map['testerInventarioStore'];
+      if (testerInvRaw is List) {
+        for (final e in testerInvRaw) {
+          final s = e.toString().trim();
+          if (s.isNotEmpty &&
+              !s.startsWith('tag_founder_') &&
+              !s.startsWith('tag_cofounder_') &&
+              s != 'cor_vip_gold' &&
+              s != 'tag_vip_club') {
+            effectiveInvSet.add(s);
+          }
+        }
+      }
+    }
+    final List<String> parsedInventario = effectiveInvSet.toList();
 
-    final String rawAcc = (map['accessorioEquipaggiato'] ?? '').toString().trim();
+    String rawAcc = (map['accessorioEquipaggiato'] ?? '').toString().trim();
     String rawCor = (map['corniceEquipaggiata'] ?? '').toString().trim();
     String rawTag = (map['targhettaEquipaggiata'] ?? '').toString().trim();
-    if (!parsedNoAds && !isFounderCloud) {
-      if (rawCor == 'cor_vip_gold') rawCor = '';
-      if (rawTag == 'tag_vip_club') rawTag = '';
+    final bool tagInit = map['targhettaInitialized'] == true;
+
+    // Se un Fondatore o Co-Fondatore (Cloud, Zio Gab, Ale04) non ha ancora scelto/tolto la targhetta, parte con la propria
+    if (founderTagId != null && !tagInit && rawTag.isEmpty) {
+      rawTag = founderTagId;
     }
+
+    // Qualsiasi oggetto non presente nell'inventario attivo (es. Tester spento o VIP scaduto) viene tolto automaticamente
+    if (rawAcc.isNotEmpty && !effectiveInvSet.contains(rawAcc)) rawAcc = '';
+    if (rawCor.isNotEmpty && !effectiveInvSet.contains(rawCor)) rawCor = '';
+    if (rawTag.isNotEmpty && !effectiveInvSet.contains(rawTag)) rawTag = '';
 
     return Utente(
       mongoId: mId,
@@ -321,6 +431,7 @@ class Utente {
       accessorioEquipaggiato: rawAcc,
       corniceEquipaggiata: rawCor,
       targhettaEquipaggiata: rawTag,
+      isStoreTesterActive: parsedStoreTesterActive,
     );
   }
 
@@ -366,6 +477,7 @@ class Utente {
       'accessorioEquipaggiato': accessorioEquipaggiato,
       'corniceEquipaggiata': corniceEquipaggiata,
       'targhettaEquipaggiata': targhettaEquipaggiata,
+      'isStoreTesterActive': isStoreTesterActive,
     };
     if (mongoId != null) {
       map['_id'] = mongoId;
@@ -403,6 +515,7 @@ class Utente {
       'accessorioEquipaggiato': accessorioEquipaggiato,
       'corniceEquipaggiata': corniceEquipaggiata,
       'targhettaEquipaggiata': targhettaEquipaggiata,
+      'isStoreTesterActive': isStoreTesterActive,
       'countGiudice': countGiudice,
       'countAvvocato': countGiudice,
       'countReMalus': countReMalus,

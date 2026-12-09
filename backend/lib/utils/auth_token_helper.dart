@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:shelf/shelf.dart';
 import '../db/db_service.dart';
+import 'fanta_store_items.dart';
 
 class AuthTokenHelper {
   static String get _secret {
@@ -132,6 +133,15 @@ class AuthTokenHelper {
     if (auth == null) return false;
     if (auth['isAdmin'] == true) return true;
     final nick = (auth['nickname'] ?? '').toString().trim().toLowerCase();
-    return nick == 'cloud' || nick == 'claudio';
+    return nick == 'cloud' || nick == 'claudio' || nick == 'claude';
+  }
+
+  /// Verifica crittograficamente se la richiesta proviene da uno dei due Tester Ufficiali (Cloud o Zio Gab)
+  static bool isTesterRequest(Request request) {
+    final auth = getAuthFromRequest(request);
+    if (auth == null) return false;
+    if (auth['isAdmin'] == true) return true;
+    final nick = (auth['nickname'] ?? '').toString();
+    return FantaStoreItems.isOfficialTesterNickname(nick);
   }
 }
