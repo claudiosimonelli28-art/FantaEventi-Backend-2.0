@@ -14,6 +14,7 @@ import 'package:backend/controllers/notifica_controller.dart';
 import 'package:backend/controllers/var_controller.dart';
 import 'package:backend/controllers/privacy_controller.dart';
 import 'package:backend/controllers/segnalazione_controller.dart';
+import 'package:backend/controllers/album_controller.dart';
 import 'package:backend/utils/auth_token_helper.dart';
 import 'package:backend/utils/nickname_helper.dart';
 
@@ -458,6 +459,7 @@ void main() async {
   final notificaCtrl = NotificaController();
   final varCtrl = VarController();
   final segnalazioneCtrl = SegnalazioneController();
+  final albumCtrl = AlbumController();
 
   // Health Check
   app.get('/api/health', (Request req) => Response.ok('OK v2.10-antideadlock'));
@@ -534,6 +536,12 @@ void main() async {
   app.get('/api/var/giudice', varCtrl.getRichiesteVarGiudice);
   app.post('/api/var/vota-testimone', varCtrl.votaTestimonianza);
   app.post('/api/var/decidi', varCtrl.decidiRichiesta);
+
+  // Rotte Album Segreto Evento & Roast AI
+  app.post('/api/album/carica', albumCtrl.caricaFoto);
+  app.get('/api/album/evento', albumCtrl.getAlbumEvento);
+  app.get('/api/album/foto', albumCtrl.getSingolaFoto);
+  app.post('/api/album/elimina-foto', albumCtrl.eliminaFotoModerazione);
 
   // Informativa sulla Privacy & Termini di Servizio (Web endpoint pubblico per Google Play & Apple Store)
   app.get('/privacy', PrivacyController.getPrivacyPolicy);

@@ -433,6 +433,12 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
               '• ⚡ Il Giustiziere: Chi ha aperto più chiamate VAR approvate con successo.',
         ),
         _buildInfoItem(
+          icon: '🎞️',
+          title: 'Rullino Segreto & Album con Roast AI',
+          description:
+              'Negli eventi di almeno 20 minuti, tutti i partecipanti confermati possono scattare o caricare foto illimitate nel Rullino Segreto mentre l\'evento è in programma o in corso: una volta confermata, nessuna foto può essere rivista fino alla fine! Appena l\'evento è Concluso, si bloccano i caricamenti e si sblocca l\'Album scorrevole in orizzontale in ordine cronologico, con i commenti super ironici e pungenti dell\'AI su ogni scatto!',
+        ),
+        _buildInfoItem(
           icon: '🆔',
           title: 'Codice Amico nel Profilo',
           description:

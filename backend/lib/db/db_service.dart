@@ -28,6 +28,30 @@ class DbService {
   DbCollection get richiesteVarCollection => db.collection('RichiesteVar');
   DbCollection get notificheCollection => db.collection('Notifiche');
   DbCollection get segnalazioniCollection => db.collection('Segnalazioni');
+  DbCollection get fotoEventoCollection => db.collection('FotoEvento');
+
+  static String get geminiApiKey {
+    final key = Platform.environment['GEMINI_API_KEY'];
+    if (key != null && key.trim().isNotEmpty) return key.trim();
+    final candidates = [
+      File('.env'),
+      File('../.env'),
+      File('C:\\Users\\Claudio\\Desktop\\Antigravity\\Fanta_eventi2.0\\Ai\\backend\\.env'),
+    ];
+    for (var envFile in candidates) {
+      try {
+        if (envFile.existsSync()) {
+          final lines = envFile.readAsLinesSync();
+          for (var line in lines) {
+            if (line.startsWith('GEMINI_API_KEY=')) {
+              return line.substring('GEMINI_API_KEY='.length).trim();
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    return '';
+  }
 
   static String get brevoApiKey {
     final key = Platform.environment['BREVO_API_KEY'];

@@ -21,6 +21,7 @@ import '../widgets/tutorial_spotlight_overlay.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/context_info_modal.dart';
+import '../widgets/event_album_section.dart';
 import '../viewmodels/event_detail_view_model.dart';
 
 class EventDetailView extends StatefulWidget {
@@ -451,6 +452,13 @@ class _EventDetailViewState extends State<EventDetailView> {
                   // SEZIONE CLASSIFICA DINAMICA LIVE EVENTO
                   _buildLeaderboardSection(),
                   const SizedBox(height: 24),
+
+                  // SEZIONE RULLINO SEGRETO / ALBUM DELL'EVENTO CON ROAST AI
+                  EventAlbumSection(
+                    evento: _evento,
+                    isPartecipanteConfermato: giaPartecipa,
+                    isCreatore: isCreatore,
+                  ),
 
                   // SEZIONE QUORUM VOTAZIONI DINAMICO IN TEMPO REALE
                   _buildQuorumLiveCard(),

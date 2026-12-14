@@ -381,6 +381,12 @@ class ContextInfoModal extends StatelessWidget {
                   'Ti permette di lanciare al volo una nuova proposta di bonus/malus da sottoporre immediatamente al voto democratico di tutti i partecipanti.',
             ),
             InfoSectionData(
+              icon: '🎞️',
+              title: 'Rullino Segreto & Album dell\'Evento (con Roast AI)',
+              description:
+                  'Disponibile per tutti i partecipanti confermati negli eventi di almeno 20 minuti: finché l\'evento è in programma o in corso puoi scattare o caricare foto illimitate che restano sigillate e invisibili a tutti fino alla fine. Appena l\'evento diventa Concluso, non si possono più caricare foto e si sblocca il carosello orizzontale in ordine cronologico con le battute pungenti dell\'Intelligenza Artificiale su ogni foto!',
+            ),
+            InfoSectionData(
               icon: '🥇',
               title: 'Podio Finale & Condivisione Instagram / Social',
               description:

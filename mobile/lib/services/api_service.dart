@@ -11,6 +11,7 @@ import '../models/evento.dart';
 import '../models/bonus_malus.dart';
 import '../models/votazione.dart';
 import '../models/richiesta_var.dart';
+import '../models/foto_album_evento.dart';
 import 'push_notification_service.dart';
 
 class SessionAwareHttp {
@@ -3929,5 +3930,116 @@ class ApiService {
     }
 
     await _throwActionNetworkError();
+  }
+
+  // ==========================================
+  // ALBUM SEGRETO EVENTO & ROAST AI
+  // ==========================================
+
+  Future<StatoAlbumEvento?> getAlbumEvento(String eventoId) async {
+    if (eventoId.trim().isEmpty) return null;
+    for (final url in baseUrls) {
+      try {
+        final res = await http
+            .get(
+              Uri.parse('$url/album/evento?eventoId=${Uri.encodeComponent(eventoId.trim())}'),
+              headers: defaultHeaders,
+            )
+            .timeout(const Duration(seconds: 10));
+        if (res.statusCode == 200 && !res.body.contains('<html>')) {
+          final data = jsonDecode(res.body) as Map<String, dynamic>;
+          return StatoAlbumEvento.fromJson(data);
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  Future<({int totaleFoto, int mieFotoCount, int autoriDistinti})> caricaFotoAlbumEvento({
+    required String eventoId,
+    required String fotoBase64,
+  }) async {
+    bool receivedHttp = false;
+    for (final url in baseUrls) {
+      String? serverRuleError;
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/album/carica'),
+              headers: defaultHeaders,
+              body: jsonEncode({
+                'eventoId': eventoId.trim(),
+                'fotoBase64': fotoBase64,
+              }),
+            )
+            .timeout(const Duration(seconds: 15));
+        receivedHttp = true;
+
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (res.statusCode == 200 && data['success'] == true) {
+          return (
+            totaleFoto: (data['totaleFoto'] as num?)?.toInt() ?? 1,
+            mieFotoCount: (data['mieFotoCount'] as num?)?.toInt() ?? 1,
+            autoriDistinti: (data['autoriDistinti'] as num?)?.toInt() ?? 1,
+          );
+        } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
+          serverRuleError = data['error'].toString();
+        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
+    }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
+  }
+
+  Future<({String fotoBase64, String commentoIronico})?> getSingolaFotoAlbum(String fotoId) async {
+    if (fotoId.trim().isEmpty) return null;
+    for (final url in baseUrls) {
+      try {
+        final res = await http
+            .get(
+              Uri.parse('$url/album/foto?id=${Uri.encodeComponent(fotoId.trim())}'),
+              headers: defaultHeaders,
+            )
+            .timeout(const Duration(seconds: 10));
+        if (res.statusCode == 200 && !res.body.contains('<html>')) {
+          final data = jsonDecode(res.body) as Map<String, dynamic>;
+          final b64 = (data['fotoBase64'] ?? '').toString().trim();
+          final roast = (data['commentoIronico'] ?? '').toString().trim();
+          if (b64.isNotEmpty) {
+            return (fotoBase64: b64, commentoIronico: roast);
+          }
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  Future<void> eliminaFotoAlbumModerazione(String fotoId) async {
+    bool receivedHttp = false;
+    for (final url in baseUrls) {
+      String? serverRuleError;
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/album/elimina-foto'),
+              headers: defaultHeaders,
+              body: jsonEncode({'fotoId': fotoId.trim()}),
+            )
+            .timeout(const Duration(seconds: 10));
+        receivedHttp = true;
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (res.statusCode == 200 && data['success'] == true) {
+          return;
+        } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
+          serverRuleError = data['error'].toString();
+        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
+    }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 }

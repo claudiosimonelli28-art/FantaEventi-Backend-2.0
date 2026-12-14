@@ -1,0 +1,1188 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import '../models/evento.dart';
+import '../models/foto_album_evento.dart';
+import '../services/api_service.dart';
+import '../services/tutorial_controller.dart';
+import 'app_toast.dart';
+import 'avatar_helper.dart';
+import 'fanta_store_widgets.dart';
+
+class EventAlbumSection extends StatefulWidget {
+  final Evento evento;
+  final bool isPartecipanteConfermato;
+  final bool isCreatore;
+
+  /// Durata minima evento (in minuti) per attivare l'Album (20 min per test, allineato al backend)
+  static const int minDurataMinutiAlbum = 20;
+
+  const EventAlbumSection({
+    super.key,
+    required this.evento,
+    required this.isPartecipanteConfermato,
+    required this.isCreatore,
+  });
+
+  static bool isEventoIdoneoPerAlbum(Evento ev) {
+    if (ev.isAnnullato) return false;
+    if (TutorialController.instance.isTutorialEvent(ev)) return false;
+    final durataMinuti = ev.dataFine.difference(ev.data).inMinutes;
+    return durataMinuti >= minDurataMinutiAlbum;
+  }
+
+  @override
+  State<EventAlbumSection> createState() => _EventAlbumSectionState();
+}
+
+class _EventAlbumSectionState extends State<EventAlbumSection> {
+  final ApiService _apiService = ApiService();
+  final ImagePicker _picker = ImagePicker();
+  late final PageController _pageController;
+
+  StatoAlbumEvento? _statoAlbum;
+  final List<FotoAlbumEvento> _fotoList = <FotoAlbumEvento>[];
+  final Map<String, Uint8List> _decodedCache = <String, Uint8List>{};
+  final Set<String> _loadingPhotoIds = <String>{};
+
+  bool _isInitialLoading = true;
+  bool _isUploading = false;
+  int _currentSlideIndex = 0;
+  Timer? _pollTimer;
+
+  bool get _canAccess =>
+      (widget.isPartecipanteConfermato || widget.isCreatore) &&
+      EventAlbumSection.isEventoIdoneoPerAlbum(widget.evento);
+
+  bool get _isAdminCloud {
+    final nick = (_apiService.currentUser?.nickname ?? '')
+        .replaceAll(' ', '')
+        .trim()
+        .toLowerCase();
+    return nick == 'cloud' || nick == 'claudio' || nick == 'claude';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+    if (_canAccess) {
+      _caricaStatoAlbum();
+      _avviaPollingSeNecessario();
+    } else {
+      _isInitialLoading = false;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant EventAlbumSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldConcluso = oldWidget.evento.isConcluso;
+    final newConcluso = widget.evento.isConcluso;
+    final oldAccess = (oldWidget.isPartecipanteConfermato || oldWidget.isCreatore) &&
+        EventAlbumSection.isEventoIdoneoPerAlbum(oldWidget.evento);
+
+    if (_canAccess && (!oldAccess || oldConcluso != newConcluso || oldWidget.evento.id != widget.evento.id)) {
+      _caricaStatoAlbum();
+      _avviaPollingSeNecessario();
+    }
+  }
+
+  void _avviaPollingSeNecessario() {
+    _pollTimer?.cancel();
+    if (!_canAccess) return;
+    if (!widget.evento.isConcluso) {
+      _pollTimer = Timer.periodic(const Duration(seconds: 12), (_) {
+        if (mounted && _canAccess) {
+          _caricaStatoAlbum(silent: true);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  Uint8List? _decodeBase64Safe(String fotoId, String rawB64) {
+    if (rawB64.isEmpty) return null;
+    final cached = _decodedCache[fotoId];
+    if (cached != null) return cached;
+    try {
+      String clean = rawB64;
+      final commaIdx = clean.indexOf(',');
+      if (commaIdx > 0) {
+        clean = clean.substring(commaIdx + 1).trim();
+      }
+      final bytes = base64Decode(clean);
+      if (bytes.isNotEmpty) {
+        _decodedCache[fotoId] = bytes;
+        return bytes;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> _caricaStatoAlbum({bool silent = false}) async {
+    if (!silent && mounted) {
+      setState(() => _isInitialLoading = true);
+    }
+    final res = await _apiService.getAlbumEvento(widget.evento.id);
+    if (!mounted) return;
+
+    if (res != null) {
+      setState(() {
+        _statoAlbum = res;
+        _isInitialLoading = false;
+        if (res.isConcluso) {
+          _pollTimer?.cancel();
+          _fotoList
+            ..clear()
+            ..addAll(res.foto);
+          for (final f in _fotoList) {
+            if (f.fotoBase64.isNotEmpty) {
+              _decodeBase64Safe(f.id, f.fotoBase64);
+            }
+          }
+          if (_currentSlideIndex >= _fotoList.length) {
+            _currentSlideIndex = _fotoList.isEmpty ? 0 : _fotoList.length - 1;
+          }
+        }
+      });
+      if (res.isConcluso && _fotoList.isNotEmpty) {
+        _preloadVicini(_currentSlideIndex);
+      }
+    } else if (!silent) {
+      setState(() => _isInitialLoading = false);
+    }
+  }
+
+  void _preloadVicini(int centerIndex) {
+    for (int offset = 0; offset <= 2; offset++) {
+      final idx = centerIndex + offset;
+      if (idx >= 0 && idx < _fotoList.length) {
+        final item = _fotoList[idx];
+        if (!_decodedCache.containsKey(item.id) && !_loadingPhotoIds.contains(item.id)) {
+          _scaricaSingolaFoto(idx, item.id);
+        }
+      }
+    }
+  }
+
+  Future<void> _scaricaSingolaFoto(int indexHint, String fotoId) async {
+    if (_loadingPhotoIds.contains(fotoId)) return;
+    _loadingPhotoIds.add(fotoId);
+    try {
+      final res = await _apiService.getSingolaFotoAlbum(fotoId);
+      if (!mounted || res == null) return;
+      _decodeBase64Safe(fotoId, res.fotoBase64);
+      final realIdx = _fotoList.indexWhere((f) => f.id == fotoId);
+      if (realIdx != -1) {
+        setState(() {
+          _fotoList[realIdx] = _fotoList[realIdx].copyWith(
+            fotoBase64: res.fotoBase64,
+            commentoIronico: res.commentoIronico.isNotEmpty
+                ? res.commentoIronico
+                : _fotoList[realIdx].commentoIronico,
+          );
+        });
+      }
+    } finally {
+      _loadingPhotoIds.remove(fotoId);
+    }
+  }
+
+  Future<void> _scegliESigillaFoto(ImageSource source) async {
+    if (_isUploading) return;
+    if (widget.evento.isConcluso) {
+      AppToast.showWarning(
+        context,
+        'Rullino Chiuso 🎞️',
+        'L\'evento è concluso! Non è più possibile caricare nuove foto.',
+      );
+      return;
+    }
+
+    Uint8List? pickedBytes;
+    try {
+      final XFile? file = await _picker.pickImage(
+        source: source,
+        maxWidth: 1080,
+        maxHeight: 1080,
+        imageQuality: 72,
+      );
+      if (file == null) return;
+      pickedBytes = await file.readAsBytes();
+    } catch (_) {
+      if (mounted) {
+        AppToast.showError(
+          context,
+          'Accesso Fotocamera/Galleria',
+          'Impossibile acquisire la foto. Verifica i permessi nelle impostazioni del telefono.',
+        );
+      }
+      return;
+    }
+
+    if (!mounted || pickedBytes.isEmpty) return;
+
+    // Modale di conferma prima di sigillare la foto nel Rullino Segreto
+    final bool? confermata = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dCtx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E293B),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: Color(0xFFFACC15), width: 1.5),
+        ),
+        title: Row(
+          children: [
+            const CenteredEmoji('📸', fontSize: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Sigilla nel Rullino Segreto',
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 260),
+                  child: Image.memory(
+                    pickedBytes!,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F172A),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.45)),
+                ),
+                child: Text(
+                  '🔒 Ultima occhiata! Appena premi conferma, questa foto verrà chiusa a chiave nel rullino dell\'evento e NESSUNO (nemmeno tu!) potrà più rivederla fino alla conclusione dell\'evento.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(
+                    color: const Color(0xFFFDE68A),
+                    fontSize: 11.8,
+                    height: 1.38,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dCtx, false),
+            child: Text(
+              'ANNULLA',
+              style: GoogleFonts.poppins(
+                color: const Color(0xFF94A3B8),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.pop(dCtx, true),
+            icon: const Icon(Icons.lock_rounded, size: 16),
+            label: Text(
+              'CONFERMA E SIGILLA',
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFACC15),
+              foregroundColor: const Color(0xFF0F172A),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confermata != true || !mounted) return;
+
+    setState(() => _isUploading = true);
+    try {
+      final b64Payload = 'data:image/jpeg;base64,${base64Encode(pickedBytes)}';
+      final counts = await _apiService.caricaFotoAlbumEvento(
+        eventoId: widget.evento.id,
+        fotoBase64: b64Payload,
+      );
+      if (!mounted) return;
+      setState(() {
+        _statoAlbum = StatoAlbumEvento(
+          eligible: true,
+          isConcluso: false,
+          totaleFoto: counts.totaleFoto,
+          mieFotoCount: counts.mieFotoCount,
+          autoriDistinti: counts.autoriDistinti,
+          foto: const [],
+        );
+      });
+      AppToast.showSuccess(
+        context,
+        'Foto Sigillata nel Rullino! 🔒',
+        'Potrete sfogliarla tutti insieme (con i commenti pungenti dell\'AI!) appena l\'evento sarà concluso.',
+        const Duration(seconds: 4),
+      );
+    } catch (e) {
+      if (mounted) {
+        AppToast.showError(
+          context,
+          'Caricamento non riuscito',
+          e.toString().replaceAll('Exception: ', ''),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isUploading = false);
+    }
+  }
+
+  Future<void> _condividiOSalvaFoto(FotoAlbumEvento foto, Uint8List bytes) async {
+    try {
+      final tempDir = await getTemporaryDirectory();
+      final file = File('${tempDir.path}/album_${foto.id}.jpg');
+      await file.writeAsBytes(bytes);
+
+      Rect? origin;
+      if (mounted) {
+        final box = context.findRenderObject() as RenderBox?;
+        if (box != null) {
+          origin = box.localToGlobal(Offset.zero) & box.size;
+        }
+      }
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'image/jpeg')],
+          text:
+              '📸 Album "${widget.evento.titolo}" (scatto di @${foto.autore})\n🔥 Roast AI: "${foto.commentoIronico}"',
+          sharePositionOrigin: origin,
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        AppToast.showError(context, 'Errore', 'Impossibile condividere o salvare la foto.');
+      }
+    }
+  }
+
+  void _apriFotoSchermoIntero(FotoAlbumEvento foto, Uint8List bytes) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.92),
+      builder: (dCtx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '📸 @${foto.autore}  •  ${foto.orarioFormattato}',
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Salva o condividi',
+                      onPressed: () => _condividiOSalvaFoto(foto, bytes),
+                      icon: const Icon(Icons.ios_share_rounded, color: Color(0xFFFACC15)),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(dCtx),
+                      icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            Flexible(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: InteractiveViewer(
+                  minScale: 1.0,
+                  maxScale: 4.0,
+                  child: Image.memory(bytes, fit: BoxFit.contain),
+                ),
+              ),
+            ),
+            if (foto.commentoIronico.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E293B),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.6)),
+                ),
+                child: Text(
+                  '🔥 "${foto.commentoIronico}"',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFFFEF08A),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _mostraMenuModerazioneFoto(FotoAlbumEvento foto) async {
+    final bool puoRimuovereDiretto = widget.isCreatore || _isAdminCloud;
+    final String? scelta = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFF1E293B),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF475569),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 14),
+              ListTile(
+                leading: const Icon(Icons.flag_rounded, color: Color(0xFFF59E0B)),
+                title: Text(
+                  'Segnala contenuto inappropriato',
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  'Invia una segnalazione per foto offensiva di @${foto.autore}',
+                  style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 11.5),
+                ),
+                onTap: () => Navigator.pop(sCtx, 'segnala'),
+              ),
+              if (puoRimuovereDiretto)
+                ListTile(
+                  leading: const Icon(Icons.delete_forever_rounded, color: Color(0xFFEF4444)),
+                  title: Text(
+                    'Rimuovi foto dall\'album (Moderazione)',
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFFF87171),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Visibile solo all\'Organizzatore dell\'evento o Admin',
+                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 11.5),
+                  ),
+                  onTap: () => Navigator.pop(sCtx, 'rimuovi'),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (!mounted || scelta == null) return;
+
+    if (scelta == 'segnala') {
+      final ok = await _apiService.inviaSegnalazione(
+        segnalato: foto.autore,
+        motivo: 'Foto inappropriata nell\'Album Evento',
+        dettagli: 'Evento "${widget.evento.titolo}" (${widget.evento.id}) - Foto #${foto.ordine} (${foto.id})',
+      );
+      if (!mounted) return;
+      if (ok) {
+        AppToast.showSuccess(
+          context,
+          'Segnalazione Inviata 🛡️',
+          'Grazie! La foto è stata segnalata al Centro Moderazione.',
+        );
+      } else {
+        AppToast.showError(context, 'Errore', 'Verifica la connessione internet e riprova.');
+      }
+    } else if (scelta == 'rimuovi') {
+      try {
+        await _apiService.eliminaFotoAlbumModerazione(foto.id);
+        if (!mounted) return;
+        setState(() {
+          _fotoList.removeWhere((f) => f.id == foto.id);
+          _decodedCache.remove(foto.id);
+          if (_currentSlideIndex >= _fotoList.length) {
+            _currentSlideIndex = _fotoList.isEmpty ? 0 : _fotoList.length - 1;
+          }
+        });
+        AppToast.showInfo(context, 'Foto Rimossa', 'La foto è stata eliminata dall\'album.');
+      } catch (e) {
+        if (mounted) {
+          AppToast.showError(
+            context,
+            'Rimozione non riuscita',
+            e.toString().replaceAll('Exception: ', ''),
+          );
+        }
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_canAccess) {
+      return const SizedBox.shrink();
+    }
+
+    final bool isEventoConcluso = widget.evento.isConcluso || (_statoAlbum?.isConcluso == true);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24.0),
+      child: isEventoConcluso ? _buildUnlockedCarouselCard() : _buildLockedTimeCapsuleCard(),
+    );
+  }
+
+  /// VISTA 1: EVENTO IN PROGRAMMA O IN CORSO -> RULLINO SEGRETO / CAPSULA DEL TEMPO
+  Widget _buildLockedTimeCapsuleCard() {
+    final int totFoto = _statoAlbum?.totaleFoto ?? 0;
+    final int mieFoto = _statoAlbum?.mieFotoCount ?? 0;
+    final int fotografi = _statoAlbum?.autoriDistinti ?? 0;
+
+    final dtEnd = widget.evento.dataFine;
+    final fineStr =
+        '${dtEnd.day.toString().padLeft(2, '0')}/${dtEnd.month.toString().padLeft(2, '0')} alle ${dtEnd.hour.toString().padLeft(2, '0')}:${dtEnd.minute.toString().padLeft(2, '0')}';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFF9333EA).withValues(alpha: 0.20),
+            const Color(0xFF1E293B),
+            const Color(0xFFF59E0B).withValues(alpha: 0.12),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.6), width: 1.3),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF9333EA).withValues(alpha: 0.15),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F172A),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFFACC15), width: 1.3),
+                ),
+                child: const CenteredEmoji('📸', fontSize: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'RULLINO SEGRETO DELL\'EVENTO',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFFFACC15),
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    Text(
+                      'Scatta ora, sfoglia tutto solo a fine serata!',
+                      style: GoogleFonts.inter(
+                        fontSize: 11.5,
+                        color: const Color(0xFFCBD5E1),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F172A),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFC084FC).withValues(alpha: 0.7)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.lock_rounded, color: Color(0xFFC084FC), size: 13),
+                    const SizedBox(width: 4),
+                    Text(
+                      '$totFoto foto',
+                      style: GoogleFonts.poppins(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A).withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFF334155)),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  totFoto == 0
+                      ? '🎞️ Il rullino è ancora vergine! Rompi il ghiaccio con il primo scatto imbarazzante.'
+                      : '🔒 $totFoto foto sigillate nella capsula ($mieFoto tue • $fotografi ${fotografi == 1 ? "fotografo" : "fotografi"})',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Nessuno può rivedere le foto finché l\'evento non sarà concluso ($fineStr). Allo sblocco l\'AI massacrerà ogni scatto con i suoi commenti pungenti!',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    color: const Color(0xFF94A3B8),
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (_isUploading)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFFFACC15)),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Sigillando la foto nel rullino segreto...',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFFFACC15),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () => _scegliESigillaFoto(ImageSource.camera),
+                    icon: const Icon(Icons.camera_alt_rounded, size: 18),
+                    label: Text(
+                      'SCATTA FOTO',
+                      style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFFACC15),
+                      foregroundColor: const Color(0xFF0F172A),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _scegliESigillaFoto(ImageSource.gallery),
+                    icon: const Icon(Icons.photo_library_rounded, size: 18, color: Color(0xFFC084FC)),
+                    label: Text(
+                      'DA GALLERIA',
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                        color: Colors.white,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0F172A).withValues(alpha: 0.75),
+                      side: const BorderSide(color: Color(0xFFC084FC), width: 1.3),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// VISTA 2: EVENTO CONCLUSO -> CAROSELLO ORIZZONTALE CRONOLOGICO CON ROAST AI PUNGENTE
+  Widget _buildUnlockedCarouselCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1E293B), Color(0xFF151C2E)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.65), width: 1.4),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.35),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Album Sbloccato
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFACC15).withValues(alpha: 0.16),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFFACC15)),
+                ),
+                child: const CenteredEmoji('🎞️', fontSize: 19),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'ALBUM DELL\'EVENTO SBLOCCATO',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFFFACC15),
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                    Text(
+                      _fotoList.isEmpty
+                          ? 'Rullino chiuso a fine serata'
+                          : 'Scorri in orizzontale dal 1° all\'ultimo scatto 🔥',
+                      style: GoogleFonts.inter(fontSize: 11.2, color: const Color(0xFF94A3B8)),
+                    ),
+                  ],
+                ),
+              ),
+              if (_fotoList.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.6)),
+                  ),
+                  child: Text(
+                    '${_currentSlideIndex + 1} / ${_fotoList.length}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFFFACC15),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          if (_isInitialLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                child: CircularProgressIndicator(color: Color(0xFFFACC15)),
+              ),
+            )
+          else if (_fotoList.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFF334155)),
+              ),
+              child: Column(
+                children: [
+                  const CenteredEmoji('📷', fontSize: 34),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Nessuna foto nel rullino',
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Durante questo evento non sono state scattate foto nel Rullino Segreto.',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            // CAROSELLO ORIZZONTALE (Da sinistra a destra in ordine cronologico: 1 -> 2 -> 3...)
+            SizedBox(
+              height: 430,
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: _fotoList.length,
+                onPageChanged: (idx) {
+                  setState(() => _currentSlideIndex = idx);
+                  _preloadVicini(idx);
+                },
+                itemBuilder: (context, index) {
+                  final foto = _fotoList[index];
+                  return _buildCarouselSlide(foto, index);
+                },
+              ),
+            ),
+
+            if (_fotoList.length > 1) ...[
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _currentSlideIndex > 0
+                        ? () => _pageController.previousPage(
+                              duration: const Duration(milliseconds: 260),
+                              curve: Curves.easeOutCubic,
+                            )
+                        : null,
+                    icon: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 18,
+                      color: _currentSlideIndex > 0
+                          ? const Color(0xFFFACC15)
+                          : const Color(0xFF475569),
+                    ),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: List.generate(
+                            _fotoList.length > 18 ? 18 : _fotoList.length,
+                            (dotIdx) {
+                              final int mappedIdx = _fotoList.length > 18
+                                  ? ((_currentSlideIndex / _fotoList.length) * 18).floor().clamp(0, 17)
+                                  : dotIdx;
+                              final bool active = dotIdx == mappedIdx;
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                width: active ? 18 : 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? const Color(0xFFFACC15)
+                                      : const Color(0xFF475569),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _currentSlideIndex < _fotoList.length - 1
+                        ? () => _pageController.nextPage(
+                              duration: const Duration(milliseconds: 260),
+                              curve: Curves.easeOutCubic,
+                            )
+                        : null,
+                    icon: Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 18,
+                      color: _currentSlideIndex < _fotoList.length - 1
+                          ? const Color(0xFFFACC15)
+                          : const Color(0xFF475569),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCarouselSlide(FotoAlbumEvento foto, int index) {
+    final Uint8List? bytes = _decodeBase64Safe(foto.id, foto.fotoBase64);
+    final autoreUtente = _apiService.getUtenteInMemoria(foto.autore);
+    final String fallbackAv = _apiService.getAvatarPerUtente(foto.autore);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Barra Autore + Orario + Azioni (Condividi/Salva + Segnala UGC)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: const BoxDecoration(
+              color: Color(0xFF0F172A),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: Row(
+              children: [
+                DecoratedUserAvatar.fromUtente(
+                  utente: autoreUtente,
+                  fallbackNickname: foto.autore,
+                  fallbackAvatarUrl: fallbackAv,
+                  radius: 15,
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '@${foto.autore}',
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (foto.orarioFormattato.isNotEmpty)
+                        Text(
+                          '🕒 Scattata il ${foto.orarioFormattato}',
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF94A3B8),
+                            fontSize: 10.5,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (bytes != null)
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: 'Salva o condividi foto',
+                    onPressed: () => _condividiOSalvaFoto(foto, bytes),
+                    icon: const Icon(Icons.download_rounded, color: Color(0xFFFACC15), size: 20),
+                  ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: 'Segnala o modera foto',
+                  onPressed: () => _mostraMenuModerazioneFoto(foto),
+                  icon: const Icon(Icons.flag_outlined, color: Color(0xFF64748B), size: 18),
+                ),
+              ],
+            ),
+          ),
+
+          // Immagine Foto (toccabile per zoom intero)
+          Expanded(
+            child: GestureDetector(
+              onTap: bytes != null ? () => _apriFotoSchermoIntero(foto, bytes) : null,
+              child: Container(
+                color: const Color(0xFF090E1A),
+                alignment: Alignment.center,
+                child: bytes != null
+                    ? Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.memory(
+                            bytes,
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                          ),
+                          Positioned(
+                            right: 8,
+                            bottom: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.62),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.zoom_out_map_rounded, color: Colors.white, size: 12),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Ingrandisci',
+                                    style: GoogleFonts.inter(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              color: Color(0xFFFACC15),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Sviluppando lo scatto #${index + 1}...',
+                            style: GoogleFonts.inter(
+                              color: const Color(0xFF94A3B8),
+                              fontSize: 11.5,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+
+          // BOX ROAST PUNGENTE DELL'AI SOTTO OGNI FOTO!
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFF2E1065).withValues(alpha: 0.85),
+                  const Color(0xFF0F172A),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
+              border: Border(
+                top: BorderSide(color: const Color(0xFFFACC15).withValues(alpha: 0.45), width: 1.0),
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: CenteredEmoji('🔥', fontSize: 17),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '"${foto.commentoIronico.isNotEmpty ? foto.commentoIronico : "Uno scatto talmente assurdo che persino l'AI è rimasta senza parole."}"',
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFFFEF08A),
+                      fontSize: 11.8,
+                      fontWeight: FontWeight.w600,
+                      fontStyle: FontStyle.italic,
+                      height: 1.32,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

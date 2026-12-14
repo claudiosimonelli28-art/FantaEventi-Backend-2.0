@@ -277,6 +277,7 @@ class EventoController {
             await DbService.instance.votazioniCollection.remove(where.eq('eventoId', evIdStr));
             await DbService.instance.bonusMalusCollection.remove(where.eq('eventoId', evIdStr));
             await DbService.instance.notificheCollection.remove(where.eq('eventoId', evIdStr));
+            await DbService.instance.fotoEventoCollection.remove(where.eq('eventoId', evIdStr));
           } catch (e) {
             print('⚠️ Errore auto-eliminazione evento scaduto ($evId): $e');
           }
@@ -1113,6 +1114,10 @@ class EventoController {
       await DbService.instance.eventiCollection.remove(selector);
       await DbService.instance.notificheCollection.remove(where.eq('eventoId', eventoId));
       await DbService.instance.bonusMalusCollection.remove(where.eq('eventoId', eventoId));
+      await DbService.instance.fotoEventoCollection.remove(where.eq('eventoId', eventoId));
+      if (objId != null) {
+        await DbService.instance.fotoEventoCollection.remove(where.eq('eventoId', objId.oid));
+      }
 
       return Response.ok(
         jsonEncode({'message': 'Evento eliminato con successo dal database'}),
