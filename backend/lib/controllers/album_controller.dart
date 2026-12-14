@@ -744,7 +744,7 @@ Regole tassative:
     for (final model in models) {
       try {
         final uri = Uri.parse(
-          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey',
+          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
         );
         final payload = {
           'contents': [
@@ -775,7 +775,10 @@ Regole tassative:
         final res = await http
             .post(
               uri,
-              headers: {'content-type': 'application/json'},
+              headers: {
+                'content-type': 'application/json',
+                'x-goog-api-key': apiKey,
+              },
               body: jsonEncode(payload),
             )
             .timeout(const Duration(seconds: 12));
