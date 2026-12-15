@@ -16,6 +16,15 @@ class AlbumController {
   /// L'elenco iniziale dell'album concluso restituisce solo i metadati leggeri (<2 KB, ~35 ms)
   /// mentre ogni foto Base64 viene scaricata singolarmente on-demand tramite GET /api/album/foto,
   /// evitando qualsiasi timeout su reti mobili 4G/5G anche con decine di foto ad alta risoluzione.
+  /// Converte in sicurezza interi BSON a 32 o 64 bit (incluso `Int64` di `package:fixnum` usato da `mongo_dart`
+  /// per i timestamp epoch in millisecondi, che in Dart non implementa `num`).
+  static int? _parseIntSafe(dynamic val) {
+    if (val == null) return null;
+    if (val is int) return val;
+    if (val is num) return val.toInt();
+    return int.tryParse(val.toString().trim());
+  }
+
   static SelectorBuilder _buildEventoFotoSelector(
     String canonicalEvId,
     String rawInputId,
@@ -438,10 +447,10 @@ class AlbumController {
           .toList();
 
       metaDocs.sort((a, b) {
-        final ta = (a['timestampMs'] as num?)?.toInt() ??
+        final ta = _parseIntSafe(a['timestampMs']) ??
             DateTime.tryParse((a['dataCaricamento'] ?? '').toString())?.millisecondsSinceEpoch ??
             0;
-        final tb = (b['timestampMs'] as num?)?.toInt() ??
+        final tb = _parseIntSafe(b['timestampMs']) ??
             DateTime.tryParse((b['dataCaricamento'] ?? '').toString())?.millisecondsSinceEpoch ??
             0;
         return ta.compareTo(tb);
@@ -464,12 +473,16 @@ class AlbumController {
           }
         }
 
+        final int safeTs = _parseIntSafe(d['timestampMs']) ??
+            DateTime.tryParse((d['dataCaricamento'] ?? '').toString())?.millisecondsSinceEpoch ??
+            0;
+
         serializedPhotos.add({
           'id': idHex,
           'eventoId': canonicalEvId,
           'autore': aut,
           'dataCaricamento': (d['dataCaricamento'] ?? '').toString(),
-          'timestampMs': (d['timestampMs'] as num?)?.toInt() ?? 0,
+          'timestampMs': safeTs,
           'commentoIronico': (d['commentoIronico'] ?? '').toString(),
           'fotoBase64': '',
           'ordine': i + 1,
