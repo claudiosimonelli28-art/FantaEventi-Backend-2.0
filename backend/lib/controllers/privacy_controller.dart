@@ -371,7 +371,7 @@ class PrivacyController {
                     </tr>
                     <tr>
                         <td><strong>Nickname (Nome Utente)</strong></td>
-                        <td>Identificativo pubblico mostrato nelle classifiche live, nelle votazioni, nelle sentenze VAR e nelle attività degli eventi.</td>
+                        <td>Identificativo pubblico mostrato nelle classifiche live, nelle votazioni, nelle sentenze F.E.A.R. e nelle attività degli eventi.</td>
                         <td>Obbligatorio per la registrazione</td>
                     </tr>
                     <tr>
@@ -391,12 +391,12 @@ class PrivacyController {
                     </tr>
                     <tr>
                         <td><strong>Dati di Gioco & Attività</strong></td>
-                        <td>Punteggi, bonus/malus assegnati, votazioni su regole, storico attività, richieste e sentenze del VAR.</td>
+                        <td>Punteggi, bonus/malus assegnati, votazioni su regole, storico attività, richieste e sentenze del F.E.A.R. (Fanta Eventi Assistant Referee).</td>
                         <td>Generati dall'uso del gioco</td>
                     </tr>
                     <tr>
                         <td><strong>Token Notifiche Push (FCM)</strong></td>
-                        <td>Codice tecnico anonimo generato da Google Firebase per recapitare avvisi su schermo (inviti, punti assegnati, esito VAR).</td>
+                        <td>Codice tecnico anonimo generato da Google Firebase per recapitare avvisi su schermo (inviti, punti assegnati, esito F.E.A.R.).</td>
                         <td>Facoltativo (previo consenso)</td>
                     </tr>
                     <tr>
@@ -406,7 +406,7 @@ class PrivacyController {
                     </tr>
                     <tr>
                         <td><strong>Fotocamera / Galleria</strong></td>
-                        <td>Scatto o selezione foto per profilo, copertina evento o prova fotografica VAR.</td>
+                        <td>Scatto o selezione foto per profilo, copertina evento, album dell'evento o prova fotografica F.E.A.R.</td>
                         <td>Facoltativo (solo su azione esplicita)</td>
                     </tr>
                 </tbody>
@@ -533,7 +533,7 @@ class PrivacyController {
             <p>L'applicazione viene fornita nello stato di fatto e di disponibilità in cui si trova (<em>"as is"</em>), senza garanzie esplicite o implicite:</p>
             <ul>
                 <li>Il Titolare si adopera con la massima diligenza per garantire l'elevata disponibilità del servizio, ma non risponde di eventuali interruzioni, rallentamenti o perdite temporanee di connessione dipendenti dai provider infrastrutturali (MongoDB Atlas, Render, Firebase) o dalla connettività internet mobile dell'utente.</li>
-                <li>Il Titolare non è in alcun modo responsabile per eventuali dissapori, dispute o contrasti personali che dovessero scaturire tra i partecipanti in merito all'attribuzione dei punti, all'esito delle votazioni di gruppo o alle sentenze emesse dagli arbitri nel modulo VAR.</li>
+                <li>Il Titolare non è in alcun modo responsabile per eventuali dissapori, dispute o contrasti personali che dovessero scaturire tra i partecipanti in merito all'attribuzione dei punti, all'esito delle votazioni di gruppo o alle sentenze emesse dagli arbitri nel modulo F.E.A.R.</li>
             </ul>
 
             <h3>Articolo 5 — Modifiche ai Termini di Servizio</h3>

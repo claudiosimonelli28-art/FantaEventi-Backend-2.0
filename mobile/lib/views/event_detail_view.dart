@@ -794,6 +794,30 @@ class _EventDetailViewState extends State<EventDetailView> {
                         ),
                     ],
                   ),
+                  if (giaPartecipa && !isCreatore && !_evento.isAnnullato && !_evento.isConcluso && !isTutorial) ...[
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _confermaEdEsciDallEvento,
+                        icon: const Icon(Icons.exit_to_app_rounded, color: Color(0xFFF87171), size: 19),
+                        label: Text(
+                          'ESCI DALL\'EVENTO',
+                          style: GoogleFonts.poppins(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFFF87171),
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.08),
+                          side: BorderSide(color: const Color(0xFFEF4444).withValues(alpha: 0.65), width: 1.3),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 24),
                 ],
               ),
@@ -805,6 +829,118 @@ class _EventDetailViewState extends State<EventDetailView> {
   );
       },
     );
+  }
+
+  Future<void> _confermaEdEsciDallEvento() async {
+    final ev = _viewModel.evento;
+    final bool resterebbeSoloCreatoreInCorso =
+        ev.isInCorso && _viewModel.partecipantiConfermati.length <= 2;
+
+    final bool? conferma = await showDialog<bool>(
+      context: context,
+      builder: (dCtx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E293B),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Color(0xFFEF4444), width: 1.4),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.exit_to_app_rounded, color: Color(0xFFF87171), size: 24),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Esci dall\'Evento?',
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Vuoi davvero abbandonare l\'evento "${ev.titolo}"?',
+              style: GoogleFonts.inter(
+                color: const Color(0xFFCBD5E1),
+                fontSize: 13.5,
+                height: 1.4,
+              ),
+            ),
+            if (resterebbeSoloCreatoreInCorso) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEF4444).withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
+                ),
+                child: Text(
+                  '⚠️ L\'evento è in corso e uscendo rimarrebbe soltanto l\'organizzatore: l\'evento verrà interrotto automaticamente senza assegnare premi!',
+                  style: GoogleFonts.inter(
+                    color: const Color(0xFFFCA5A5),
+                    fontSize: 11.8,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dCtx, false),
+            child: Text(
+              'RESTA NELL\'EVENTO',
+              style: GoogleFonts.poppins(
+                color: const Color(0xFF94A3B8),
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dCtx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFEF4444),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: Text(
+              'ESCI ORA',
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12.5),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (conferma != true || !mounted) return;
+
+    try {
+      final res = await _viewModel.esciDaEvento();
+      widget.onRefresh();
+      if (!mounted) return;
+      AppToast.showInfo(
+        context,
+        res.eventoAnnullato ? 'Evento Interrotto 🚫' : 'Uscito dall\'Evento 🚪',
+        res.message,
+        const Duration(seconds: 4),
+      );
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      AppToast.showError(
+        context,
+        'Impossibile uscire',
+        e.toString().replaceAll('Exception: ', ''),
+      );
+    }
   }
 
   Widget _buildQuorumLiveCard() {
@@ -1317,7 +1453,7 @@ class _EventDetailViewState extends State<EventDetailView> {
             _buildTitleCard(
               icon: '🕵️',
               title: 'Lo Sbirro',
-              subtitle: 'Più denunce di malus convalidate al VAR ($maxSbirroVal denunce)',
+              subtitle: 'Più denunce malus inviate al F.E.A.R., convalidate o no ($maxSbirroVal denunce)',
               winnerNick: sbirroNick,
               accentColor: const Color(0xFFF97316),
             ),
@@ -1326,7 +1462,7 @@ class _EventDetailViewState extends State<EventDetailView> {
             _buildTitleCard(
               icon: '⚡',
               title: 'Il Giustiziere',
-              subtitle: 'Più chiamate VAR convalidate e approvate ($maxGiustiziereVal approvate)',
+              subtitle: 'Più chiamate F.E.A.R. convalidate e approvate ($maxGiustiziereVal approvate)',
               winnerNick: giustiziereNick,
               accentColor: const Color(0xFF10B981),
             ),
@@ -1383,7 +1519,7 @@ class _EventDetailViewState extends State<EventDetailView> {
                 ),
                 Text(
                   subtitle,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.inter(
                     fontSize: 10,
@@ -2482,7 +2618,7 @@ class _EventDetailViewState extends State<EventDetailView> {
                                                   const Text('📺', style: TextStyle(fontSize: 10)),
                                                   const SizedBox(width: 3),
                                                   Text(
-                                                    'ASSEGNATO TRAMITE VAR',
+                                                    'ASSEGNATO TRAMITE F.E.A.R.',
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 8.5,
                                                       fontWeight: FontWeight.w800,
@@ -2514,7 +2650,14 @@ class _EventDetailViewState extends State<EventDetailView> {
                                     style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.white),
                                   ),
                                 ),
-                                if (isOrganizzatore && !isVar && bm.categoria != 'VAR' && !bm.titolo.contains('VAR') && !bm.titolo.contains('Falsa Testimonianza')) ...[
+                                if (isOrganizzatore &&
+                                    !isVar &&
+                                    bm.categoria != 'VAR' &&
+                                    bm.categoria != 'FEAR' &&
+                                    bm.categoria != 'F.E.A.R.' &&
+                                    !bm.titolo.contains('VAR') &&
+                                    !bm.titolo.contains('F.E.A.R.') &&
+                                    !bm.titolo.contains('Falsa Testimonianza')) ...[
                                   const SizedBox(width: 8),
                                   IconButton(
                                     icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 20),
@@ -2605,7 +2748,7 @@ class _EventDetailViewState extends State<EventDetailView> {
 
     const motivi = [
       'Profilo o foto offensiva',
-      'Regola o foto VAR inappropriata',
+      'Regola o foto F.E.A.R. inappropriata',
       'Comportamento scorretto nel gioco',
       'Spam o messaggi indesiderati',
       'Altro',

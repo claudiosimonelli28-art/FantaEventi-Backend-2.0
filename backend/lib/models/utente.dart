@@ -121,6 +121,7 @@ class Utente {
   final String corniceEquipaggiata;
   final String targhettaEquipaggiata;
   final bool isStoreTesterActive;
+  final bool dailyFreeFsClaimedToday;
 
   /// Calcola i FantaSpicci reali guadagnati da spot video e podi (escludendo bonus VIP preview o ricariche Tester)
   static int extractRealFantaSpicciFromMap(Map<String, dynamic> map) {
@@ -228,6 +229,7 @@ class Utente {
     this.corniceEquipaggiata = '',
     this.targhettaEquipaggiata = '',
     this.isStoreTesterActive = false,
+    this.dailyFreeFsClaimedToday = false,
   }) : nickname = (nickname != null && nickname.isNotEmpty) ? nickname : (nome.isNotEmpty ? nome : 'Utente');
 
   String get username => nickname;
@@ -319,6 +321,8 @@ class Utente {
     final int parsedRewardedToday = (savedAdDate == todayStr)
         ? ((map['dailySpotFsCount'] as num?)?.toInt() ?? 0)
         : 0;
+    final bool parsedDailyFreeClaimed =
+        (map['lastDailyFreeFsDate'] ?? '').toString().trim() == todayStr;
 
     final bool parsedNoAds = map['isNoAds'] == true;
     final bool isOfficialTester = FantaStoreItems.isOfficialTesterNickname(parsedNick);
@@ -432,6 +436,7 @@ class Utente {
       corniceEquipaggiata: rawCor,
       targhettaEquipaggiata: rawTag,
       isStoreTesterActive: parsedStoreTesterActive,
+      dailyFreeFsClaimedToday: parsedDailyFreeClaimed,
     );
   }
 
@@ -478,6 +483,7 @@ class Utente {
       'corniceEquipaggiata': corniceEquipaggiata,
       'targhettaEquipaggiata': targhettaEquipaggiata,
       'isStoreTesterActive': isStoreTesterActive,
+      'dailyFreeFsClaimedToday': dailyFreeFsClaimedToday,
     };
     if (mongoId != null) {
       map['_id'] = mongoId;
@@ -516,6 +522,7 @@ class Utente {
       'corniceEquipaggiata': corniceEquipaggiata,
       'targhettaEquipaggiata': targhettaEquipaggiata,
       'isStoreTesterActive': isStoreTesterActive,
+      'dailyFreeFsClaimedToday': dailyFreeFsClaimedToday,
       'countGiudice': countGiudice,
       'countAvvocato': countGiudice,
       'countReMalus': countReMalus,

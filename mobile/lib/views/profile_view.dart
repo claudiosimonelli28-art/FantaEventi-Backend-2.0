@@ -17,6 +17,7 @@ import '../widgets/context_info_modal.dart';
 import '../widgets/fanta_store_widgets.dart';
 import '../widgets/no_ads_vip_modal.dart';
 import '../services/admob_service.dart';
+import 'fanta_spicci_shop_modal.dart';
 
 class ProfileView extends StatefulWidget {
   final bool openModerationOnStart;
@@ -369,6 +370,415 @@ class _ProfileViewState extends State<ProfileView> {
         Navigator.of(context).pop(true);
       }
     }
+  }
+
+  // MODALE CONVERSIONE PUNTI FANTA -> FANTASPICCI (20 PUNTI FANTA = 1 FANTASPICCIO)
+  void _mostraModalConversionePuntiFanta() {
+    final utenteSnapshot = _viewModel.utente;
+    final int maxBlocchiIniziali =
+        utenteSnapshot.puntiTotali >= 20 ? (utenteSnapshot.puntiTotali ~/ 20) : 0;
+    int blocchiSelezionati = maxBlocchiIniziali > 0 ? maxBlocchiIniziali : 1;
+    bool isConverting = false;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1E293B),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (modalCtx, setConvState) {
+            final curUser = _viewModel.utente;
+            final int puntiAttuali = curUser.puntiTotali;
+            final int maxBlocchi = puntiAttuali >= 20 ? (puntiAttuali ~/ 20) : 0;
+            if (maxBlocchi > 0 && blocchiSelezionati > maxBlocchi) {
+              blocchiSelezionati = maxBlocchi;
+            }
+            if (blocchiSelezionati < 1) {
+              blocchiSelezionati = 1;
+            }
+
+            final bool canConvert = maxBlocchi >= 1;
+            final int puntiDaScalare = canConvert ? (blocchiSelezionati * 20) : 0;
+            final int puntiResidui = canConvert ? (puntiAttuali - puntiDaScalare) : puntiAttuali;
+            final int spicciDaAccreditare = canConvert ? blocchiSelezionati : 0;
+
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 14,
+                bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF64748B),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFACC15).withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFFFACC15).withValues(alpha: 0.55),
+                          ),
+                        ),
+                        child: const CenteredEmoji('🪙', fontSize: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Converti Punti Fanta',
+                              style: GoogleFonts.poppins(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              'Tasso ufficiale: 20 Punti Fanta = 1 FantaSpiccio',
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFFFACC15),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: isConverting ? null : () => Navigator.of(sheetCtx).pop(),
+                        icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F172A),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFF334155)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Text(
+                                'Punti Fanta attuali',
+                                style: GoogleFonts.inter(
+                                  fontSize: 11,
+                                  color: const Color(0xFF94A3B8),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '$puntiAttuali PT',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFFFACC15),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(width: 1, height: 36, color: const Color(0xFF334155)),
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Text(
+                                'Saldo FantaSpicci',
+                                style: GoogleFonts.inter(
+                                  fontSize: 11,
+                                  color: const Color(0xFF94A3B8),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${curUser.fantaSpicci} FS 🪙',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF34D399),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (!canConvert)
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F172A),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: const Color(0xFFF59E0B).withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Text(
+                        puntiAttuali < 0
+                            ? 'Hai un saldo negativo di $puntiAttuali Punti Fanta. Recupera punti positivi negli eventi (almeno 20 PT) per convertirli in FantaSpicci!'
+                            : 'Ti servono almeno 20 Punti Fanta per ottenere 1 FantaSpiccio (te ne mancano ${20 - puntiAttuali} PT). Gioca un evento o apri lo Shop FantaSpicci!',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(
+                          fontSize: 12.5,
+                          height: 1.4,
+                          color: const Color(0xFFFDE68A),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    )
+                  else ...[
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F172A),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFFFACC15).withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            'Scegli quanti FantaSpicci riscattare',
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFFCBD5E1),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              IconButton.filled(
+                                onPressed: (!isConverting && blocchiSelezionati > 1)
+                                    ? () => setConvState(() => blocchiSelezionati--)
+                                    : null,
+                                style: IconButton.styleFrom(
+                                  backgroundColor: const Color(0xFF1E293B),
+                                  disabledBackgroundColor: const Color(0xFF1E293B).withValues(alpha: 0.4),
+                                ),
+                                icon: const Icon(Icons.remove_rounded, color: Colors.white),
+                              ),
+                              const SizedBox(width: 16),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF1E293B),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: const Color(0xFFFACC15)),
+                                ),
+                                child: Text(
+                                  '+$spicciDaAccreditare FS 🪙',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: const Color(0xFFFACC15),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              IconButton.filled(
+                                onPressed: (!isConverting && blocchiSelezionati < maxBlocchi)
+                                    ? () => setConvState(() => blocchiSelezionati++)
+                                    : null,
+                                style: IconButton.styleFrom(
+                                  backgroundColor: const Color(0xFF1E293B),
+                                  disabledBackgroundColor: const Color(0xFF1E293B).withValues(alpha: 0.4),
+                                ),
+                                icon: const Icon(Icons.add_rounded, color: Colors.white),
+                              ),
+                              const SizedBox(width: 8),
+                              TextButton(
+                                onPressed: (!isConverting && blocchiSelezionati != maxBlocchi)
+                                    ? () => setConvState(() => blocchiSelezionati = maxBlocchi)
+                                    : null,
+                                child: Text(
+                                  'MAX ($maxBlocchi)',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: const Color(0xFF38BDF8),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          const Divider(color: Color(0xFF334155), height: 1),
+                          const SizedBox(height: 12),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Punti Fanta scalati dal profilo:',
+                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                              ),
+                              Text(
+                                '-$puntiDaScalare PT',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFFF87171),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Punti Fanta residui sul profilo:',
+                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                              ),
+                              Text(
+                                '$puntiResidui PT',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: isConverting
+                          ? null
+                          : () async {
+                              setConvState(() => isConverting = true);
+                              try {
+                                final res = await ApiService().convertiPuntiFantaInSpicci(
+                                  blocchi: blocchiSelezionati,
+                                );
+                                _viewModel.sincronizzaUtenteDaMemoria();
+                                if (mounted) setState(() {});
+                                if (sheetCtx.mounted) {
+                                  Navigator.of(sheetCtx).pop();
+                                }
+                                if (!mounted) return;
+                                final fsGain = res.spicciOttenuti;
+                                final ptUsed = res.puntiSpesi;
+                                AppToast.showSuccess(
+                                  context,
+                                  'Conversione Completata 🪙',
+                                  'Hai convertito $ptUsed Punti Fanta in +$fsGain FantaSpicci!',
+                                );
+                              } catch (e) {
+                                if (modalCtx.mounted) {
+                                  setConvState(() => isConverting = false);
+                                }
+                                if (!mounted) return;
+                                AppToast.showError(
+                                  context,
+                                  'Conversione non riuscita',
+                                  e.toString().replaceFirst('Exception: ', ''),
+                                );
+                              }
+                            },
+                      icon: isConverting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                color: Color(0xFF0F172A),
+                              ),
+                            )
+                          : const CenteredEmoji('🪙', fontSize: 18),
+                      label: Text(
+                        isConverting
+                            ? 'CONVERSIONE IN CORSO...'
+                            : 'CONVERTI $puntiDaScalare PT → +$spicciDaAccreditare FANTASPICCI',
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFFACC15),
+                        foregroundColor: const Color(0xFF0F172A),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: isConverting
+                        ? null
+                        : () async {
+                            Navigator.of(sheetCtx).pop();
+                            await FantaSpicciShopModal.mostra(
+                              context,
+                              onBalanceUpdated: () {
+                                _viewModel.sincronizzaUtenteDaMemoria();
+                                if (mounted) setState(() {});
+                              },
+                            );
+                            _viewModel.sincronizzaUtenteDaMemoria();
+                            if (mounted) setState(() {});
+                          },
+                    icon: const CenteredEmoji('🎁', fontSize: 16),
+                    label: Text(
+                      curUser.dailyFreeFsClaimedToday
+                          ? 'Apri Shop FantaSpicci'
+                          : 'Apri Shop FantaSpicci (+20 FS Gratis Oggi!)',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF34D399),
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Color(0xFF10B981)),
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   // MODALE CON LA LISTA COMPLETA DEGLI AMICI
@@ -1951,11 +2361,25 @@ class _ProfileViewState extends State<ProfileView> {
                       UserTarghettaPill(targhettaId: utente.targhettaEquipaggiata),
                     ],
                     const SizedBox(height: 8),
-                    FantaSpicciBadge(
-                      amount: utente.fantaSpicci,
-                      showLabel: true,
-                      fontSize: 13,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    InkWell(
+                      onTap: () async {
+                        await FantaSpicciShopModal.mostra(
+                          context,
+                          onBalanceUpdated: () {
+                            _viewModel.sincronizzaUtenteDaMemoria();
+                            if (mounted) setState(() {});
+                          },
+                        );
+                        _viewModel.sincronizzaUtenteDaMemoria();
+                        if (mounted) setState(() {});
+                      },
+                      borderRadius: BorderRadius.circular(999),
+                      child: FantaSpicciBadge(
+                        amount: utente.fantaSpicci,
+                        showLabel: true,
+                        fontSize: 13,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -2089,27 +2513,38 @@ class _ProfileViewState extends State<ProfileView> {
                     Row(
                       children: [
                         Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1E293B),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  '${utente.puntiTotali}',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    color: const Color(0xFFFACC15),
+                          child: InkWell(
+                            onTap: _mostraModalConversionePuntiFanta,
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF1E293B),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: const Color(0xFFFACC15).withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    '${utente.puntiTotali}',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                      color: const Color(0xFFFACC15),
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  'Punti Fanta',
-                                  style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
-                                ),
-                              ],
+                                  Text(
+                                    'Punti Fanta 🪙',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 11,
+                                      color: const Color(0xFFFACC15),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -2877,7 +3312,7 @@ class _ProfileViewState extends State<ProfileView> {
                         ],
                       ),
                       subtitle: Text(
-                        'Personalizza il suono per Bonus, Malus, VAR, Regole ed Inviti',
+                        'Personalizza il suono per Bonus, Malus, F.E.A.R., Regole ed Inviti',
                         style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
                       ),
                       trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF64748B), size: 14),
@@ -3647,16 +4082,16 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                   const SizedBox(height: 12),
 
-                  // 3. DECISIONI VAR & ARBITRO
+                  // 3. DECISIONI F.E.A.R. & ARBITRO
                   _buildSoundChannelCard(
-                    title: 'VAR & Sentenze Giudice',
-                    badge: 'VAR LIVE',
+                    title: 'F.E.A.R. & Sentenze Giudice',
+                    badge: 'F.E.A.R. LIVE',
                     badgeColor: const Color(0xFF38BDF8),
                     subtitle: 'Nomina a Giudice, testimonianza o esito contestazione',
                     icon: Icons.gavel_rounded,
                     iconColor: const Color(0xFF38BDF8),
                     channelId: 'fantaeventi_var',
-                    testTitle: '📺 Chiamata al VAR!',
+                    testTitle: '📺 Chiamata al F.E.A.R.!',
                     testBody: 'Sei stato nominato Giudice per una contestazione!',
                     onStateChanged: () => setSoundModalState(() {}),
                   ),

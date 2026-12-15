@@ -8,6 +8,7 @@ import '../widgets/app_toast.dart';
 import '../widgets/avatar_helper.dart';
 import '../widgets/fanta_store_widgets.dart';
 import '../widgets/no_ads_vip_modal.dart';
+import 'fanta_spicci_shop_modal.dart';
 
 enum FantaModalMode {
   negozio,
@@ -497,7 +498,20 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                     ],
                   ),
                 ),
-                FantaSpicciBadge(amount: u.fantaSpicci, fontSize: 13),
+                InkWell(
+                  onTap: () async {
+                    await FantaSpicciShopModal.mostra(
+                      context,
+                      onBalanceUpdated: () {
+                        if (mounted) setState(() {});
+                        widget.onProfileUpdated?.call();
+                      },
+                    );
+                    if (mounted) setState(() {});
+                  },
+                  borderRadius: BorderRadius.circular(999),
+                  child: FantaSpicciBadge(amount: u.fantaSpicci, fontSize: 13),
+                ),
                 const SizedBox(width: 4),
                 IconButton(
                   visualDensity: VisualDensity.compact,
@@ -849,6 +863,42 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             ],
           ),
           const SizedBox(height: 10),
+          ElevatedButton.icon(
+            onPressed: () async {
+              await FantaSpicciShopModal.mostra(
+                context,
+                onBalanceUpdated: () {
+                  if (mounted) setState(() {});
+                  widget.onProfileUpdated?.call();
+                },
+              );
+              if (mounted) setState(() {});
+            },
+            icon: Text(
+              u.dailyFreeFsClaimedToday ? '🪙' : '🎁',
+              style: const TextStyle(fontSize: 16),
+            ),
+            label: Text(
+              u.dailyFreeFsClaimedToday
+                  ? 'SHOP FANTASPICCI (+20 FS Riscattati Oggi ✅)'
+                  : 'RISCATTA GRATIS +20 FS & SHOP FANTASPICCI 🪙',
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 11.5),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: u.dailyFreeFsClaimedToday
+                  ? const Color(0xFF0F172A)
+                  : const Color(0xFF10B981),
+              foregroundColor: Colors.white,
+              side: BorderSide(
+                color: u.dailyFreeFsClaimedToday
+                    ? const Color(0xFFFACC15).withValues(alpha: 0.65)
+                    : const Color(0xFF34D399),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+          const SizedBox(height: 8),
           ElevatedButton.icon(
             onPressed: (_isLoadingVideo || videoDone) ? null : _guardaSpotPerFantaSpicci,
             icon: _isLoadingVideo

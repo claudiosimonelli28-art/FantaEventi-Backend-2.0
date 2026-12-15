@@ -26,6 +26,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
     super.initState();
     _viewModel = VarDetailViewModel(widget.varId);
     _viewModel.caricaRichiesta();
+    _viewModel.avviaSincronizzazioneLiveTestimoni();
   }
 
   @override
@@ -102,7 +103,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
               'Denuncia Respinta ❌',
               (_viewModel.sanzionaFalsaTestimonianza && (_viewModel.richiesta?.isMalus ?? false))
                   ? 'Denuncia respinta! Applicata sanzione per falsa testimonianza.'
-                  : 'Richiesta VAR respinta dal Giudice.',
+                  : 'Richiesta F.E.A.R. respinta dal Giudice.',
             );
           }
           widget.onResolved();
@@ -111,7 +112,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
           AppToast.showError(
             context,
             'Decisione Già Registrata',
-            'Questa richiesta VAR è già stata elaborata o non è più in attesa.',
+            'Questa richiesta F.E.A.R. è già stata elaborata o non è più in attesa.',
           );
           widget.onResolved();
         }
@@ -120,7 +121,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
       if (mounted) {
         AppToast.showError(
           context,
-          'Errore Decisione VAR',
+          'Errore Decisione F.E.A.R.',
           e.toString().replaceAll('Exception: ', ''),
         );
       }
@@ -165,7 +166,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
             const Icon(Icons.error_outline, size: 48, color: Color(0xFFEF4444)),
             const SizedBox(height: 12),
             Text(
-              'Richiesta VAR non trovata o rimossa.',
+              'Richiesta F.E.A.R. non trovata o rimossa.',
               style: GoogleFonts.inter(color: Colors.white),
             ),
           ],
@@ -197,7 +198,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-            // HEADER TRIBUNALE VAR
+            // HEADER TRIBUNALE F.E.A.R.
             Row(
               children: [
                 Container(
@@ -216,7 +217,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Tribunale del VAR',
+                        'Tribunale del F.E.A.R.',
                         style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -224,8 +225,8 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                         ),
                       ),
                       Text(
-                        'Evento: ${req.eventoTitolo}',
-                        style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                        'Fanta Eventi Assistant Referee • ${req.eventoTitolo}',
+                        style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFF94A3B8)),
                       ),
                     ],
                   ),
@@ -636,8 +637,8 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                   const SizedBox(height: 16),
                   Text(
                     decisioneScelta == 'convalida'
-                        ? '⚖️ Convalida VAR in corso...'
-                        : '⚖️ Registrazione rifiuto VAR...',
+                        ? '⚖️ Convalida F.E.A.R. in corso...'
+                        : '⚖️ Registrazione rifiuto F.E.A.R....',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,

@@ -93,8 +93,8 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
             context,
             'Testimonianza Registrata ⚖️',
             conferma
-                ? 'Hai confermato l\'accaduto al VAR.'
-                : 'Hai smentito l\'accaduto al VAR.',
+                ? 'Hai confermato l\'accaduto al F.E.A.R.'
+                : 'Hai smentito l\'accaduto al F.E.A.R.',
           );
           widget.onVoted();
         } else {
@@ -152,7 +152,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
             const Icon(Icons.error_outline, size: 48, color: Color(0xFFEF4444)),
             const SizedBox(height: 12),
             Text(
-              'Richiesta VAR non disponibile.',
+              'Richiesta F.E.A.R. non disponibile.',
               style: GoogleFonts.inter(color: Colors.white),
             ),
           ],
@@ -201,7 +201,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Testimonianza al VAR',
+                        'Testimonianza al F.E.A.R.',
                         style: GoogleFonts.poppins(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,

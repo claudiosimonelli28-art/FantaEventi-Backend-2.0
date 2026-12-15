@@ -3158,10 +3158,17 @@ class ApiService {
 
     for (var bm in _bonusMalusList) {
       if (bm.id == bonusId || bm.titolo.toLowerCase() == bonusId.toLowerCase()) {
-        final bool isVarCat =
-            bm.categoria.toUpperCase() == 'VAR' || bm.titolo.contains('VAR') || bm.titolo.contains('Falsa Testimonianza');
+        final catUp = bm.categoria.toUpperCase();
+        final bool isVarCat = catUp == 'VAR' ||
+            catUp == 'FEAR' ||
+            catUp == 'F.E.A.R.' ||
+            bm.titolo.contains('VAR') ||
+            bm.titolo.contains('F.E.A.R.') ||
+            bm.titolo.contains('Falsa Testimonianza');
         if (isVarCat) {
-          throw Exception('Non è possibile stornare un bonus/malus o sanzione assegnata tramite sentenza VAR.');
+          throw Exception(
+            'Non è possibile stornare un bonus/malus o sanzione assegnata tramite sentenza F.E.A.R.',
+          );
         }
       }
     }
@@ -3202,7 +3209,8 @@ class ApiService {
         }
       } catch (e) {
         if (e is Exception &&
-            (e.toString().contains('VAR') ||
+            (e.toString().contains('F.E.A.R.') ||
+                e.toString().contains('VAR') ||
                 e.toString().contains('concluso') ||
                 e.toString().contains('autorizzato'))) {
           rethrow;
@@ -3680,13 +3688,13 @@ class ApiService {
           final varId = (data['varId'] ?? data['id'] ?? '').toString();
           final ptSign = punti >= 0 ? '+$punti' : '$punti';
           final msgGiudice = tipo == 'bonus'
-              ? '$richiedente ha richiesto la verifica VAR per il bonus "$bonusMalusTitolo" ($ptSign PT).'
-              : '$richiedente ha denunciato $bersaglio al VAR per il malus "$bonusMalusTitolo" ($ptSign PT).';
+              ? '$richiedente ha richiesto la verifica F.E.A.R. per il bonus "$bonusMalusTitolo" ($ptSign PT).'
+              : '$richiedente ha denunciato $bersaglio al F.E.A.R. per il malus "$bonusMalusTitolo" ($ptSign PT).';
 
           unawaited(
             PushNotificationService.instance.inviaPushAUtenti(
               [giudice],
-              titolo: '📺 VAR: Richiesta da Esaminare!',
+              titolo: '📺 F.E.A.R.: Richiesta da Esaminare!',
               messaggio: msgGiudice,
               data: {'tipo': 'var_richiesta_giudice', 'eventoId': eventoId, 'varId': varId},
             ),
@@ -3695,7 +3703,7 @@ class ApiService {
             unawaited(
               PushNotificationService.instance.inviaPushAUtenti(
                 testimoni,
-                titolo: '👀 Chiamata a Testimoniare al VAR',
+                titolo: '👀 Chiamata a Testimoniare al F.E.A.R.',
                 messaggio:
                     '$richiedente ti ha indicato come testimone per "$bonusMalusTitolo". Confermi l\'accaduto?',
                 data: {'tipo': 'var_testimone', 'eventoId': eventoId, 'varId': varId},
@@ -3836,7 +3844,7 @@ class ApiService {
           final bersaglio = (resData['bersaglio'] ?? '').toString();
           final evId = (resData['eventoId'] ?? '').toString();
           final evTitolo = (resData['eventoTitolo'] ?? 'Evento').toString();
-          final bmTitolo = (resData['bonusMalusTitolo'] ?? 'VAR').toString();
+          final bmTitolo = (resData['bonusMalusTitolo'] ?? 'F.E.A.R.').toString();
           final int punti = (resData['punti'] as num?)?.toInt() ?? 0;
           final bool isSanzionato = resData['sanzionato'] == true;
           final List<dynamic> rawDests = resData['destinatari'] as List<dynamic>? ?? [];
@@ -3853,7 +3861,7 @@ class ApiService {
               unawaited(
                 PushNotificationService.instance.inviaPushAUtenti(
                   [cleanRichiedente],
-                  titolo: '📺 VAR: Richiesta Approvata! ✅',
+                  titolo: '📺 F.E.A.R.: Richiesta Approvata! ✅',
                   messaggio: 'Il Giudice ha convalidato la tua segnalazione per "$bmTitolo". I punti sono stati assegnati.',
                   data: {'tipo': 'var_esito', 'eventoId': evId, 'varId': varId},
                 ),
@@ -3896,8 +3904,8 @@ class ApiService {
                 PushNotificationService.instance.inviaPushAUtenti(
                   [richiedente],
                   titolo: isSanzionato
-                      ? '🚨 VAR: Denuncia Respinta e Sanzionata! ❌'
-                      : '📺 VAR: Segnalazione Respinta ❌',
+                      ? '🚨 F.E.A.R.: Denuncia Respinta e Sanzionata! ❌'
+                      : '📺 F.E.A.R.: Segnalazione Respinta ❌',
                   messaggio: isSanzionato
                       ? 'La tua denuncia per "$bmTitolo" è stata respinta come infondata. Sanzione applicata!'
                       : 'La verifica per "$bmTitolo" non è stata convalidata dal Giudice.',
@@ -3910,7 +3918,7 @@ class ApiService {
               unawaited(
                 PushNotificationService.instance.inviaPushAUtenti(
                   [bersaglio],
-                  titolo: '📺 VAR: Segnalazione Respinta',
+                  titolo: '📺 F.E.A.R.: Segnalazione Respinta',
                   messaggio:
                       'La segnalazione contro di te per "$bmTitolo" è stata esaminata e respinta dal Giudice.',
                   data: {'tipo': 'var_esito', 'eventoId': evId, 'varId': varId},
@@ -4032,6 +4040,185 @@ class ApiService {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         if (res.statusCode == 200 && data['success'] == true) {
           return;
+        } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
+          serverRuleError = data['error'].toString();
+        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
+    }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
+  }
+
+  /// Uscita volontaria di un partecipante confermato (NON organizzatore) da un evento
+  Future<({bool eventoAnnullato, String message})> esciDaEvento(String eventoId) async {
+    final cur = _currentUser;
+    if (cur == null) throw Exception('Utente non autenticato');
+    final nick = cur.nickname.isNotEmpty ? cur.nickname : cur.nome;
+
+    bool receivedHttp = false;
+    for (final url in baseUrls) {
+      String? serverRuleError;
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/eventi/esci'),
+              headers: defaultHeaders,
+              body: jsonEncode({
+                'eventoId': eventoId.trim(),
+                'utente': nick,
+              }),
+            )
+            .timeout(const Duration(seconds: 10));
+        receivedHttp = true;
+
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (res.statusCode == 200 && data['success'] == true) {
+          invalidateCache();
+          return (
+            eventoAnnullato: data['eventoAnnullato'] == true,
+            message: (data['message'] ?? 'Sei uscito dall\'evento.').toString(),
+          );
+        } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
+          serverRuleError = data['error'].toString();
+        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
+    }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
+  }
+
+  /// Riscatta i +20 FantaSpicci gratuiti giornalieri (reset a mezzanotte italiana)
+  Future<({int deltaFantaSpicci, Utente utente})> riscattaBonusGiornalieroFs() async {
+    final cur = _currentUser;
+    if (cur == null) throw Exception('Utente non autenticato');
+
+    bool receivedHttp = false;
+    for (final url in baseUrls) {
+      String? serverRuleError;
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/utenti/riscatta-bonus-giornaliero'),
+              headers: defaultHeaders,
+              body: jsonEncode({}),
+            )
+            .timeout(const Duration(seconds: 10));
+        receivedHttp = true;
+
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (res.statusCode == 200 && data['success'] == true) {
+          if (data['utente'] is Map) {
+            final serverUser = Utente.fromJson(Map<String, dynamic>.from(data['utente'] as Map));
+            final safeAv = serverUser.avatarUrl.isNotEmpty ? serverUser.avatarUrl : cur.avatarUrl;
+            _currentUser = serverUser.copyWith(avatarUrl: safeAv);
+            _syncCurrentUserIntoUtentiList();
+            await _saveSession(_currentUser!);
+          }
+          return (
+            deltaFantaSpicci: (data['deltaFantaSpicci'] as num?)?.toInt() ?? 20,
+            utente: _currentUser!,
+          );
+        } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
+          serverRuleError = data['error'].toString();
+        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
+    }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
+  }
+
+  /// Converte Punti Fanta in FantaSpicci al tasso 20 Punti Fanta = 1 FantaSpiccio (scalando puntiTotali)
+  Future<({int puntiSpesi, int spicciOttenuti, Utente utente})> convertiPuntiFantaInSpicci({
+    int? blocchi,
+  }) async {
+    final cur = _currentUser;
+    if (cur == null) throw Exception('Utente non autenticato');
+
+    bool receivedHttp = false;
+    for (final url in baseUrls) {
+      String? serverRuleError;
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/utenti/converti-punti-fanta'),
+              headers: defaultHeaders,
+              body: jsonEncode({
+                'blocchi': ?blocchi,
+              }),
+            )
+            .timeout(const Duration(seconds: 10));
+        receivedHttp = true;
+
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (res.statusCode == 200 && data['success'] == true) {
+          if (data['utente'] is Map) {
+            final serverUser = Utente.fromJson(Map<String, dynamic>.from(data['utente'] as Map));
+            final safeAv = serverUser.avatarUrl.isNotEmpty ? serverUser.avatarUrl : cur.avatarUrl;
+            _currentUser = serverUser.copyWith(avatarUrl: safeAv);
+            _syncCurrentUserIntoUtentiList();
+            await _saveSession(_currentUser!);
+          }
+          return (
+            puntiSpesi: (data['puntiSpesi'] as num?)?.toInt() ?? 0,
+            spicciOttenuti: (data['spicciOttenuti'] as num?)?.toInt() ?? 0,
+            utente: _currentUser!,
+          );
+        } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
+          serverRuleError = data['error'].toString();
+        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
+    }
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
+  }
+
+  /// Accredita un pacchetto FantaSpicci dallo Shop (In-App Purchase Consumabile o Test per Cloud & Zio Gab)
+  Future<({int deltaFantaSpicci, Utente utente})> acquistaPacchettoFantaSpicci({
+    required String productId,
+    required String platform,
+    String purchaseId = '',
+  }) async {
+    final cur = _currentUser;
+    if (cur == null) throw Exception('Utente non autenticato');
+
+    bool receivedHttp = false;
+    for (final url in baseUrls) {
+      String? serverRuleError;
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/utenti/shop/acquista-pacchetto'),
+              headers: defaultHeaders,
+              body: jsonEncode({
+                'productId': productId,
+                'platform': platform,
+                if (purchaseId.isNotEmpty) 'purchaseId': purchaseId,
+              }),
+            )
+            .timeout(const Duration(seconds: 12));
+        receivedHttp = true;
+
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (res.statusCode == 200 && data['success'] == true) {
+          if (data['utente'] is Map) {
+            final serverUser = Utente.fromJson(Map<String, dynamic>.from(data['utente'] as Map));
+            final safeAv = serverUser.avatarUrl.isNotEmpty ? serverUser.avatarUrl : cur.avatarUrl;
+            _currentUser = serverUser.copyWith(avatarUrl: safeAv);
+            _syncCurrentUserIntoUtentiList();
+            await _saveSession(_currentUser!);
+          }
+          return (
+            deltaFantaSpicci: (data['deltaFantaSpicci'] as num?)?.toInt() ?? 0,
+            utente: _currentUser!,
+          );
         } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
           serverRuleError = data['error'].toString();
         }

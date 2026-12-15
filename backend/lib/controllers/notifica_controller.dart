@@ -711,7 +711,7 @@ class NotificaController {
           'destinatario': nickname,
           'titolo': 'Benvenuto in FantaEventi! 🎉',
           'messaggio':
-              'Ciao $nickname! Benvenuto nella community ufficiale di FantaEventi. Da qui riceverai tutti gli inviti ad eventi dei tuoi amici, le notifiche del VAR e gli aggiornamenti di classifica. Puoi eliminare qualsiasi notifica toccando la \'X\' in alto a destra nella card!',
+              'Ciao $nickname! Benvenuto nella community ufficiale di FantaEventi. Da qui riceverai tutti gli inviti ad eventi dei tuoi amici, le notifiche del F.E.A.R. e gli aggiornamenti di classifica. Puoi eliminare qualsiasi notifica toccando la \'X\' in alto a destra nella card!',
           'tipo': 'benvenuto',
           'stato': 'in_attesa',
           'letto': false,

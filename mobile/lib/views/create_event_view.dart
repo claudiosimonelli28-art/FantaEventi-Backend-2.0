@@ -705,17 +705,19 @@ class _CreateEventViewState extends State<CreateEventView> {
                 ),
                 const SizedBox(height: 20),
 
-                // SEZIONE SANZIONE FALSA TESTIMONIANZA VAR
+                // SEZIONE SANZIONE FALSA TESTIMONIANZA F.E.A.R.
                 Row(
                   children: [
                     const Text('🚨', style: TextStyle(fontSize: 20)),
                     const SizedBox(width: 8),
-                    Text(
-                      'Sanzione Falsa Testimonianza VAR',
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                    Expanded(
+                      child: Text(
+                        'Sanzione Falsa Testimonianza F.E.A.R.',
+                        style: GoogleFonts.poppins(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],

@@ -336,32 +336,32 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
   }
 
   // ==========================================
-  // SLIDE 3: IL TRIBUNALE DEL VAR
+  // SLIDE 3: IL TRIBUNALE DEL F.E.A.R.
   // ==========================================
   Widget _buildSlide3() {
     return _buildSlideContainer(
       icon: '📺',
-      badge: 'GIUSTIZIA ARBITRALE',
-      title: 'Il Tribunale del VAR',
-      subtitle: 'La moviola ufficiale per chiarire ogni contestazione',
+      badge: 'FANTA EVENTI ASSISTANT REFEREE',
+      title: 'Il Tribunale del F.E.A.R.',
+      subtitle: 'Fanta Eventi Assistant Referee: giustizia arbitrale senza scampo',
       items: [
         _buildInfoItem(
           icon: '⚖️',
-          title: 'Che cos\'è il Tribunale del VAR?',
+          title: 'Che cos\'è il F.E.A.R.?',
           description:
-              'È la "moviola" ufficiale di FantaEventi! Serve a risolvere pacificamente qualsiasi contestazione o dubbio durante la festa: se qualcuno nega un malus o richiede un bonus contestato, si ricorre al VAR senza discutere!',
+              'F.E.A.R. sta per "Fanta Eventi Assistant Referee"! È il tribunale ufficiale di FantaEventi per risolvere ogni contestazione durante la serata: se qualcuno nega un malus o rivendica un bonus contestato, si chiama il F.E.A.R.!',
         ),
         _buildInfoItem(
           icon: '⏳',
           title: 'Attivo solo ad Evento "In Corso"',
           description:
-              'Il pulsante [ 📺 VAR ] si sblocca e può essere utilizzato dai partecipanti esclusivamente quando l\'evento è ufficialmente iniziato e in svolgimento.',
+              'Il pulsante [ 📺 F.E.A.R. ] si sblocca e può essere utilizzato dai partecipanti esclusivamente quando l\'evento è ufficialmente iniziato e in svolgimento.',
         ),
         _buildInfoItem(
           icon: '👨‍⚖️',
-          title: 'Il Giudice Arbitro e i Testimoni',
+          title: 'Giudice Arbitro e Testimoni in Diretta Live',
           description:
-              'Chi apre la chiamata al VAR sceglie chi segnalare, descrive l\'accaduto e può indicare un amico testimone presente. L\'Organizzatore (il Giudice di gara) esamina la situazione ed emette il verdetto definitivo.',
+              'Chi apre la chiamata al F.E.A.R. sceglie chi segnalare, descrive l\'accaduto e può indicare amici testimoni presenti: i voti dei testimoni si aggiornano in tempo reale sul telefono del Giudice mentre esamina il caso!',
         ),
         _buildInfoItem(
           icon: '🚨',
@@ -393,13 +393,13 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
           icon: '🛡️',
           title: 'Perché la foto è così importante?',
           description:
-              'Scattare la foto è opzionale, ma utilissimo: se qualcuno dovesse negare l\'episodio o contestare il punteggio, la foto sarà la prova schiacciante e inconfutabile che potrai allegare al Tribunale del VAR per togliere ogni dubbio al Giudice!',
+              'Scattare la foto è opzionale, ma utilissimo: se qualcuno dovesse negare l\'episodio o contestare il punteggio, la foto sarà la prova schiacciante e inconfutabile che potrai allegare al Tribunale del F.E.A.R. per togliere ogni dubbio al Giudice!',
         ),
         _buildInfoItem(
           icon: '🕵️',
           title: 'Bonus personale o Segnalazione Spia',
           description:
-              'Puoi allegare la foto sia per richiedere l\'accredito di un tuo Bonus compiuto, sia per denunciare al VAR un Malus commesso da un altro giocatore.',
+              'Puoi allegare la foto sia per richiedere l\'accredito di un tuo Bonus compiuto, sia per denunciare al F.E.A.R. un Malus commesso da un altro giocatore.',
         ),
       ],
     );
@@ -419,7 +419,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
           icon: '🏆',
           title: 'Il Podio e la Gloria Eterna',
           description:
-              'A fine evento, chi ha totalizzato più punti vince la coppa e riceve il prestigioso Badge Vincitore permanente nella propria bacheca pubblica!',
+              'A fine evento, chi ha totalizzato più punti vince la coppa e riceve il prestigioso Badge Vincitore permanente nella propria bacheca pubblica! (Se tutti i partecipanti escono e resta solo l\'organizzatore, l\'evento si interrompe senza trofei).',
         ),
         _buildInfoItem(
           icon: '🎭',
@@ -429,14 +429,14 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
               '• 🤡 Re dei Malus: Chi ha collezionato più penalità.\n'
               '• ⚖️ L\'Avvocato: Chi ha partecipato a più votazioni e proposte.\n'
               '• 👻 Il Fantasma: Chi ha fatto il minimo indispensabile.\n'
-              '• 🕵️ Lo Sbirro: Chi ha fatto più denunce malus al VAR.\n'
-              '• ⚡ Il Giustiziere: Chi ha aperto più chiamate VAR approvate con successo.',
+              '• 🕵️ Lo Sbirro: Chi ha inviato più denunce malus al F.E.A.R. (convalidate o no).\n'
+              '• ⚡ Il Giustiziere: Chi ha aperto più chiamate F.E.A.R. convalidate e approvate.',
         ),
         _buildInfoItem(
           icon: '🎞️',
-          title: 'Rullino Segreto & Album con Roast AI',
+          title: 'Rullino Segreto, Album Roast AI & Salvataggio',
           description:
-              'Negli eventi di almeno 20 minuti, tutti i partecipanti confermati possono scattare o caricare foto illimitate nel Rullino Segreto mentre l\'evento è in programma o in corso: una volta confermata, nessuna foto può essere rivista fino alla fine! Appena l\'evento è Concluso, si bloccano i caricamenti e si sblocca l\'Album scorrevole in orizzontale in ordine cronologico, con i commenti super ironici e pungenti dell\'AI su ogni scatto!',
+              'Negli eventi di almeno 20 minuti, tutti i partecipanti confermati possono scattare o caricare foto illimitate nel Rullino Segreto mentre l\'evento è in programma o in corso: una volta confermata, nessuna foto può essere rivista fino alla fine! Appena l\'evento è Concluso, si sblocca l\'Album scorrevole in orizzontale con le battute pungenti dell\'AI e il tasto per salvare tutto l\'album!',
         ),
         _buildInfoItem(
           icon: '🆔',
@@ -466,11 +466,12 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
       items: [
         _buildInfoItem(
           icon: '🪙',
-          title: 'Come si guadagnano i FantaSpicci?',
+          title: 'Come si ottengono i FantaSpicci?',
           description:
-              '• 🏆 Podio Eventi: Conquista il podio in eventi reali (almeno 2 partecipanti, durata di almeno 1 ora e almeno 1 bonus/malus assegnato) per vincere +25 FS al 1°, +15 FS al 2° e +10 FS al 3° posto (fino a 2 podi premiati al giorno).\n'
-              '• 🎬 Spot nel Negozio: Guarda fino a 5 video volontari al giorno (+10 FS ciascuno).\n'
-              '• 👑 Abbonamento VIP (2,49 €/mese): Zero pubblicità + 250 FantaSpicci accreditati ogni mese + Set VIP esclusivo!',
+              '• 🎁 Regalo Giornaliero: Riscatta gratis +20 FantaSpicci ogni giorno allo scattare della mezzanotte nello Shop FantaSpicci!\n'
+              '• 🔄 Conversione Punti Fanta: Nel tuo Profilo tocca la card "Punti Fanta 🪙" per convertirli in FantaSpicci (20 Punti Fanta = 1 FS).\n'
+              '• 🏆 Podio Eventi: +25 FS al 1°, +15 FS al 2° e +10 FS al 3° posto (eventi reali di almeno 1 ora, min. 2 partecipanti e 1 regola assegnata, max 2 podi/giorno).\n'
+              '• 🎬 Spot Volontari (+10 FS, fino a 5/giorno), Pacchetti Shop FantaSpicci (da 200 a 20.000 FS) e VIP No-Ads (2,49 €/mese con +250 FS/mese)!',
         ),
         _buildInfoItem(
           icon: '🏪',

@@ -486,7 +486,7 @@ class BonusMalusController {
       final safePunti = rawPunti > 100 ? 100 : (rawPunti < -100 ? -100 : rawPunti);
       final cleanDest = utenteDestinatario.trim().toLowerCase();
 
-      // 1. Blocco assoluto se originato da sentenza VAR
+      // 1. Blocco assoluto se originato da sentenza F.E.A.R.
       ObjectId? bmObjId;
       try { bmObjId = ObjectId.fromHexString(bonusId); } catch (_) {}
       final bmSelector = bmObjId != null ? where.id(bmObjId) : where.eq('_id', bonusId);
@@ -494,9 +494,9 @@ class BonusMalusController {
       if (bmDoc != null) {
         final bmCat = (bmDoc['categoria'] ?? '').toString().toUpperCase();
         final bmTit = (bmDoc['titolo'] ?? bmDoc['nome'] ?? '').toString();
-        if (bmCat == 'VAR' || bmTit.contains('VAR') || bmTit.contains('Falsa Testimonianza')) {
+        if (bmCat == 'VAR' || bmCat == 'FEAR' || bmCat == 'F.E.A.R.' || bmTit.contains('VAR') || bmTit.contains('FEAR') || bmTit.contains('F.E.A.R.') || bmTit.contains('Falsa Testimonianza')) {
           return Response.badRequest(
-            body: jsonEncode({'error': 'Non è possibile stornare un bonus/malus o sanzione assegnata tramite sentenza VAR.'}),
+            body: jsonEncode({'error': 'Non è possibile stornare un bonus/malus o sanzione assegnata tramite sentenza F.E.A.R.'}),
             headers: {'content-type': 'application/json'},
           );
         }
@@ -509,7 +509,7 @@ class BonusMalusController {
         );
         if (approvedVar != null) {
           return Response.badRequest(
-            body: jsonEncode({'error': 'Non è possibile stornare un bonus/malus convalidato tramite VAR.'}),
+            body: jsonEncode({'error': 'Non è possibile stornare un bonus/malus convalidato tramite F.E.A.R.'}),
             headers: {'content-type': 'application/json'},
           );
         }

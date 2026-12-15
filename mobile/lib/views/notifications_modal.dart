@@ -559,7 +559,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                         ),
                       ),
                       Text(
-                        'Aggiornamenti, inviti e chiamate al VAR',
+                        'Aggiornamenti, inviti e chiamate al F.E.A.R.',
                         style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
                       ),
                     ],
@@ -729,7 +729,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
             TutorialStepBanner(
               stepTag: 'Tappa 3 di 4 • Centro Notifiche',
               title: 'Ecco la tua prima Notifica!',
-              description: 'La Redazione ti dà il benvenuto! Da qui gestirai gli inviti agli eventi e le chiamate al VAR. Puoi eliminare le notifiche vecchie toccando la "X" sulla card. Chiudi questo pannello con la "X" in alto per proseguire verso il tuo Profilo!',
+              description: 'La Redazione ti dà il benvenuto! Da qui gestirai gli inviti agli eventi e le chiamate al F.E.A.R. Puoi eliminare le notifiche vecchie toccando la "X" sulla card. Chiudi questo pannello con la "X" in alto per proseguire verso il tuo Profilo!',
               onSkip: TutorialController.instance.canSkip
                   ? () {
                       TutorialController.instance.skipTutorial();
@@ -1174,7 +1174,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                               },
                                               icon: const Text('⚖️', style: TextStyle(fontSize: 14)),
                                               label: Text(
-                                                'ESAMINA AL VAR',
+                                                'ESAMINA AL F.E.A.R.',
                                                 style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.bold),
                                               ),
                                               style: ElevatedButton.styleFrom(
@@ -1206,7 +1206,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                               },
                                               icon: const Text('🗳️', style: TextStyle(fontSize: 14)),
                                               label: Text(
-                                                'VOTA AL VAR',
+                                                'VOTA AL F.E.A.R.',
                                                 style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.bold),
                                               ),
                                               style: ElevatedButton.styleFrom(

@@ -343,8 +343,8 @@ class PushNotificationService {
 
   static const AndroidNotificationChannel channelVar = AndroidNotificationChannel(
     'fantaeventi_var',
-    '⚖️ VAR & Giudice Arbitro',
-    description: 'Suono e notifiche per verifiche VAR, testimonianze e sentenze',
+    '⚖️ F.E.A.R. & Giudice Arbitro',
+    description: 'Suono e notifiche per verifiche F.E.A.R., testimonianze e sentenze',
     importance: Importance.max,
     playSound: true,
     enableVibration: true,

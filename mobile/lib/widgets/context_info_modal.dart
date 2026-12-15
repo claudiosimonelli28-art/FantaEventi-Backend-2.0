@@ -321,9 +321,9 @@ class ContextInfoModal extends StatelessWidget {
             ),
             InfoSectionData(
               icon: '⚖️',
-              title: 'Penalità Falsa Testimonianza VAR',
+              title: 'Penalità Falsa Testimonianza F.E.A.R.',
               description:
-                  'È la sanzione disciplinare anti-imbroglio dell\'evento. Se un partecipante apre una contestazione VAR inventata o palesemente infondata, e il Giudice designato la respinge, sia il richiedente che gli eventuali testimoni complici subiranno questa sottrazione di punti come malus immediato.',
+                  'È la sanzione disciplinare anti-imbroglio dell\'evento. Se un partecipante apre una contestazione F.E.A.R. (Fanta Eventi Assistant Referee) inventata o palesemente infondata, e il Giudice designato la respinge, il richiedente subirà questa sottrazione di punti come malus immediato.',
             ),
             InfoSectionData(
               icon: '👥',
@@ -347,7 +347,7 @@ class ContextInfoModal extends StatelessWidget {
               icon: '🏆',
               title: 'Classifica Live & Punteggi in Tempo Reale',
               description:
-                  'Elenca tutti i partecipanti ordinati dal primo all\'ultimo. Ogni volta che una proposta viene approvata o un VAR viene convalidato, i punteggi si ricalcolano istantaneamente.',
+                  'Elenca tutti i partecipanti ordinati dal primo all\'ultimo. Mentre l\'evento è In Corso la classifica si sincronizza automaticamente; ogni volta che una proposta viene approvata o un F.E.A.R. viene convalidato, i punteggi si ricalcolano all\'istante.',
             ),
             InfoSectionData(
               icon: '🔍',
@@ -370,9 +370,9 @@ class ContextInfoModal extends StatelessWidget {
             ),
             InfoSectionData(
               icon: '👥',
-              title: 'Stato Partecipanti ed Inviti',
+              title: 'Stato Partecipanti, Inviti & Esci dall\'Evento',
               description:
-                  'Distingue i partecipanti confermati che hanno accettato l\'invito, gli inviti ancora in sospeso e gli inviti rifiutati. L\'organizzatore può invitare ulteriori amici prima dell\'inizio; una volta che l\'evento passa In Corso, gli inviti rimasti in sospeso vengono bloccati perché le iscrizioni si chiudono.',
+                  'Distingue i partecipanti confermati, gli inviti in sospeso e i rifiutati. Se un invitato ha accettato per errore o non può più esserci, può premere "Esci dall\'Evento" (l\'organizzatore ha invece "Elimina Evento"). Regola Anti-Furbetto: se durante un evento In Corso escono tutti i partecipanti e resta solo l\'organizzatore, l\'evento si interrompe automaticamente senza assegnare trofei o FantaSpicci.',
             ),
             InfoSectionData(
               icon: '⚡',
@@ -382,9 +382,9 @@ class ContextInfoModal extends StatelessWidget {
             ),
             InfoSectionData(
               icon: '🎞️',
-              title: 'Rullino Segreto & Album dell\'Evento (con Roast AI)',
+              title: 'Rullino Segreto, Album con Roast AI & Salvataggio Completo',
               description:
-                  'Disponibile per tutti i partecipanti confermati negli eventi di almeno 20 minuti: finché l\'evento è in programma o in corso puoi scattare o caricare foto illimitate che restano sigillate e invisibili a tutti fino alla fine. Appena l\'evento diventa Concluso, non si possono più caricare foto e si sblocca il carosello orizzontale in ordine cronologico con le battute pungenti dell\'Intelligenza Artificiale su ogni foto!',
+                  'Disponibile per tutti i partecipanti confermati negli eventi di almeno 20 minuti: finché l\'evento è in programma o in corso puoi scattare o caricare foto illimitate che restano sigillate e invisibili a tutti fino alla fine. Appena l\'evento diventa Concluso, si sblocca il carosello orizzontale in ordine cronologico con le battute pungenti dell\'Intelligenza Artificiale e il pulsante "Salva Tutto l\'Album" per scaricare o esportare l\'intero set di foto con un tocco!',
             ),
             InfoSectionData(
               icon: '🥇',
@@ -460,9 +460,9 @@ class ContextInfoModal extends StatelessWidget {
             ),
             InfoSectionData(
               icon: '🪙',
-              title: 'FantaSpicci, Negozio & Armadietto',
+              title: 'Shop FantaSpicci, Conversione Punti Fanta, Negozio & Armadietto',
               description:
-                  'Dal pulsante oro con il Carrello in basso a sinistra nella Home puoi aprire "🏪 Negozio" e "🎒 Armadietto". Guadagna FantaSpicci salendo sul podio degli eventi (🥇+25, 🥈+15, 🥉+10 FS su eventi reali di almeno 1 ora con almeno 2 partecipanti e 1 regola assegnata, max 2 podi/giorno), guardando gli spot nel Negozio (+10 FS, max 5/giorno) o con il VIP No-Ads (+250 FS ogni mese). Dall\'Armadietto puoi indossare 1 Accessorio, 1 Cornice e 1 Targhetta visibili a tutti!',
+                  'Dal pulsante oro con il Carrello in basso a sinistra nella Home apri "🪙 Shop FantaSpicci", "🏪 Negozio" e "🎒 Armadietto". Nello Shop puoi riscattare gratuitamente +20 FantaSpicci ogni giorno a mezzanotte, guardare fino a 5 spot (+10 FS) o acquistare i pacchetti di FantaSpicci. Nel Profilo puoi anche toccare la card "Punti Fanta 🪙" per convertire i tuoi Punti Fanta in FantaSpicci (20 Punti Fanta = 1 FantaSpiccio, scalando i punti convertiti). Inoltre vinci FS sul podio (🥇+25, 🥈+15, 🥉+10 FS) e +250 FS/mese con il VIP No-Ads!',
             ),
             InfoSectionData(
               icon: '📜',
@@ -475,24 +475,24 @@ class ContextInfoModal extends StatelessWidget {
 
       case ContextInfoType.varSubmission:
         return _ModalConfig(
-          title: 'Richiesta VAR',
-          categoryTag: 'Guida Schermata',
+          title: 'Richiesta F.E.A.R.',
+          categoryTag: 'Fanta Eventi Assistant Referee',
           badgeEmoji: '📺',
           gradientColors: const [Color(0xFFF59E0B), Color(0xFFEF4444)],
           subtitle:
-              'Il tribunale goliardico di FantaEventi per convalidare accadimenti contestati durante la festa:',
+              'Il F.E.A.R. (Fanta Eventi Assistant Referee) è il tribunale goliardico di FantaEventi per convalidare accadimenti contestati durante la festa:',
           sections: const [
             InfoSectionData(
               icon: '⚖️',
               title: 'Il Ruolo del Giudice Designato',
               description:
-                  'Ogni evento ha un Giudice imparziale. Solo il Giudice ha l\'autorità ufficiale di esaminare la richiesta, visionare le prove fotografiche e decretare il verdetto definitivo (APPROVATO o RESPINTO).',
+                  'Ogni evento ha un Giudice imparziale. Solo il Giudice ha l\'autorità ufficiale di esaminare la richiesta F.E.A.R., visionare le prove fotografiche, ricevere in tempo reale i voti dei testimoni e decretare il verdetto definitivo (CONVALIDA o RESPINGI).',
             ),
             InfoSectionData(
               icon: '👁️',
-              title: 'Selezione dei Testimoni Oculari',
+              title: 'Selezione dei Testimoni Oculari (Live Sync)',
               description:
-                  'Puoi selezionare uno o più partecipanti presenti al momento del fatto. I testimoni riceveranno una notifica per confermare o smentire l\'accaduto prima della sentenza del Giudice.',
+                  'Puoi selezionare uno o più partecipanti presenti al momento del fatto. I testimoni riceveranno una notifica per confermare o smentire l\'accaduto e il loro voto apparirà istantaneamente in diretta sulla schermata del Giudice!',
             ),
             InfoSectionData(
               icon: '📸',
@@ -504,7 +504,7 @@ class ContextInfoModal extends StatelessWidget {
               icon: '⚠️',
               title: 'Attenzione alla Falsa Testimonianza',
               description:
-                  'Se il Giudice stabilisce che la denuncia è inventata, fittizia o un tentativo di sabotaggio, respingerà il VAR applicando la severa penalità di punti impostata per l\'evento sia al richiedente sia ai falsi testimoni!',
+                  'Se il Giudice stabilisce che la denuncia è inventata, fittizia o un tentativo di sabotaggio, respingerà la chiamata F.E.A.R. applicando la penalità di punti impostata per l\'evento al denunciante!',
             ),
           ],
         );

@@ -52,6 +52,7 @@ class EventDetailViewModel extends BaseViewModel {
   final Set<String> _richiesteAmiciziaInviateSessione = {};
   List<String> _partecipantiConfermati = [];
   Timer? _liveLeaderboardTimer;
+  Timer? _startTransitionTimer;
   bool _isSyncing = false;
 
   EventDetailViewModel(this._evento) {
@@ -136,9 +137,43 @@ class EventDetailViewModel extends BaseViewModel {
 
   void inizializza() {
     calcolaCoerenzaInvitiEVotazioni();
-    _liveLeaderboardTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-      calcolaCoerenzaInvitiEVotazioni();
-    });
+    _aggiornaStatoTimerClassificaLive();
+  }
+
+  /// Attiva la sincronizzazione automatica della classifica SOLO quando l'evento è IN CORSO
+  /// (nessun polling periodico quando l'evento è in programma o concluso!)
+  void _aggiornaStatoTimerClassificaLive() {
+    _startTransitionTimer?.cancel();
+    _startTransitionTimer = null;
+
+    if (_evento.isConcluso || _evento.isAnnullato) {
+      _liveLeaderboardTimer?.cancel();
+      _liveLeaderboardTimer = null;
+      return;
+    }
+
+    if (_evento.isInCorso) {
+      if (_liveLeaderboardTimer == null || !_liveLeaderboardTimer!.isActive) {
+        _liveLeaderboardTimer = Timer.periodic(const Duration(seconds: 10), (_) async {
+          await calcolaCoerenzaInvitiEVotazioni();
+          if (_evento.isConcluso || _evento.isAnnullato) {
+            _liveLeaderboardTimer?.cancel();
+            _liveLeaderboardTimer = null;
+          }
+        });
+      }
+    } else {
+      // Evento ancora in programma: tieni spento il polling periodico e programma un singolo wakeup all'ora di inizio
+      _liveLeaderboardTimer?.cancel();
+      _liveLeaderboardTimer = null;
+      final waitDur = _evento.data.difference(DateTime.now());
+      if (!waitDur.isNegative && waitDur.inHours < 48) {
+        _startTransitionTimer = Timer(waitDur + const Duration(seconds: 1), () async {
+          await calcolaCoerenzaInvitiEVotazioni();
+          _aggiornaStatoTimerClassificaLive();
+        });
+      }
+    }
   }
 
   Future<void> calcolaCoerenzaInvitiEVotazioni() async {
@@ -301,8 +336,11 @@ class EventDetailViewModel extends BaseViewModel {
             bm.eventoId.trim().toLowerCase() == _evento.titolo.trim().toLowerCase();
         if (!isSameEv && _allBonusMalus.length > 1) continue;
 
-        // Escludi sanzioni d'ufficio del VAR dalle proposte community
-        final bool isVarSanzione = bm.categoria.toUpperCase() == 'VAR' ||
+        // Escludi sanzioni d'ufficio del F.E.A.R. dalle proposte community
+        final catUp = bm.categoria.toUpperCase();
+        final bool isVarSanzione = catUp == 'VAR' ||
+            catUp == 'FEAR' ||
+            catUp == 'F.E.A.R.' ||
             bm.titolo.contains('Falsa Testimonianza') ||
             bm.descrizione.toLowerCase().contains('sanzione per denuncia');
 
@@ -429,8 +467,12 @@ class EventDetailViewModel extends BaseViewModel {
       if (isSameEv || _allBonusMalus.length == 1) {
         final count = bm.assegnatoA.where((u) => u.trim().toLowerCase() == targetNick.trim().toLowerCase()).length;
         
-        final bool isVarCategory = bm.categoria.toUpperCase() == 'VAR' ||
+        final catUp = bm.categoria.toUpperCase();
+        final bool isVarCategory = catUp == 'VAR' ||
+            catUp == 'FEAR' ||
+            catUp == 'F.E.A.R.' ||
             bm.titolo.contains('VAR') ||
+            bm.titolo.contains('F.E.A.R.') ||
             bm.titolo.contains('Falsa Testimonianza');
 
         final approvedVarCount = _richiesteVarEvento.where((r) =>
@@ -441,7 +483,10 @@ class EventDetailViewModel extends BaseViewModel {
         final sanzioneVarCount = _richiesteVarEvento.where((r) =>
             r.sanzioneApplicata &&
             _apiService.isSamePerson(r.richiedente, targetNick) &&
-            (bm.titolo.contains('Falsa Testimonianza') || bm.categoria.toUpperCase() == 'VAR')).length;
+            (bm.titolo.contains('Falsa Testimonianza') ||
+                catUp == 'VAR' ||
+                catUp == 'FEAR' ||
+                catUp == 'F.E.A.R.')).length;
 
         final totalVarForThisBm = approvedVarCount + sanzioneVarCount;
 
@@ -466,7 +511,25 @@ class EventDetailViewModel extends BaseViewModel {
       _partecipantiConfermati.add(nick);
     }
     _invitatiInSospeso.remove(nick);
+    _aggiornaStatoTimerClassificaLive();
     notifyListeners();
+  }
+
+  /// Uscita volontaria dall'evento (consentita solo ai partecipanti non organizzatori)
+  Future<({bool eventoAnnullato, String message})> esciDaEvento() async {
+    final res = await _apiService.esciDaEvento(_evento.id);
+    final nick = currentUserNick;
+    _partecipantiConfermati.removeWhere((p) => _apiService.isSamePerson(p, nick));
+    _invitatiInSospeso.removeWhere((p) => _apiService.isSamePerson(p, nick));
+    _invitatiRifiutati.add(nick);
+    if (res.eventoAnnullato) {
+      _evento = _evento.copyWith(stato: 'annullato', partecipanti: List.from(_partecipantiConfermati));
+    } else {
+      _evento = _evento.copyWith(partecipanti: List.from(_partecipantiConfermati));
+    }
+    _aggiornaStatoTimerClassificaLive();
+    notifyListeners();
+    return res;
   }
 
   Future<String?> scattaFotoCopertina() async {
@@ -518,7 +581,9 @@ class EventDetailViewModel extends BaseViewModel {
         _apiService.isSamePerson(r.bersaglio, utenteDestinatario) &&
         (r.bonusMalusId == bonusId || r.bonusMalusTitolo.trim().toLowerCase() == bonusId.trim().toLowerCase()));
     if (isVar) {
-      throw Exception('Non è consentito stornare un\'assegnazione o sanzione convalidata ufficialmente dal VAR!');
+      throw Exception(
+        'Non è consentito stornare un\'assegnazione o sanzione convalidata ufficialmente dal F.E.A.R.!',
+      );
     }
     await _apiService.annullaAssegnazioneBonus(
       eventoId: _evento.id,
@@ -640,6 +705,7 @@ class EventDetailViewModel extends BaseViewModel {
   @override
   void dispose() {
     _liveLeaderboardTimer?.cancel();
+    _startTransitionTimer?.cancel();
     super.dispose();
   }
 }

@@ -127,7 +127,7 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                             const Text('📺', style: TextStyle(fontSize: 11)),
                             const SizedBox(width: 4),
                             Text(
-                              'VAR',
+                              'F.E.A.R.',
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 10,
@@ -211,7 +211,7 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                             onPressed: widget.onRichiediVar,
                             icon: const Text('📺', style: TextStyle(fontSize: 14)),
                             label: Text(
-                              'RICHIEDI VAR',
+                              'RICHIEDI F.E.A.R.',
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 11,

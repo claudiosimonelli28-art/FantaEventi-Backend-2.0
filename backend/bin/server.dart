@@ -486,6 +486,9 @@ void main() async {
   app.post('/api/utenti/store/acquista', utenteCtrl.acquistaOggettoStore);
   app.post('/api/utenti/store/equipaggia', utenteCtrl.equipaggiaOggettoStore);
   app.post('/api/utenti/store/tester', utenteCtrl.azioneTesterStore);
+  app.post('/api/utenti/riscatta-bonus-giornaliero', utenteCtrl.riscattaBonusGiornalieroFs);
+  app.post('/api/utenti/converti-punti-fanta', utenteCtrl.convertiPuntiFantaInSpicci);
+  app.post('/api/utenti/shop/acquista-pacchetto', utenteCtrl.acquistaPacchettoFantaSpicci);
   app.post('/api/utenti/suoni-notifiche', utenteCtrl.aggiornaSuoniNotifiche);
   app.post('/api/utenti/amicizia/richiedi', utenteCtrl.inviaRichiestaAmicizia);
   app.post('/api/utenti/amicizia/rispondi', utenteCtrl.rispondiRichiestaAmicizia);
@@ -499,6 +502,7 @@ void main() async {
   app.get('/api/eventi', eventoCtrl.getEventi);
   app.post('/api/eventi/crea', eventoCtrl.creaEvento);
   app.post('/api/eventi/partecipa', eventoCtrl.partecipaEvento);
+  app.post('/api/eventi/esci', eventoCtrl.esciEvento);
   app.post('/api/eventi/elimina', eventoCtrl.eliminaEvento);
   app.post('/api/eventi/invita', eventoCtrl.invitaAmici);
   app.post('/api/eventi/copertina', eventoCtrl.aggiornaCopertina);

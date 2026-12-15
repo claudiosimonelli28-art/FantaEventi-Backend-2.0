@@ -60,15 +60,15 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
           final judge = _viewModel.effectiveJudge;
           AppToast.showSuccess(
             context,
-            'Richiesta VAR Inoltrata 📺',
+            'Richiesta F.E.A.R. Inoltrata 📺',
             'Richiesta inviata al Giudice @$judge! Testimoni allertati.',
           );
           widget.onSubmitted();
         } else {
           AppToast.showError(
             context,
-            'Errore VAR',
-            'Errore durante l\'invio della richiesta VAR. Riprova.',
+            'Errore F.E.A.R.',
+            'Errore durante l\'invio della richiesta F.E.A.R. Riprova.',
           );
         }
       }
@@ -78,7 +78,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
         if (msg.contains('Mancante') || msg.contains('Seleziona') || msg.contains('Inserisci')) {
           AppToast.showWarning(context, 'Attenzione', msg);
         } else {
-          AppToast.showError(context, 'Errore VAR', msg);
+          AppToast.showError(context, 'Errore F.E.A.R.', msg);
         }
       }
     }
@@ -133,23 +133,25 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isBonus ? 'VAR: Autocertificazione Bonus' : 'VAR: Denuncia Malus',
+                        isBonus
+                            ? 'F.E.A.R.: Autocertificazione Bonus'
+                            : 'F.E.A.R.: Denuncia Malus',
                         style: GoogleFonts.poppins(
-                          fontSize: 16,
+                          fontSize: 15.5,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
                       ),
                       Text(
-                        widget.evento.titolo,
-                        style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                        'Fanta Eventi Assistant Referee • ${widget.evento.titolo}',
+                        style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFF94A3B8)),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFFACC15), size: 22),
-                  tooltip: 'Guida Richiesta VAR',
+                  tooltip: 'Guida Richiesta F.E.A.R.',
                   onPressed: () => ContextInfoModal.mostra(context, tipo: ContextInfoType.varSubmission),
                 ),
                 IconButton(
@@ -274,10 +276,10 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
               const SizedBox(height: 16),
             ],
 
-            // SEZIONE GIUDICE VAR: GESTIONE CONFLITTO DI INTERESSI
+            // SEZIONE GIUDICE F.E.A.R.: GESTIONE CONFLITTO DI INTERESSI
             if (isOrganizerDisqualified) ...[
               Text(
-                '⚖️ Giudice designato per il VAR (Co-Organizzatore neutrale)',
+                '⚖️ Giudice designato per il F.E.A.R. (Co-Organizzatore neutrale)',
                 style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -301,7 +303,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                         child: Text(
                           effectiveJudge.isNotEmpty
                               ? 'L\'organizzatore è parte in causa. Il ruolo di Giudice viene assegnato automaticamente a @$effectiveJudge (unico partecipante neutrale).'
-                              : 'Attenzione: nessun partecipante neutrale disponibile per giudicare il VAR.',
+                              : 'Attenzione: nessun partecipante neutrale disponibile per giudicare il F.E.A.R.',
                           style: GoogleFonts.inter(
                             fontSize: 11.5,
                             color: Colors.white,
@@ -353,7 +355,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Giudice VAR: @$effectiveJudge (Organizzatore)',
+                        'Giudice F.E.A.R.: @$effectiveJudge (Organizzatore)',
                         style: GoogleFonts.inter(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.w500),
                       ),
                     ),
@@ -532,7 +534,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
               ),
             const SizedBox(height: 24),
 
-            // TASTO DI INVIO AL VAR
+            // TASTO DI INVIO AL F.E.A.R.
             ElevatedButton.icon(
               onPressed: _viewModel.isSubmitting ? null : _inviaRichiesta,
               icon: _viewModel.isSubmitting
@@ -545,7 +547,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
               label: Text(
                 _viewModel.isSubmitting
                     ? 'INVIO IN CORSO...'
-                    : (isBonus ? 'INVIA RICHIESTA AL VAR' : 'INVIA DENUNCIA AL VAR'),
+                    : (isBonus ? 'INVIA RICHIESTA AL F.E.A.R.' : 'INVIA DENUNCIA AL F.E.A.R.'),
                 style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,

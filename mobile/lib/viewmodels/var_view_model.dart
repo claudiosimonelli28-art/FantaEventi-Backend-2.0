@@ -214,6 +214,8 @@ class VarDetailViewModel extends BaseViewModel {
   RichiestaVar? _richiesta;
   Uint8List? _cachedPhotoBytes;
   bool _isProcessing = false;
+  bool _isSilentSyncing = false;
+  Timer? _liveWitnessSyncTimer;
   String? _decisioneScelta;
   bool _sanzionaFalsaTestimonianza = true;
 
@@ -245,6 +247,51 @@ class VarDetailViewModel extends BaseViewModel {
     _richiesta = req;
     _cachedPhotoBytes = bytes;
     setLoading(false);
+  }
+
+  /// Sincronizza automaticamente in tempo reale i voti dei testimoni mentre il Giudice ha il modale aperto
+  void avviaSincronizzazioneLiveTestimoni() {
+    _liveWitnessSyncTimer?.cancel();
+    _liveWitnessSyncTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      aggiornaVotiTestimoniSilenzioso();
+    });
+  }
+
+  Future<void> aggiornaVotiTestimoniSilenzioso() async {
+    if (_isProcessing || _isSilentSyncing) return;
+    if (_richiesta != null && _richiesta!.stato != 'in_attesa') {
+      _liveWitnessSyncTimer?.cancel();
+      _liveWitnessSyncTimer = null;
+      return;
+    }
+    _isSilentSyncing = true;
+    try {
+      final updated = await _apiService.getRichiestaVar(varId);
+      if (updated != null) {
+        if (_cachedPhotoBytes == null &&
+            updated.fotoBase64 != null &&
+            updated.fotoBase64!.isNotEmpty) {
+          try {
+            _cachedPhotoBytes = base64Decode(updated.fotoBase64!.split(',').last);
+          } catch (_) {}
+        }
+        _richiesta = updated;
+        notifyListeners();
+        if (updated.stato != 'in_attesa') {
+          _liveWitnessSyncTimer?.cancel();
+          _liveWitnessSyncTimer = null;
+        }
+      }
+    } catch (_) {
+    } finally {
+      _isSilentSyncing = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _liveWitnessSyncTimer?.cancel();
+    super.dispose();
   }
 
   Future<bool> votaTestimonianza(bool conferma) async {

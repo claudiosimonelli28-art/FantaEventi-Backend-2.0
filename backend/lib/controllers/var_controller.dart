@@ -93,14 +93,14 @@ class VarController {
       // 1. Notifica al Giudice
       final ptSign = punti >= 0 ? '+$punti' : '$punti';
       final msgGiudice = tipo == 'bonus'
-          ? '$richiedente ha richiesto la verifica VAR per il bonus "$bonusMalusTitolo" ($ptSign PT).'
-          : '$richiedente ha denunciato $bersaglio al VAR per il malus "$bonusMalusTitolo" ($ptSign PT).';
+          ? '$richiedente ha richiesto la verifica F.E.A.R. per il bonus "$bonusMalusTitolo" ($ptSign PT).'
+          : '$richiedente ha denunciato $bersaglio al F.E.A.R. per il malus "$bonusMalusTitolo" ($ptSign PT).';
 
       await DbService.instance.notificheCollection.insertOne({
         'notificaId': 'var_g_${ts}_${giudice.toLowerCase()}',
         'mittente': richiedente,
         'destinatario': giudice,
-        'titolo': '📺 VAR: Richiesta da Esaminare!',
+        'titolo': '📺 F.E.A.R.: Richiesta da Esaminare!',
         'messaggio': msgGiudice,
         'eventoId': eventoId,
         'varId': varId,
@@ -116,7 +116,7 @@ class VarController {
           'notificaId': 'var_t_${ts}_${t.toLowerCase()}',
           'mittente': richiedente,
           'destinatario': t,
-          'titolo': '👀 Chiamata a Testimoniare al VAR',
+          'titolo': '👀 Chiamata a Testimoniare al F.E.A.R.',
           'messaggio': '$richiedente ti ha indicato come testimone per "$bonusMalusTitolo". Confermi l\'accaduto?',
           'eventoId': eventoId,
           'varId': varId,
@@ -130,7 +130,7 @@ class VarController {
       unawaited(
         FcmService.instance.inviaPushAUtenti(
           [giudice],
-          titolo: '📺 VAR: Richiesta da Esaminare!',
+          titolo: '📺 F.E.A.R.: Richiesta da Esaminare!',
           messaggio: msgGiudice,
           data: {'tipo': 'var_richiesta_giudice', 'eventoId': eventoId, 'varId': varId},
         ),
@@ -139,7 +139,7 @@ class VarController {
         unawaited(
           FcmService.instance.inviaPushAUtenti(
             testimoni,
-            titolo: '👀 Chiamata a Testimoniare al VAR',
+            titolo: '👀 Chiamata a Testimoniare al F.E.A.R.',
             messaggio: '$richiedente ti ha indicato come testimone per "$bonusMalusTitolo". Confermi l\'accaduto?',
             data: {'tipo': 'var_testimone', 'eventoId': eventoId, 'varId': varId},
           ),
@@ -168,7 +168,7 @@ class VarController {
       final selector = objId != null ? where.id(objId) : where.eq('_id', id);
       final doc = await DbService.instance.richiesteVarCollection.findOne(selector);
       if (doc == null) {
-        return _errorResponse('Richiesta VAR non trovata', statusCode: 404);
+        return _errorResponse('Richiesta F.E.A.R. non trovata', statusCode: 404);
       }
 
       final resMap = Map<String, dynamic>.from(doc);
@@ -268,16 +268,16 @@ class VarController {
       final selector = objId != null ? where.id(objId) : where.eq('_id', varId);
 
       final doc = await DbService.instance.richiesteVarCollection.findOne(selector);
-      if (doc == null) return _errorResponse('Richiesta VAR non trovata', statusCode: 404);
+      if (doc == null) return _errorResponse('Richiesta F.E.A.R. non trovata', statusCode: 404);
       if (doc['stato'] != 'in_attesa') {
-        return _errorResponse('Questa richiesta VAR è già stata decisa');
+        return _errorResponse('Questa richiesta F.E.A.R. è già stata decisa');
       }
 
       final uDocs = await UtenteController.getCachedUtentiDocs();
       final cleanNick = NicknameHelper.resolve(testimone, uDocs);
       final rawTestimoni = List.from(doc['testimoni'] ?? []);
       if (!isAdmin && !rawTestimoni.any((t) => NicknameHelper.isSame(t.toString(), cleanNick, uDocs))) {
-        return _errorResponse('Non sei tra i testimoni indicati per questa richiesta VAR.', statusCode: 403);
+        return _errorResponse('Non sei tra i testimoni indicati per questa richiesta F.E.A.R.', statusCode: 403);
       }
 
       await DbService.instance.richiesteVarCollection.update(
@@ -334,9 +334,9 @@ class VarController {
       final selector = objId != null ? where.id(objId) : where.eq('_id', varId);
 
       final doc = await DbService.instance.richiesteVarCollection.findOne(selector);
-      if (doc == null) return _errorResponse('Richiesta VAR non trovata', statusCode: 404);
+      if (doc == null) return _errorResponse('Richiesta F.E.A.R. non trovata', statusCode: 404);
       if (doc['stato'] != 'in_attesa') {
-        return _errorResponse('Questa richiesta VAR è già stata decisa in precedenza');
+        return _errorResponse('Questa richiesta F.E.A.R. è già stata decisa in precedenza');
       }
 
       final richiesta = RichiestaVar.fromMap(doc);
@@ -347,7 +347,7 @@ class VarController {
       final isAdmin = AuthTokenHelper.isAdminRequest(request);
       if (!isAdmin && verifiedCaller != null && verifiedCaller.isNotEmpty) {
         if (!NicknameHelper.isSame(richiesta.giudice, verifiedCaller, uDocs)) {
-          return _errorResponse('Solo il Giudice designato può emettere la sentenza per questo VAR.', statusCode: 403);
+          return _errorResponse('Solo il Giudice designato può emettere la sentenza per questo F.E.A.R.', statusCode: 403);
         }
       }
       final ptStr = richiesta.punti >= 0 ? '+${richiesta.punti}' : '${richiesta.punti}';
@@ -401,7 +401,7 @@ class VarController {
 
       if (approva) {
         // 1. Assegna punti al bersaglio
-        final logText = '📺 VAR: Ricevuto ${richiesta.punti >= 0 ? "Bonus" : "Malus"} "${richiesta.bonusMalusTitolo}" ($ptStr PT) per l\'evento "$eventoNome" ($timeStr)';
+        final logText = '📺 F.E.A.R.: Ricevuto ${richiesta.punti >= 0 ? "Bonus" : "Malus"} "${richiesta.bonusMalusTitolo}" ($ptStr PT) per l\'evento "$eventoNome" ($timeStr)';
 
         for (var uDoc in uDocs) {
           if (NicknameHelper.isSame(uDoc['nickname'] ?? uDoc['nome'] ?? '', cleanBersaglio, uDocs)) {
@@ -491,7 +491,7 @@ class VarController {
           'notificaId': 'var_res_${ts}_${cleanRichiedente.toLowerCase()}',
           'mittente': cleanGiudice,
           'destinatario': cleanRichiedente,
-          'titolo': '📺 VAR: Richiesta Approvata! ✅',
+          'titolo': '📺 F.E.A.R.: Richiesta Approvata! ✅',
           'messaggio': 'Il Giudice ha convalidato la tua segnalazione per "${richiesta.bonusMalusTitolo}". I punti sono stati assegnati.',
           'eventoId': cleanEvId,
           'varId': varId,
@@ -507,7 +507,7 @@ class VarController {
             'notificaId': 'var_target_${ts}_${cleanBersaglio.toLowerCase()}',
             'mittente': cleanGiudice,
             'destinatario': cleanBersaglio,
-            'titolo': '📺 VAR: Sentenza Convalidata! ⚖️',
+            'titolo': '📺 F.E.A.R.: Sentenza Convalidata! ⚖️',
             'messaggio': 'Il Giudice ha convalidato "${richiesta.bonusMalusTitolo}" ($ptStr PT) a tuo nome per l\'evento "$eventoNome".',
             'eventoId': cleanEvId,
             'varId': varId,
@@ -552,7 +552,7 @@ class VarController {
             if (NicknameHelper.isSame(uDoc['nickname'] ?? uDoc['nome'] ?? '', cleanRichiedente, uDocs)) {
               final curPts = (uDoc['puntiTotali'] as num?)?.toInt() ?? 0;
               final curStorico = List<String>.from(uDoc['storicoVoti'] ?? []);
-              curStorico.insert(0, '🚨 Sanzione VAR: Falsa Testimonianza ($penalty PT) per l\'evento "${richiesta.eventoTitolo}" ($timeStr)');
+              curStorico.insert(0, '🚨 Sanzione F.E.A.R.: Falsa Testimonianza ($penalty PT) per l\'evento "${richiesta.eventoTitolo}" ($timeStr)');
 
               await DbService.instance.utentiCollection.update(
                 where.id(uDoc['_id'] as ObjectId),
@@ -566,13 +566,19 @@ class VarController {
           final evTitle = richiesta.eventoTitolo.trim();
           var existingBmDoc = await DbService.instance.bonusMalusCollection.findOne(
             where.eq('eventoId', cleanEvId).and(
-              where.eq('nome', '🚨 Falsa Testimonianza VAR').or(where.eq('titolo', '🚨 Falsa Testimonianza VAR')),
+              where.eq('nome', '🚨 Falsa Testimonianza F.E.A.R.')
+                  .or(where.eq('titolo', '🚨 Falsa Testimonianza F.E.A.R.'))
+                  .or(where.eq('nome', '🚨 Falsa Testimonianza VAR'))
+                  .or(where.eq('titolo', '🚨 Falsa Testimonianza VAR')),
             ),
           );
           if (existingBmDoc == null && evTitle.isNotEmpty) {
             existingBmDoc = await DbService.instance.bonusMalusCollection.findOne(
               where.eq('eventoId', evTitle).and(
-                where.eq('nome', '🚨 Falsa Testimonianza VAR').or(where.eq('titolo', '🚨 Falsa Testimonianza VAR')),
+                where.eq('nome', '🚨 Falsa Testimonianza F.E.A.R.')
+                    .or(where.eq('titolo', '🚨 Falsa Testimonianza F.E.A.R.'))
+                    .or(where.eq('nome', '🚨 Falsa Testimonianza VAR'))
+                    .or(where.eq('titolo', '🚨 Falsa Testimonianza VAR')),
               ),
             );
           }
@@ -582,13 +588,17 @@ class VarController {
             curAss.add(cleanRichiedente);
             await DbService.instance.bonusMalusCollection.update(
               where.id(existingBmDoc['_id'] as ObjectId),
-              modify.set('assegnatoA', curAss).set('punti', penalty).set('riassegnabileMoltepliciVolte', true),
+              modify
+                  .set('nome', '🚨 Falsa Testimonianza F.E.A.R.')
+                  .set('assegnatoA', curAss)
+                  .set('punti', penalty)
+                  .set('riassegnabileMoltepliciVolte', true),
             );
           } else {
             await DbService.instance.bonusMalusCollection.insertOne({
               'eventoId': cleanEvId,
-              'nome': '🚨 Falsa Testimonianza VAR',
-              'descrizione': 'Penalità inflitta dal Giudice per denuncia infondata o falsa testimonianza.',
+              'nome': '🚨 Falsa Testimonianza F.E.A.R.',
+              'descrizione': 'Penalità inflitta dal Giudice F.E.A.R. per denuncia infondata o falsa testimonianza.',
               'punti': penalty,
               'assegnatoA': [cleanRichiedente],
               'riassegnabileMoltepliciVolte': true,
@@ -616,7 +626,7 @@ class VarController {
           'notificaId': 'var_res_${ts}_${cleanRichiedente.toLowerCase()}',
           'mittente': cleanGiudice,
           'destinatario': cleanRichiedente,
-          'titolo': doSanzione ? '🚨 VAR: Denuncia Respinta e Sanzionata! ❌' : '📺 VAR: Segnalazione Respinta ❌',
+          'titolo': doSanzione ? '🚨 F.E.A.R.: Denuncia Respinta e Sanzionata! ❌' : '📺 F.E.A.R.: Segnalazione Respinta ❌',
           'messaggio': 'Il Giudice ha esaminato e respinto la tua segnalazione per "${richiesta.bonusMalusTitolo}".$sanzioneNotice',
           'eventoId': richiesta.eventoId,
           'varId': varId,
@@ -632,7 +642,7 @@ class VarController {
             'notificaId': 'var_target_${ts}_${cleanBersaglio.toLowerCase()}',
             'mittente': cleanGiudice,
             'destinatario': cleanBersaglio,
-            'titolo': '📺 VAR: Segnalazione Respinta',
+            'titolo': '📺 F.E.A.R.: Segnalazione Respinta',
             'messaggio': 'La segnalazione contro di te per "${richiesta.bonusMalusTitolo}" è stata esaminata e respinta dal Giudice.',
             'eventoId': richiesta.eventoId,
             'varId': varId,
@@ -677,7 +687,7 @@ class VarController {
           unawaited(
             FcmService.instance.inviaPushAUtenti(
               [cleanRichiedente],
-              titolo: '📺 VAR: Richiesta Approvata! ✅',
+              titolo: '📺 F.E.A.R.: Richiesta Approvata! ✅',
               messaggio: 'Il Giudice ha convalidato la tua segnalazione per "${richiesta.bonusMalusTitolo}". I punti sono stati assegnati.',
               data: {'tipo': 'var_esito', 'eventoId': richiesta.eventoId, 'varId': varId},
             ),
@@ -717,7 +727,7 @@ class VarController {
           unawaited(
             FcmService.instance.inviaPushAUtenti(
               [cleanRichiedente],
-              titolo: isSanzionato ? '🚨 VAR: Denuncia Respinta e Sanzionata! ❌' : '📺 VAR: Segnalazione Respinta ❌',
+              titolo: isSanzionato ? '🚨 F.E.A.R.: Denuncia Respinta e Sanzionata! ❌' : '📺 F.E.A.R.: Segnalazione Respinta ❌',
               messaggio: isSanzionato
                   ? 'La tua denuncia per "${richiesta.bonusMalusTitolo}" è stata respinta come infondata. Sanzione applicata!'
                   : 'La verifica per "${richiesta.bonusMalusTitolo}" non è stata convalidata dal Giudice.',
@@ -729,7 +739,7 @@ class VarController {
           unawaited(
             FcmService.instance.inviaPushAUtenti(
               [cleanBersaglio],
-              titolo: '📺 VAR: Segnalazione Respinta',
+              titolo: '📺 F.E.A.R.: Segnalazione Respinta',
               messaggio: 'La segnalazione contro di te per "${richiesta.bonusMalusTitolo}" è stata esaminata e respinta dal Giudice.',
               data: {'tipo': 'var_esito', 'eventoId': richiesta.eventoId, 'varId': varId},
             ),

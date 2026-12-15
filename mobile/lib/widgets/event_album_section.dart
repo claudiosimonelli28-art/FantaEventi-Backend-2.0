@@ -53,6 +53,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
 
   bool _isInitialLoading = true;
   bool _isUploading = false;
+  bool _isSavingWholeAlbum = false;
   int _currentSlideIndex = 0;
   Timer? _pollTimer;
 
@@ -389,6 +390,82 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
       if (mounted) {
         AppToast.showError(context, 'Errore', 'Impossibile condividere o salvare la foto.');
       }
+    }
+  }
+
+  /// Scarica tutte le foto dell'album e apre il pannello di salvataggio/esportazione dell'intero set
+  Future<void> _salvaInteroAlbum() async {
+    if (_isSavingWholeAlbum || _fotoList.isEmpty) return;
+
+    Rect? origin;
+    if (mounted) {
+      final box = context.findRenderObject() as RenderBox?;
+      if (box != null) {
+        origin = box.localToGlobal(Offset.zero) & box.size;
+      }
+    }
+
+    setState(() => _isSavingWholeAlbum = true);
+    try {
+      final tempDir = await getTemporaryDirectory();
+      final cleanTitle = widget.evento.titolo
+          .replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')
+          .replaceAll(RegExp(r'_+'), '_');
+      final List<XFile> filesToSave = <XFile>[];
+
+      for (int i = 0; i < _fotoList.length; i++) {
+        final item = _fotoList[i];
+        Uint8List? bytes = _decodeBase64Safe(item.id, item.fotoBase64);
+        if (bytes == null) {
+          final fetched = await _apiService.getSingolaFotoAlbum(item.id);
+          if (fetched != null) {
+            bytes = _decodeBase64Safe(item.id, fetched.fotoBase64);
+            if (mounted) {
+              _fotoList[i] = item.copyWith(
+                fotoBase64: fetched.fotoBase64,
+                commentoIronico: fetched.commentoIronico.isNotEmpty
+                    ? fetched.commentoIronico
+                    : item.commentoIronico,
+              );
+            }
+          }
+        }
+        if (bytes != null && bytes.isNotEmpty) {
+          final numStr = (i + 1).toString().padLeft(2, '0');
+          final f = File('${tempDir.path}/FantaEventi_${cleanTitle}_foto_$numStr.jpg');
+          await f.writeAsBytes(bytes);
+          filesToSave.add(XFile(f.path, mimeType: 'image/jpeg'));
+        }
+      }
+
+      if (!mounted) return;
+      if (filesToSave.isEmpty) {
+        AppToast.showError(
+          context,
+          'Salvataggio non riuscito',
+          'Verifica la connessione internet e riprova.',
+        );
+        return;
+      }
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: filesToSave,
+          text:
+              '🎞️ Album completo di "${widget.evento.titolo}" (${filesToSave.length} foto) su FantaEventi!',
+          sharePositionOrigin: origin,
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        AppToast.showError(
+          context,
+          'Errore Salvataggio Album',
+          'Impossibile esportare il set completo di foto. Riprova.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSavingWholeAlbum = false);
     }
   }
 
@@ -997,6 +1074,38 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                 ],
               ),
             ],
+
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _isSavingWholeAlbum ? null : _salvaInteroAlbum,
+                icon: _isSavingWholeAlbum
+                    ? const SizedBox(
+                        width: 17,
+                        height: 17,
+                        child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFF0F172A)),
+                      )
+                    : const Icon(Icons.collections_rounded, size: 18),
+                label: Text(
+                  _isSavingWholeAlbum
+                      ? 'PREPARAZIONE DI TUTTE LE ${_fotoList.length} FOTO...'
+                      : 'SALVA TUTTO L\'ALBUM (${_fotoList.length} ${ _fotoList.length == 1 ? "FOTO" : "FOTO"}) 📥',
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFFACC15),
+                  foregroundColor: const Color(0xFF0F172A),
+                  disabledBackgroundColor: const Color(0xFF334155),
+                  disabledForegroundColor: const Color(0xFF94A3B8),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                ),
+              ),
+            ),
           ],
         ],
       ),

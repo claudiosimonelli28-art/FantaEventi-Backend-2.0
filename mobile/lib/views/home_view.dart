@@ -24,6 +24,7 @@ import '../widgets/app_toast.dart';
 import '../widgets/ad_banner_card.dart';
 import '../widgets/no_ads_vip_modal.dart';
 import 'fanta_store_modal.dart';
+import 'fanta_spicci_shop_modal.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -935,6 +936,22 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            _buildLeftStoreSpeedDialItem(
+                              label: 'Shop FantaSpicci',
+                              emoji: '🪙',
+                              color: const Color(0xFF10B981),
+                              onTap: () async {
+                                _closeStoreFabMenu();
+                                await FantaSpicciShopModal.mostra(
+                                  context,
+                                  onBalanceUpdated: () {
+                                    if (mounted) setState(() {});
+                                  },
+                                );
+                                if (mounted) setState(() {});
+                              },
+                            ),
+                            const SizedBox(height: 12),
                             _buildLeftStoreSpeedDialItem(
                               label: 'Negozio',
                               emoji: '🏪',
@@ -2164,7 +2181,11 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                               else
                                 Column(
                                   children: filteredForEvent.map((bm) {
-                                    final isVarSanction = bm.categoria == 'VAR' || bm.titolo.contains('VAR');
+                                    final isVarSanction = bm.categoria == 'VAR' ||
+                                        bm.categoria == 'FEAR' ||
+                                        bm.categoria == 'F.E.A.R.' ||
+                                        bm.titolo.contains('VAR') ||
+                                        bm.titolo.contains('F.E.A.R.');
                                     return BonusMalusCard(
                                       bonusMalus: bm,
                                       onElimina: null,
@@ -2214,8 +2235,8 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
     if (!ev.isInCorso) {
       AppToast.showInfo(
         context,
-        'VAR non disponibile ⏳',
-        'Il VAR è disponibile solo quando l\'evento è in corso!',
+        'F.E.A.R. non disponibile ⏳',
+        'Il F.E.A.R. è disponibile solo quando l\'evento è in corso!',
       );
       return;
     }

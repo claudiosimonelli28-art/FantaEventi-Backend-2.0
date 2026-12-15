@@ -584,7 +584,7 @@ class UtenteController {
           'destinatario': username,
           'titolo': 'Benvenuto in FantaEventi! 🎉',
           'messaggio':
-              'Ciao $username! Benvenuto nella community ufficiale di FantaEventi. Da qui riceverai tutti gli inviti ad eventi dei tuoi amici, le notifiche del VAR e gli aggiornamenti di classifica. Puoi eliminare qualsiasi notifica toccando la \'X\' in alto a destra nella card!',
+              'Ciao $username! Benvenuto nella community ufficiale di FantaEventi. Da qui riceverai tutti gli inviti ad eventi dei tuoi amici, le notifiche del F.E.A.R. e gli aggiornamenti di classifica. Puoi eliminare qualsiasi notifica toccando la \'X\' in alto a destra nella card!',
           'tipo': 'benvenuto',
           'stato': 'in_attesa',
           'letto': false,
@@ -2473,6 +2473,378 @@ class UtenteController {
           'success': true,
           'azione': azione,
           if (updatedDoc != null) 'utente': Utente.fromMap(updatedDoc).toJson(),
+        }),
+        headers: {'content-type': 'application/json'},
+      );
+    } catch (e) {
+      return Response.internalServerError(
+        body: jsonEncode({'error': e.toString()}),
+        headers: {'content-type': 'application/json'},
+      );
+    }
+  }
+
+  static const Map<String, int> officialShopPacksFs = {
+    'fs_pack_200': 200,
+    'fs_pack_1500': 1500,
+    'fs_pack_3000': 3000,
+    'fs_pack_7000': 7000,
+    'fs_pack_20000': 20000,
+  };
+
+  /// Riscatto gratuito giornaliero (+20 FantaSpicci ogni giorno dopo la mezzanotte italiana 00:00)
+  /// POST /api/utenti/riscatta-bonus-giornaliero
+  Future<Response> riscattaBonusGiornalieroFs(Request request) async {
+    try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request) ?? '';
+      final verifiedSub = AuthTokenHelper.getVerifiedUserId(request) ?? '';
+      if (verifiedCaller.isEmpty && verifiedSub.isEmpty) {
+        return Response.forbidden(
+          jsonEncode({'error': 'Autenticazione richiesta.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final uDocs = await getCachedUtentiDocs(forceRefresh: true);
+      Map<String, dynamic>? targetDoc;
+      for (final d in uDocs) {
+        final dId = d['_id'] is ObjectId ? (d['_id'] as ObjectId).oid : '';
+        final uNick = (d['nickname'] ?? d['username'] ?? d['nome'] ?? '').toString().trim();
+        if ((verifiedSub.isNotEmpty && dId == verifiedSub) ||
+            (verifiedCaller.isNotEmpty && NicknameHelper.isSame(uNick, verifiedCaller, uDocs))) {
+          targetDoc = d;
+          break;
+        }
+      }
+
+      if (targetDoc == null || targetDoc['_id'] is! ObjectId) {
+        return Response.notFound(
+          jsonEncode({'error': 'Utente non trovato.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      const int dailyFreeAmount = 20;
+      final now = ItalianTime.now();
+      final todayStr = now.toIso8601String().substring(0, 10);
+      final lastClaimDate = (targetDoc['lastDailyFreeFsDate'] ?? '').toString().trim();
+
+      if (lastClaimDate == todayStr) {
+        return Response(
+          409,
+          body: jsonEncode({
+            'success': false,
+            'alreadyClaimed': true,
+            'error': 'Hai già riscattato i tuoi +20 FantaSpicci gratuiti di oggi! Torna dopo la mezzanotte.',
+          }),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final uId = targetDoc['_id'] as ObjectId;
+      final int curRealFs = Utente.extractRealFantaSpicciFromMap(targetDoc);
+      final int newRealFs = curRealFs + dailyFreeAmount;
+      final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+
+      final currentStorico = (targetDoc['storicoVoti'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          <String>[];
+      final updatedStorico = <String>[
+        '[$todayStr $timeStr] 🎁 Bonus Giornaliero riscattato (+$dailyFreeAmount FantaSpicci 🪙)',
+        ...currentStorico,
+      ];
+      if (updatedStorico.length > 80) {
+        updatedStorico.removeRange(80, updatedStorico.length);
+      }
+
+      var mod = modify
+          .set('fantaSpicciReali', newRealFs)
+          .set('fantaSpicci', newRealFs)
+          .set('lastDailyFreeFsDate', todayStr)
+          .set('storicoVoti', updatedStorico);
+      if (targetDoc['isStoreTesterActive'] == true) {
+        final curTesterFs = (targetDoc['testerFantaSpicci'] as num?)?.toInt() ?? 500;
+        mod = mod.set('testerFantaSpicci', (curTesterFs < 0 ? 0 : curTesterFs) + dailyFreeAmount);
+      }
+
+      await DbService.instance.utentiCollection.update(where.id(uId), mod);
+      invalidateCache();
+
+      final updatedDoc = await DbService.instance.utentiCollection.findOne(where.id(uId));
+      if (updatedDoc != null && _cachedAvatars.containsKey(uId.oid)) {
+        updatedDoc['avatarUrl'] = _cachedAvatars[uId.oid];
+      }
+      final updatedUtente = updatedDoc != null ? Utente.fromMap(updatedDoc) : null;
+
+      return Response.ok(
+        jsonEncode({
+          'success': true,
+          'deltaFantaSpicci': dailyFreeAmount,
+          'fantaSpicci': updatedUtente?.fantaSpicci ?? newRealFs,
+          if (updatedUtente != null) 'utente': updatedUtente.toJson(),
+        }),
+        headers: {'content-type': 'application/json'},
+      );
+    } catch (e) {
+      return Response.internalServerError(
+        body: jsonEncode({'error': e.toString()}),
+        headers: {'content-type': 'application/json'},
+      );
+    }
+  }
+
+  /// Conversione Punti Fanta in FantaSpicci al tasso 20 Punti Fanta = 1 FantaSpiccio (con scalata effettiva di puntiTotali)
+  /// POST /api/utenti/converti-punti-fanta
+  Future<Response> convertiPuntiFantaInSpicci(Request request) async {
+    try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request) ?? '';
+      final verifiedSub = AuthTokenHelper.getVerifiedUserId(request) ?? '';
+      if (verifiedCaller.isEmpty && verifiedSub.isEmpty) {
+        return Response.forbidden(
+          jsonEncode({'error': 'Autenticazione richiesta.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final body = await request.readAsString();
+      final data = body.isNotEmpty ? (jsonDecode(body) as Map<String, dynamic>) : <String, dynamic>{};
+      final int? requestedBlocchi = (data['blocchi'] as num?)?.toInt();
+
+      final uDocs = await getCachedUtentiDocs(forceRefresh: true);
+      Map<String, dynamic>? targetDoc;
+      for (final d in uDocs) {
+        final dId = d['_id'] is ObjectId ? (d['_id'] as ObjectId).oid : '';
+        final uNick = (d['nickname'] ?? d['username'] ?? d['nome'] ?? '').toString().trim();
+        if ((verifiedSub.isNotEmpty && dId == verifiedSub) ||
+            (verifiedCaller.isNotEmpty && NicknameHelper.isSame(uNick, verifiedCaller, uDocs))) {
+          targetDoc = d;
+          break;
+        }
+      }
+
+      if (targetDoc == null || targetDoc['_id'] is! ObjectId) {
+        return Response.notFound(
+          jsonEncode({'error': 'Utente non trovato.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final int curPunti = (targetDoc['puntiTotali'] as num?)?.toInt() ?? 0;
+      final int maxBlocchi = curPunti >= 20 ? (curPunti ~/ 20) : 0;
+      if (maxBlocchi <= 0) {
+        return Response.badRequest(
+          body: jsonEncode({
+            'error':
+                'Servono almeno 20 Punti Fanta positivi per ottenere 1 FantaSpiccio (attualmente hai $curPunti Punti Fanta).',
+          }),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final int blocchiDaConvertire =
+          (requestedBlocchi != null && requestedBlocchi > 0 && requestedBlocchi <= maxBlocchi)
+              ? requestedBlocchi
+              : maxBlocchi;
+      final int puntiSpesi = blocchiDaConvertire * 20;
+      final int spicciOttenuti = blocchiDaConvertire;
+      final int nuoviPunti = curPunti - puntiSpesi;
+
+      final uId = targetDoc['_id'] as ObjectId;
+      final int curRealFs = Utente.extractRealFantaSpicciFromMap(targetDoc);
+      final int newRealFs = curRealFs + spicciOttenuti;
+
+      final now = ItalianTime.now();
+      final todayStr = now.toIso8601String().substring(0, 10);
+      final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+
+      final currentStorico = (targetDoc['storicoVoti'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          <String>[];
+      final updatedStorico = <String>[
+        '[$todayStr $timeStr] 🔄 Convertiti $puntiSpesi Punti Fanta in +$spicciOttenuti FantaSpicci 🪙',
+        ...currentStorico,
+      ];
+      if (updatedStorico.length > 80) {
+        updatedStorico.removeRange(80, updatedStorico.length);
+      }
+
+      var mod = modify
+          .set('puntiTotali', nuoviPunti)
+          .set('fantaSpicciReali', newRealFs)
+          .set('fantaSpicci', newRealFs)
+          .set('storicoVoti', updatedStorico);
+      if (targetDoc['isStoreTesterActive'] == true) {
+        final curTesterFs = (targetDoc['testerFantaSpicci'] as num?)?.toInt() ?? 500;
+        mod = mod.set('testerFantaSpicci', (curTesterFs < 0 ? 0 : curTesterFs) + spicciOttenuti);
+      }
+
+      await DbService.instance.utentiCollection.update(where.id(uId), mod);
+      invalidateCache();
+
+      final updatedDoc = await DbService.instance.utentiCollection.findOne(where.id(uId));
+      if (updatedDoc != null && _cachedAvatars.containsKey(uId.oid)) {
+        updatedDoc['avatarUrl'] = _cachedAvatars[uId.oid];
+      }
+      final updatedUtente = updatedDoc != null ? Utente.fromMap(updatedDoc) : null;
+
+      return Response.ok(
+        jsonEncode({
+          'success': true,
+          'puntiSpesi': puntiSpesi,
+          'spicciOttenuti': spicciOttenuti,
+          'nuoviPuntiTotali': nuoviPunti,
+          if (updatedUtente != null) 'utente': updatedUtente.toJson(),
+        }),
+        headers: {'content-type': 'application/json'},
+      );
+    } catch (e) {
+      return Response.internalServerError(
+        body: jsonEncode({'error': e.toString()}),
+        headers: {'content-type': 'application/json'},
+      );
+    }
+  }
+
+  /// Accredita un pacchetto acquistato nello Shop dei FantaSpicci (In-App Purchase Consumabile o Test per Cloud & Zio Gab)
+  /// POST /api/utenti/shop/acquista-pacchetto
+  Future<Response> acquistaPacchettoFantaSpicci(Request request) async {
+    try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request) ?? '';
+      final verifiedSub = AuthTokenHelper.getVerifiedUserId(request) ?? '';
+      if (verifiedCaller.isEmpty && verifiedSub.isEmpty) {
+        return Response.forbidden(
+          jsonEncode({'error': 'Autenticazione richiesta.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final body = await request.readAsString();
+      final data = body.isNotEmpty ? (jsonDecode(body) as Map<String, dynamic>) : <String, dynamic>{};
+      final String productId = (data['productId'] ?? '').toString().trim();
+      final String platform = (data['platform'] ?? '').toString().trim();
+      final String purchaseId = (data['purchaseId'] ?? '').toString().trim();
+
+      final int? packAmount = officialShopPacksFs[productId];
+      if (packAmount == null) {
+        return Response.badRequest(
+          body: jsonEncode({'error': 'Pacchetto FantaSpicci non valido ($productId).'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final bool isTesterSim = platform == 'tester_preview';
+      if (isTesterSim && !AuthTokenHelper.isTesterRequest(request)) {
+        return Response.forbidden(
+          jsonEncode({'error': 'Simulazione pacchetti riservata esclusivamente a Cloud e Zio Gab.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final uDocs = await getCachedUtentiDocs(forceRefresh: true);
+      Map<String, dynamic>? targetDoc;
+      for (final d in uDocs) {
+        final dId = d['_id'] is ObjectId ? (d['_id'] as ObjectId).oid : '';
+        final uNick = (d['nickname'] ?? d['username'] ?? d['nome'] ?? '').toString().trim();
+        if ((verifiedSub.isNotEmpty && dId == verifiedSub) ||
+            (verifiedCaller.isNotEmpty && NicknameHelper.isSame(uNick, verifiedCaller, uDocs))) {
+          targetDoc = d;
+          break;
+        }
+      }
+
+      if (targetDoc == null || targetDoc['_id'] is! ObjectId) {
+        return Response.notFound(
+          jsonEncode({'error': 'Utente non trovato.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final uId = targetDoc['_id'] as ObjectId;
+
+      if (isTesterSim) {
+        if (targetDoc['isStoreTesterActive'] != true) {
+          return Response.forbidden(
+            jsonEncode({'error': 'Attiva prima l\'interruttore Modalità Tester Negozio per simulare gli acquisti!'}),
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        final int curTesterFs = (targetDoc['testerFantaSpicci'] as num?)?.toInt() ?? 500;
+        final int newTesterFs = (curTesterFs < 0 ? 0 : curTesterFs) + packAmount;
+        await DbService.instance.utentiCollection.update(
+          where.id(uId),
+          modify.set('testerFantaSpicci', newTesterFs),
+        );
+      } else {
+        // Acquisto reale da Apple App Store o Google Play Store: protezione anti-doppio accredito tramite purchaseId
+        final List<String> processedIds = (targetDoc['processedIapPurchaseIds'] as List<dynamic>?)
+                ?.map((e) => e.toString().trim())
+                .where((s) => s.isNotEmpty)
+                .toList() ??
+            <String>[];
+        if (purchaseId.isNotEmpty && processedIds.contains(purchaseId)) {
+          final alreadyUser = Utente.fromMap(targetDoc);
+          return Response.ok(
+            jsonEncode({
+              'success': true,
+              'alreadyProcessed': true,
+              'deltaFantaSpicci': 0,
+              'utente': alreadyUser.toJson(),
+            }),
+            headers: {'content-type': 'application/json'},
+          );
+        }
+
+        if (purchaseId.isNotEmpty) {
+          processedIds.insert(0, purchaseId);
+          if (processedIds.length > 100) {
+            processedIds.removeRange(100, processedIds.length);
+          }
+        }
+
+        final int curRealFs = Utente.extractRealFantaSpicciFromMap(targetDoc);
+        final int newRealFs = curRealFs + packAmount;
+        final now = ItalianTime.now();
+        final todayStr = now.toIso8601String().substring(0, 10);
+        final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+
+        final currentStorico = (targetDoc['storicoVoti'] as List<dynamic>?)
+                ?.map((e) => e.toString())
+                .toList() ??
+            <String>[];
+        final updatedStorico = <String>[
+          '[$todayStr $timeStr] 🪙 Pacchetto Shop FantaSpicci accreditato (+$packAmount FantaSpicci)',
+          ...currentStorico,
+        ];
+        if (updatedStorico.length > 80) {
+          updatedStorico.removeRange(80, updatedStorico.length);
+        }
+
+        var mod = modify
+            .set('fantaSpicciReali', newRealFs)
+            .set('fantaSpicci', newRealFs)
+            .set('processedIapPurchaseIds', processedIds)
+            .set('storicoVoti', updatedStorico);
+        if (targetDoc['isStoreTesterActive'] == true) {
+          final curTesterFs = (targetDoc['testerFantaSpicci'] as num?)?.toInt() ?? 500;
+          mod = mod.set('testerFantaSpicci', (curTesterFs < 0 ? 0 : curTesterFs) + packAmount);
+        }
+        await DbService.instance.utentiCollection.update(where.id(uId), mod);
+      }
+
+      invalidateCache();
+      final updatedDoc = await DbService.instance.utentiCollection.findOne(where.id(uId));
+      if (updatedDoc != null && _cachedAvatars.containsKey(uId.oid)) {
+        updatedDoc['avatarUrl'] = _cachedAvatars[uId.oid];
+      }
+      final updatedUtente = updatedDoc != null ? Utente.fromMap(updatedDoc) : null;
+
+      return Response.ok(
+        jsonEncode({
+          'success': true,
+          'deltaFantaSpicci': packAmount,
+          if (updatedUtente != null) 'utente': updatedUtente.toJson(),
         }),
         headers: {'content-type': 'application/json'},
       );

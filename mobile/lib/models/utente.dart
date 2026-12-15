@@ -114,6 +114,7 @@ class Utente {
   final String corniceEquipaggiata;
   final String targhettaEquipaggiata;
   final bool isStoreTesterActive;
+  final bool dailyFreeFsClaimedToday;
 
   Utente({
     required this.id,
@@ -151,6 +152,7 @@ class Utente {
     this.corniceEquipaggiata = '',
     this.targhettaEquipaggiata = '',
     this.isStoreTesterActive = false,
+    this.dailyFreeFsClaimedToday = false,
   }) : nickname = (nickname != null && nickname.isNotEmpty) ? nickname : (nome.isNotEmpty ? nome : 'Utente');
 
   String get username => nickname;
@@ -272,6 +274,7 @@ class Utente {
       corniceEquipaggiata: (json['corniceEquipaggiata'] ?? '').toString().trim(),
       targhettaEquipaggiata: (json['targhettaEquipaggiata'] ?? '').toString().trim(),
       isStoreTesterActive: json['isStoreTesterActive'] == true,
+      dailyFreeFsClaimedToday: json['dailyFreeFsClaimedToday'] == true,
     );
   }
 
@@ -313,6 +316,7 @@ class Utente {
       'corniceEquipaggiata': corniceEquipaggiata,
       'targhettaEquipaggiata': targhettaEquipaggiata,
       'isStoreTesterActive': isStoreTesterActive,
+      'dailyFreeFsClaimedToday': dailyFreeFsClaimedToday,
     };
   }
 
@@ -352,6 +356,7 @@ class Utente {
     String? corniceEquipaggiata,
     String? targhettaEquipaggiata,
     bool? isStoreTesterActive,
+    bool? dailyFreeFsClaimedToday,
   }) {
     return Utente(
       id: id ?? this.id,
@@ -389,6 +394,7 @@ class Utente {
       corniceEquipaggiata: corniceEquipaggiata ?? this.corniceEquipaggiata,
       targhettaEquipaggiata: targhettaEquipaggiata ?? this.targhettaEquipaggiata,
       isStoreTesterActive: isStoreTesterActive ?? this.isStoreTesterActive,
+      dailyFreeFsClaimedToday: dailyFreeFsClaimedToday ?? this.dailyFreeFsClaimedToday,
     );
   }
 }

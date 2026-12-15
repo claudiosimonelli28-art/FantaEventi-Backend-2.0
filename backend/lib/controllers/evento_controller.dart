@@ -336,7 +336,10 @@ class EventoController {
             final nomeBm = (bm['nome'] ?? bm['titolo'] ?? '').toString().toLowerCase();
             if (nomeBm.isNotEmpty) bmIds.add(nomeBm);
 
-            final bool isVarSanzione = (bm['categoria'] ?? '').toString().toUpperCase() == 'VAR' ||
+            final catUpper = (bm['categoria'] ?? '').toString().toUpperCase();
+            final bool isVarSanzione = catUpper == 'VAR' ||
+                catUpper == 'FEAR' ||
+                catUpper == 'F.E.A.R.' ||
                 nomeBm.contains('falsa testimonianza') ||
                 (bm['descrizione'] ?? '').toString().toLowerCase().contains('sanzione per denuncia');
 
@@ -1059,6 +1062,190 @@ class EventoController {
 
       return Response.ok(
         jsonEncode({'message': 'Iscrizione all\'evento effettuata con successo!'}),
+        headers: {'content-type': 'application/json'},
+      );
+    } catch (e) {
+      return Response.internalServerError(
+        body: jsonEncode({'error': e.toString()}),
+        headers: {'content-type': 'application/json'},
+      );
+    }
+  }
+
+  // POST /api/eventi/esci
+  /// Permette a un partecipante confermato (MA NON all'organizzatore) di uscire dall'evento.
+  /// Regola Anti-Furbetto: se l'evento è già IN CORSO e tutti i partecipanti sono usciti lasciando
+  /// soltanto l'organizzatore (1 partecipante rimasto), l'evento si interrompe/annulla automaticamente
+  /// senza assegnare vittorie, trofei o FantaSpicci.
+  Future<Response> esciEvento(Request request) async {
+    try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request) ?? '';
+      final body = await request.readAsString();
+      final data = body.isNotEmpty ? (jsonDecode(body) as Map<String, dynamic>) : <String, dynamic>{};
+      final String eventoId = (data['eventoId'] ?? '').toString().trim();
+      final String callerRaw = verifiedCaller.isNotEmpty
+          ? verifiedCaller
+          : (data['utente'] ?? '').toString().trim();
+
+      if (eventoId.isEmpty || callerRaw.isEmpty) {
+        return Response.badRequest(
+          body: jsonEncode({'error': 'ID Evento ed Utente sono obbligatori.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      ObjectId? objId;
+      try {
+        objId = ObjectId.fromHexString(eventoId);
+      } catch (_) {}
+      final selector = objId != null ? where.id(objId) : where.eq('nome', eventoId);
+      final doc = await DbService.instance.eventiCollection.findOne(selector);
+
+      if (doc == null) {
+        return Response.notFound(
+          jsonEncode({'error': 'Evento non trovato nel database.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final utentiDocs = await UtenteController.getCachedUtentiDocs();
+      final String resolvedCaller = NicknameHelper.resolve(callerRaw, utentiDocs);
+      final String rawCreator = (doc['propostoDa'] ?? doc['creatore'] ?? '').toString().trim();
+      final String resolvedCreator = NicknameHelper.resolve(rawCreator, utentiDocs);
+      final String titolo = (doc['titolo'] ?? doc['nome'] ?? 'Evento').toString().trim();
+
+      if (NicknameHelper.isSame(resolvedCreator, resolvedCaller, utentiDocs)) {
+        return Response.forbidden(
+          jsonEncode({
+            'error': 'Sei l\'organizzatore dell\'evento! Non puoi uscire, ma puoi eliminarlo se necessario.',
+          }),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final now = ItalianTime.now();
+      final String rawStato = (doc['stato'] ?? 'in_programma').toString().trim().toLowerCase();
+      final DateTime? dtStart = DateTime.tryParse((doc['data'] ?? '').toString());
+      final DateTime? dtEnd = DateTime.tryParse((doc['dataFine'] ?? '').toString());
+
+      if (rawStato == 'annullato') {
+        return Response.badRequest(
+          body: jsonEncode({'error': 'Questo evento è già stato annullato.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      if (rawStato == 'concluso' || (dtEnd != null && now.isAfter(dtEnd))) {
+        return Response.badRequest(
+          body: jsonEncode({'error': 'Non puoi uscire da un evento già concluso!'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final List<String> currentPart = (doc['partecipanti'] as List<dynamic>?)
+              ?.map((e) => e.toString().trim())
+              .where((s) => s.isNotEmpty)
+              .toList() ??
+          <String>[];
+
+      final bool eraPartecipante = currentPart.any(
+        (p) => NicknameHelper.isSame(p, resolvedCaller, utentiDocs),
+      );
+      if (!eraPartecipante) {
+        return Response.badRequest(
+          body: jsonEncode({'error': 'Non risulti tra i partecipanti confermati di questo evento.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final List<String> updatedPart = currentPart
+          .where((p) => !NicknameHelper.isSame(p, resolvedCaller, utentiDocs))
+          .toList();
+      if (resolvedCreator.isNotEmpty &&
+          !updatedPart.any((p) => NicknameHelper.isSame(p, resolvedCreator, utentiDocs))) {
+        updatedPart.insert(0, resolvedCreator);
+      }
+
+      final List<String> currentInv = (doc['invitati'] as List<dynamic>?)
+              ?.map((e) => e.toString().trim())
+              .where((s) => s.isNotEmpty && !NicknameHelper.isSame(s, resolvedCaller, utentiDocs))
+              .toList() ??
+          <String>[];
+
+      final List<String> currentRif = (doc['rifiutati'] as List<dynamic>?)
+              ?.map((e) => e.toString().trim())
+              .where((s) => s.isNotEmpty)
+              .toList() ??
+          <String>[];
+      if (!currentRif.any((r) => NicknameHelper.isSame(r, resolvedCaller, utentiDocs))) {
+        currentRif.add(resolvedCaller);
+      }
+
+      final bool isEventoGiaIniziato =
+          rawStato == 'in_corso' || (dtStart != null && now.isAfter(dtStart));
+      final bool restaSoloOrganizzatore = !updatedPart.any(
+        (p) => !NicknameHelper.isSame(p, resolvedCreator, utentiDocs),
+      );
+
+      // Regola Anti-Furbetto: se l'evento era già in corso e sono usciti tutti tranne l'organizzatore,
+      // l'evento non può continuare con 1 sola persona e viene interrotto/annullato immediatamente!
+      final bool eventoInterrottoPerUscitaTutti = isEventoGiaIniziato && restaSoloOrganizzatore;
+
+      var mod = modify
+          .set('partecipanti', updatedPart)
+          .set('invitati', currentInv)
+          .set('rifiutati', currentRif);
+
+      if (eventoInterrottoPerUscitaTutti) {
+        mod = mod.set('stato', 'annullato');
+      }
+
+      await DbService.instance.eventiCollection.update(selector, mod);
+
+      final String canonicalEvId = objId != null ? objId.oid : eventoId;
+      if (resolvedCreator.isNotEmpty) {
+        final String notifTitle = eventoInterrottoPerUscitaTutti
+            ? '🚫 Evento Interrotto: Rimasto Solo Tu'
+            : '🚪 @$resolvedCaller è uscito dall\'evento';
+        final String notifMsg = eventoInterrottoPerUscitaTutti
+            ? '@$resolvedCaller ha lasciato "$titolo". Essendo usciti tutti gli altri partecipanti, l\'evento non può proseguire ed è stato interrotto.'
+            : '@$resolvedCaller ha lasciato l\'evento "$titolo".';
+
+        try {
+          await DbService.instance.notificheCollection.insertOne({
+            'destinatario': resolvedCreator,
+            'mittente': resolvedCaller,
+            'titolo': notifTitle,
+            'messaggio': notifMsg,
+            'tipo': eventoInterrottoPerUscitaTutti ? 'evento_annullato' : 'info_evento',
+            'eventoId': canonicalEvId,
+            'eventoTitolo': titolo,
+            'stato': 'info',
+            'letto': false,
+            'data': now.toIso8601String(),
+          });
+          unawaited(
+            FcmService.instance.inviaPushAUtenti(
+              [resolvedCreator],
+              titolo: notifTitle,
+              messaggio: notifMsg,
+              data: {
+                'tipo': eventoInterrottoPerUscitaTutti ? 'evento_annullato' : 'info_evento',
+                'eventoId': canonicalEvId,
+              },
+            ),
+          );
+        } catch (_) {}
+      }
+
+      return Response.ok(
+        jsonEncode({
+          'success': true,
+          'eventoAnnullato': eventoInterrottoPerUscitaTutti,
+          'partecipantiRimasti': updatedPart.length,
+          'message': eventoInterrottoPerUscitaTutti
+              ? 'Sei uscito da "$titolo". Essendo rimasto solo l\'organizzatore, l\'evento è stato interrotto automaticamente.'
+              : 'Sei uscito correttamente dall\'evento "$titolo".',
+        }),
         headers: {'content-type': 'application/json'},
       );
     } catch (e) {

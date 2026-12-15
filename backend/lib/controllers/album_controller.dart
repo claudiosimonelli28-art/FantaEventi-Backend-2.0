@@ -27,7 +27,7 @@ class AlbumController {
     'Se il disagio avesse una fototessera ufficiale, sarebbe esattamente questo scatto.',
     'Inquadratura coraggiosa: ci vuole una grande autostima per lasciare questa prova ai posteri.',
     'Uno sguardo così intenso non si vedeva dai tempi delle interrogazioni a sorpresa di matematica.',
-    'Tra la messa a fuoco dubbia e la posa improbabile, qui siamo da Malus automatico senza passare dal VAR.',
+    'Tra la messa a fuoco dubbia e la posa improbabile, qui siamo da Malus automatico senza passare dal F.E.A.R.',
     'Questa foto abbassa la media estetica della serata di almeno quindici punti FantaEventi.',
     'Quando pensi di aver fatto lo scatto figo della serata, ma il rullino a fine festa racconta un\'altra verità.',
     'Livello di fotogenia: citofono condominiale alle tre di notte.',
