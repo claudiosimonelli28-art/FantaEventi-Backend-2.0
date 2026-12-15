@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -56,6 +57,8 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
   bool _hasLoadError = false;
   bool _isUploading = false;
   bool _isSavingWholeAlbum = false;
+  bool _isSavingRawOnly = false;
+  int _exportProgressDone = 0;
   int _currentSlideIndex = 0;
   Timer? _pollTimer;
 
@@ -398,11 +401,343 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
     }
   }
 
-  Future<void> _condividiOSalvaFoto(FotoAlbumEvento foto, Uint8List bytes) async {
+  Future<ui.Image> _decodeUiImage(Uint8List bytes) async {
+    final codec = await ui.instantiateImageCodec(bytes);
+    final frame = await codec.getNextFrame();
+    codec.dispose();
+    return frame.image;
+  }
+
+  /// Genera la card PNG ad alta risoluzione identica alla slide dell'Album:
+  /// Header autore + data/ora + contatore, foto nitida completa e banner Roast AI sotto.
+  Future<Uint8List> _renderFotoCardConRoastPng({
+    required FotoAlbumEvento foto,
+    required Uint8List photoBytes,
+    required int slideNumber,
+    required int totalSlides,
+  }) async {
+    final ui.Image srcImg = await _decodeUiImage(photoBytes);
+    ui.Image? avatarImg;
+
     try {
+      // Prova a decodificare l'avatar reale in base64 dell'autore (se presente in memoria)
+      final autoreUtente = _apiService.getUtenteInMemoria(foto.autore);
+      final String avRaw = (autoreUtente?.avatarUrl.isNotEmpty == true)
+          ? autoreUtente!.avatarUrl
+          : _apiService.getAvatarPerUtente(foto.autore);
+      if (avRaw.startsWith('data:image/')) {
+        try {
+          final comma = avRaw.indexOf(',');
+          if (comma > 0) {
+            final avBytes = base64Decode(avRaw.substring(comma + 1).trim());
+            if (avBytes.isNotEmpty) {
+              avatarImg = await _decodeUiImage(avBytes);
+            }
+          }
+        } catch (_) {}
+      }
+
+      const double cardWidth = 900.0;
+      const double outerPad = 24.0;
+      const double innerWidth = cardWidth - (outerPad * 2); // 852 px
+      const double topTitleHeight = 62.0;
+      const double authorBarHeight = 96.0;
+
+      final double naturalRatio =
+          srcImg.height / (srcImg.width <= 0 ? 1.0 : srcImg.width.toDouble());
+      final double photoBoxHeight = (innerWidth * naturalRatio).clamp(480.0, 1140.0);
+
+      final String cleanRoast = foto.commentoIronico.trim().isNotEmpty
+          ? foto.commentoIronico.trim()
+          : 'Uno scatto talmente assurdo che persino l\'AI è rimasta senza parole.';
+
+      final TextPainter roastPainter = TextPainter(
+        text: TextSpan(
+          text: '"$cleanRoast"',
+          style: GoogleFonts.poppins(
+            color: const Color(0xFFFEF08A),
+            fontSize: 24.0,
+            fontWeight: FontWeight.w600,
+            fontStyle: FontStyle.italic,
+            height: 1.36,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: innerWidth - 104.0);
+
+      final double roastBoxHeight = (roastPainter.height + 48.0).clamp(98.0, 420.0);
+      final double innerCardHeight = authorBarHeight + photoBoxHeight + roastBoxHeight;
+      final double totalHeight = outerPad + topTitleHeight + innerCardHeight + outerPad;
+
+      final ui.PictureRecorder recorder = ui.PictureRecorder();
+      final ui.Canvas canvas = ui.Canvas(
+        recorder,
+        Rect.fromLTWH(0, 0, cardWidth, totalHeight),
+      );
+
+      // 1. SFONDO ESTERNO CARD (Navy-Dark + Bordo Oro FantaEventi)
+      final Rect fullRect = Rect.fromLTWH(0, 0, cardWidth, totalHeight);
+      final RRect outerRRect = RRect.fromRectAndRadius(fullRect, const Radius.circular(38));
+
+      final Paint bgPaint = Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(cardWidth, totalHeight),
+          const [Color(0xFF1E293B), Color(0xFF111827)],
+        );
+      canvas.drawRRect(outerRRect, bgPaint);
+
+      final Paint outerBorderPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.0
+        ..color = const Color(0xFFFACC15).withValues(alpha: 0.72);
+      canvas.drawRRect(outerRRect.deflate(1.5), outerBorderPaint);
+
+      // 2. INTESTAZIONE EVENTO + BADGE X / N
+      final TextPainter badgeCountPainter = TextPainter(
+        text: TextSpan(
+          text: '$slideNumber / $totalSlides',
+          style: GoogleFonts.poppins(
+            color: const Color(0xFFFACC15),
+            fontSize: 20.0,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+      final double pillW = badgeCountPainter.width + 34.0;
+      const double pillH = 38.0;
+      final Rect pillRect = Rect.fromLTWH(
+        cardWidth - outerPad - pillW,
+        outerPad + 4.0,
+        pillW,
+        pillH,
+      );
+      final RRect pillRRect = RRect.fromRectAndRadius(pillRect, const Radius.circular(20));
+      canvas.drawRRect(pillRRect, Paint()..color = const Color(0xFF0F172A));
+      canvas.drawRRect(
+        pillRRect,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..color = const Color(0xFFFACC15).withValues(alpha: 0.65),
+      );
+      badgeCountPainter.paint(
+        canvas,
+        Offset(
+          pillRect.left + (pillW - badgeCountPainter.width) / 2,
+          pillRect.top + (pillH - badgeCountPainter.height) / 2,
+        ),
+      );
+
+      final TextPainter evHeaderPainter = TextPainter(
+        text: TextSpan(
+          text: '🎞️ ${widget.evento.titolo.toUpperCase()}  •  FANTA EVENTI',
+          style: GoogleFonts.poppins(
+            color: const Color(0xFFFACC15),
+            fontSize: 19.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.5,
+          ),
+        ),
+        maxLines: 1,
+        ellipsis: '…',
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: innerWidth - pillW - 18.0);
+      evHeaderPainter.paint(
+        canvas,
+        Offset(outerPad + 4.0, outerPad + 4.0 + (pillH - evHeaderPainter.height) / 2),
+      );
+
+      // 3. CARD INTERNA SLIDE (con clip arrotondato)
+      final double slideTop = outerPad + topTitleHeight;
+      final Rect innerRect = Rect.fromLTWH(outerPad, slideTop, innerWidth, innerCardHeight);
+      final RRect innerRRect = RRect.fromRectAndRadius(innerRect, const Radius.circular(28));
+
+      canvas.save();
+      canvas.clipRRect(innerRRect);
+
+      // 3A. Barra Superiore Autore + Data/Ora
+      final Rect authorRect = Rect.fromLTWH(outerPad, slideTop, innerWidth, authorBarHeight);
+      canvas.drawRect(authorRect, Paint()..color = const Color(0xFF0F172A));
+
+      final Offset avCenter = Offset(outerPad + 48.0, slideTop + (authorBarHeight / 2));
+      const double avRadius = 27.0;
+      final Rect avRect = Rect.fromCircle(center: avCenter, radius: avRadius);
+
+      if (avatarImg != null) {
+        canvas.save();
+        canvas.clipPath(Path()..addOval(avRect));
+        paintImage(
+          canvas: canvas,
+          rect: avRect,
+          image: avatarImg,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.high,
+        );
+        canvas.restore();
+      } else {
+        canvas.drawCircle(avCenter, avRadius, Paint()..color = const Color(0xFF1E293B));
+        final String initial =
+            foto.autore.trim().isNotEmpty ? foto.autore.trim()[0].toUpperCase() : '?';
+        final TextPainter initPainter = TextPainter(
+          text: TextSpan(
+            text: initial,
+            style: GoogleFonts.poppins(
+              color: const Color(0xFFFACC15),
+              fontSize: 24.0,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        initPainter.paint(
+          canvas,
+          Offset(avCenter.dx - initPainter.width / 2, avCenter.dy - initPainter.height / 2),
+        );
+      }
+      canvas.drawCircle(
+        avCenter,
+        avRadius,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.4
+          ..color = const Color(0xFFFACC15),
+      );
+
+      final TextPainter nickPainter = TextPainter(
+        text: TextSpan(
+          text: '@${foto.autore}',
+          style: GoogleFonts.poppins(
+            color: Colors.white,
+            fontSize: 24.0,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        maxLines: 1,
+        ellipsis: '…',
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: innerWidth - 120.0);
+
+      final String timeText = foto.orarioFormattato.isNotEmpty
+          ? '🕒 Scattata il ${foto.orarioFormattato}'
+          : '🕒 Rullino Segreto FantaEventi';
+      final TextPainter timePainter = TextPainter(
+        text: TextSpan(
+          text: timeText,
+          style: GoogleFonts.inter(
+            color: const Color(0xFF94A3B8),
+            fontSize: 18.5,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        maxLines: 1,
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: innerWidth - 120.0);
+
+      final double textBlockH = nickPainter.height + 4.0 + timePainter.height;
+      final double textStartY = slideTop + (authorBarHeight - textBlockH) / 2;
+      nickPainter.paint(canvas, Offset(outerPad + 92.0, textStartY));
+      timePainter.paint(canvas, Offset(outerPad + 92.0, textStartY + nickPainter.height + 4.0));
+
+      // 3B. Area Foto Centrale (100% visibile e nitida senza tagli)
+      final double photoTop = slideTop + authorBarHeight;
+      final Rect photoRect = Rect.fromLTWH(outerPad, photoTop, innerWidth, photoBoxHeight);
+      canvas.drawRect(photoRect, Paint()..color = const Color(0xFF090E1A));
+      paintImage(
+        canvas: canvas,
+        rect: photoRect,
+        image: srcImg,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+      );
+
+      // 3C. Box Inferiore Roast Pungente AI (Viola scuro -> Navy + linea oro superiore)
+      final double roastTop = photoTop + photoBoxHeight;
+      final Rect roastRect = Rect.fromLTWH(outerPad, roastTop, innerWidth, roastBoxHeight);
+      final Paint roastBgPaint = Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(outerPad, roastTop),
+          Offset(outerPad + innerWidth, roastTop + roastBoxHeight),
+          const [Color(0xFF2E1065), Color(0xFF0F172A)],
+        );
+      canvas.drawRect(roastRect, roastBgPaint);
+
+      canvas.drawLine(
+        Offset(outerPad, roastTop + 1.0),
+        Offset(outerPad + innerWidth, roastTop + 1.0),
+        Paint()
+          ..color = const Color(0xFFFACC15).withValues(alpha: 0.55)
+          ..strokeWidth = 2.2,
+      );
+
+      final TextPainter firePainter = TextPainter(
+        text: const TextSpan(
+          text: '🔥',
+          style: TextStyle(fontSize: 32.0),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+      final double roastContentTop = roastTop + (roastBoxHeight - roastPainter.height) / 2;
+      firePainter.paint(canvas, Offset(outerPad + 24.0, roastContentTop + 2.0));
+      roastPainter.paint(canvas, Offset(outerPad + 72.0, roastContentTop));
+
+      canvas.restore();
+
+      // Bordo sottile attorno alla card interna
+      canvas.drawRRect(
+        innerRRect,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = const Color(0xFF334155),
+      );
+
+      final ui.Picture picture = recorder.endRecording();
+      final ui.Image renderedImg = await picture.toImage(
+        cardWidth.round(),
+        totalHeight.round(),
+      );
+      picture.dispose();
+
+      final ByteData? byteData =
+          await renderedImg.toByteData(format: ui.ImageByteFormat.png);
+      renderedImg.dispose();
+
+      if (byteData == null) {
+        return photoBytes;
+      }
+      return byteData.buffer.asUint8List();
+    } finally {
+      srcImg.dispose();
+      avatarImg?.dispose();
+    }
+  }
+
+  Future<void> _condividiOSalvaFoto(
+    FotoAlbumEvento foto,
+    Uint8List bytes, {
+    int? slideNumber,
+  }) async {
+    try {
+      final int idx = slideNumber ??
+          (_fotoList.indexWhere((f) => f.id == foto.id) >= 0
+              ? _fotoList.indexWhere((f) => f.id == foto.id) + 1
+              : foto.ordine);
+      final int tot = _fotoList.isNotEmpty ? _fotoList.length : 1;
+
+      final Uint8List cardPng = await _renderFotoCardConRoastPng(
+        foto: foto,
+        photoBytes: bytes,
+        slideNumber: idx,
+        totalSlides: tot,
+      );
+
       final tempDir = await getTemporaryDirectory();
-      final file = File('${tempDir.path}/album_${foto.id}.jpg');
-      await file.writeAsBytes(bytes);
+      final file = File('${tempDir.path}/FantaEventi_card_${foto.id}.png');
+      await file.writeAsBytes(cardPng);
 
       Rect? origin;
       if (mounted) {
@@ -414,22 +749,24 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
 
       await SharePlus.instance.share(
         ShareParams(
-          files: [XFile(file.path, mimeType: 'image/jpeg')],
+          files: [XFile(file.path, mimeType: 'image/png')],
           text:
-              '📸 Album "${widget.evento.titolo}" (scatto di @${foto.autore})\n🔥 Roast AI: "${foto.commentoIronico}"',
+              '📸 Album "${widget.evento.titolo}" (scatto di @${foto.autore})\n🔥 "${foto.commentoIronico}"',
           sharePositionOrigin: origin,
         ),
       );
     } catch (_) {
       if (mounted) {
-        AppToast.showError(context, 'Errore', 'Impossibile condividere o salvare la foto.');
+        AppToast.showError(context, 'Errore', 'Impossibile generare o condividere la card foto.');
       }
     }
   }
 
-  /// Scarica tutte le foto dell'album e apre il pannello di salvataggio/esportazione dell'intero set
-  Future<void> _salvaInteroAlbum() async {
-    if (_isSavingWholeAlbum || _fotoList.isEmpty) return;
+  /// Esporta e condivide l'intero Album dell'evento:
+  /// - se [conGraficaRoast] == true (default): genera ogni foto come Card completa con la frase ironica dell'AI stampata sotto!
+  /// - se [conGraficaRoast] == false: esporta le sole foto originali senza scritte.
+  Future<void> _esportaInteroAlbum({bool conGraficaRoast = true}) async {
+    if (_isSavingWholeAlbum || _isSavingRawOnly || _fotoList.isEmpty) return;
 
     Rect? origin;
     if (mounted) {
@@ -439,36 +776,63 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
       }
     }
 
-    setState(() => _isSavingWholeAlbum = true);
+    setState(() {
+      if (conGraficaRoast) {
+        _isSavingWholeAlbum = true;
+      } else {
+        _isSavingRawOnly = true;
+      }
+      _exportProgressDone = 0;
+    });
+
     try {
       final tempDir = await getTemporaryDirectory();
       final cleanTitle = widget.evento.titolo
           .replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')
           .replaceAll(RegExp(r'_+'), '_');
       final List<XFile> filesToSave = <XFile>[];
+      final int totalCount = _fotoList.length;
 
-      for (int i = 0; i < _fotoList.length; i++) {
-        final item = _fotoList[i];
+      for (int i = 0; i < totalCount; i++) {
+        FotoAlbumEvento item = _fotoList[i];
         Uint8List? bytes = _decodeBase64Safe(item.id, item.fotoBase64);
         if (bytes == null) {
           final fetched = await _apiService.getSingolaFotoAlbum(item.id);
           if (fetched != null) {
             bytes = _decodeBase64Safe(item.id, fetched.fotoBase64);
-            if (mounted) {
-              _fotoList[i] = item.copyWith(
-                fotoBase64: fetched.fotoBase64,
-                commentoIronico: fetched.commentoIronico.isNotEmpty
-                    ? fetched.commentoIronico
-                    : item.commentoIronico,
-              );
+            item = item.copyWith(
+              fotoBase64: fetched.fotoBase64,
+              commentoIronico: fetched.commentoIronico.isNotEmpty
+                  ? fetched.commentoIronico
+                  : item.commentoIronico,
+            );
+            if (mounted && i < _fotoList.length) {
+              _fotoList[i] = item;
             }
           }
         }
+
         if (bytes != null && bytes.isNotEmpty) {
           final numStr = (i + 1).toString().padLeft(2, '0');
-          final f = File('${tempDir.path}/FantaEventi_${cleanTitle}_foto_$numStr.jpg');
-          await f.writeAsBytes(bytes);
-          filesToSave.add(XFile(f.path, mimeType: 'image/jpeg'));
+          if (conGraficaRoast) {
+            final Uint8List cardPng = await _renderFotoCardConRoastPng(
+              foto: item,
+              photoBytes: bytes,
+              slideNumber: i + 1,
+              totalSlides: totalCount,
+            );
+            final f = File('${tempDir.path}/FantaEventi_${cleanTitle}_roast_$numStr.png');
+            await f.writeAsBytes(cardPng);
+            filesToSave.add(XFile(f.path, mimeType: 'image/png'));
+          } else {
+            final f = File('${tempDir.path}/FantaEventi_${cleanTitle}_foto_$numStr.jpg');
+            await f.writeAsBytes(bytes);
+            filesToSave.add(XFile(f.path, mimeType: 'image/jpeg'));
+          }
+        }
+
+        if (mounted) {
+          setState(() => _exportProgressDone = i + 1);
         }
       }
 
@@ -476,7 +840,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
       if (filesToSave.isEmpty) {
         AppToast.showError(
           context,
-          'Salvataggio non riuscito',
+          'Esportazione non riuscita',
           'Verifica la connessione internet e riprova.',
         );
         return;
@@ -485,8 +849,9 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
       await SharePlus.instance.share(
         ShareParams(
           files: filesToSave,
-          text:
-              '🎞️ Album completo di "${widget.evento.titolo}" (${filesToSave.length} foto) su FantaEventi!',
+          text: conGraficaRoast
+              ? '🔥 Album completo con Roast AI di "${widget.evento.titolo}" (${filesToSave.length} foto) su FantaEventi!'
+              : '🎞️ Album foto originali di "${widget.evento.titolo}" (${filesToSave.length} foto) su FantaEventi!',
           sharePositionOrigin: origin,
         ),
       );
@@ -494,12 +859,17 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
       if (mounted) {
         AppToast.showError(
           context,
-          'Errore Salvataggio Album',
-          'Impossibile esportare il set completo di foto. Riprova.',
+          'Errore Esportazione Album',
+          'Impossibile generare il set completo di foto. Riprova.',
         );
       }
     } finally {
-      if (mounted) setState(() => _isSavingWholeAlbum = false);
+      if (mounted) {
+        setState(() {
+          _isSavingWholeAlbum = false;
+          _isSavingRawOnly = false;
+        });
+      }
     }
   }
 
@@ -1159,20 +1529,23 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: _isSavingWholeAlbum ? null : _salvaInteroAlbum,
+                onPressed: (_isSavingWholeAlbum || _isSavingRawOnly)
+                    ? null
+                    : () => _esportaInteroAlbum(conGraficaRoast: true),
                 icon: _isSavingWholeAlbum
                     ? const SizedBox(
                         width: 17,
                         height: 17,
-                        child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFF0F172A)),
+                        child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFFFACC15)),
                       )
-                    : const Icon(Icons.collections_rounded, size: 18),
+                    : const Icon(Icons.ios_share_rounded, size: 18),
                 label: Text(
                   _isSavingWholeAlbum
-                      ? 'PREPARAZIONE DI TUTTE LE ${_fotoList.length} FOTO...'
-                      : 'SALVA TUTTO L\'ALBUM (${_fotoList.length} ${ _fotoList.length == 1 ? "FOTO" : "FOTO"}) 📥',
+                      ? 'GENERAZIONE CARD CON FRASI AI ($_exportProgressDone / ${_fotoList.length})...'
+                      : 'CONDIVIDI / SALVA ALBUM CON FRASI AI (${_fotoList.length} FOTO) 🔥',
+                  textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
-                    fontSize: 12,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -1180,9 +1553,39 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                   backgroundColor: const Color(0xFFFACC15),
                   foregroundColor: const Color(0xFF0F172A),
                   disabledBackgroundColor: const Color(0xFF334155),
-                  disabledForegroundColor: const Color(0xFF94A3B8),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  disabledForegroundColor: const Color(0xFFFDE68A),
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton.icon(
+                onPressed: (_isSavingWholeAlbum || _isSavingRawOnly)
+                    ? null
+                    : () => _esportaInteroAlbum(conGraficaRoast: false),
+                icon: _isSavingRawOnly
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF94A3B8)),
+                      )
+                    : const Icon(Icons.download_rounded, size: 16, color: Color(0xFF94A3B8)),
+                label: Text(
+                  _isSavingRawOnly
+                      ? 'Salvataggio foto originali ($_exportProgressDone / ${_fotoList.length})...'
+                      : 'Salva solo foto originali senza frasi',
+                  style: GoogleFonts.inter(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF94A3B8),
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(vertical: 6),
                 ),
               ),
             ),
@@ -1245,9 +1648,9 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                 if (bytes != null)
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'Salva o condividi foto',
-                    onPressed: () => _condividiOSalvaFoto(foto, bytes),
-                    icon: const Icon(Icons.download_rounded, color: Color(0xFFFACC15), size: 20),
+                    tooltip: 'Condividi o salva card con frase AI',
+                    onPressed: () => _condividiOSalvaFoto(foto, bytes, slideNumber: index + 1),
+                    icon: const Icon(Icons.ios_share_rounded, color: Color(0xFFFACC15), size: 20),
                   ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
