@@ -45,7 +45,7 @@ class AlbumController {
 
   static final Map<String, Future<String?>> _inFlightAiFutures = <String, Future<String?>>{};
   static final Set<String> _backgroundQueuesRunningForEvent = <String>{};
-  static String? _cachedWorkingEndpoint; // 'aiplatform' oppure 'generativelanguage'
+  static String? _cachedWorkingModel;
 
   /// Fallback neutri di sola emergenza (usati esclusivamente se la rete verso Gemini è offline:
   /// non menzionano mai facce, cibo o pose per non risultare fuori contesto su foto di oggetti).
@@ -798,6 +798,45 @@ class AlbumController {
     return fut;
   }
 
+  /// Scopre dinamicamente da GET /v1beta/models un modello Gemini Flash attivo con generateContent,
+  /// così l'album si auto-aggiorna anche quando Google rinomina o aggiorna le generazioni dei modelli.
+  static Future<List<String>> _discoverAvailableFlashModels(String apiKey) async {
+    try {
+      final uri = Uri.parse('https://generativelanguage.googleapis.com/v1beta/models');
+      final res = await http
+          .get(
+            uri,
+            headers: {'x-goog-api-key': apiKey},
+          )
+          .timeout(const Duration(seconds: 6));
+      if (res.statusCode != 200) return const <String>[];
+      final decoded = jsonDecode(res.body) as Map<String, dynamic>;
+      final rawModels = decoded['models'] as List<dynamic>? ?? const <dynamic>[];
+      final List<String> flashModels = <String>[];
+      for (final m in rawModels) {
+        if (m is! Map) continue;
+        final name = (m['name'] ?? '').toString().replaceFirst('models/', '').trim();
+        final methods = (m['supportedGenerationMethods'] as List<dynamic>? ?? const <dynamic>[])
+            .map((e) => e.toString())
+            .toList();
+        if (name.isEmpty || !methods.contains('generateContent')) continue;
+        final lower = name.toLowerCase();
+        if (lower.contains('gemini') &&
+            lower.contains('flash') &&
+            !lower.contains('tts') &&
+            !lower.contains('image') &&
+            !lower.contains('audio')) {
+          flashModels.add(name);
+        }
+      }
+      // Preferisci i modelli più recenti (ordine alfabetico decrescente per versione, es. 3.8 / 3.5 > 2.5)
+      flashModels.sort((a, b) => b.compareTo(a));
+      return flashModels;
+    } catch (_) {
+      return const <String>[];
+    }
+  }
+
   static Future<String?> _callGeminiVisionRoast({
     required String apiKey,
     required String cleanBase64,
@@ -824,105 +863,110 @@ Guarda con estrema attenzione COSA C'È DAVVERO NELLA FOTO e scrivi UNA SOLA bat
    - Sfottò pungente da migliori amici italiani, evitando insulti razzisti, omofobi, blasfemi o d'odio.
 ''';
 
-    // Supporta sia chiavi Vertex AI Express Mode ("AQ....") su aiplatform.googleapis.com
-    // sia chiavi Google AI Studio ("AIza...") su generativelanguage.googleapis.com.
-    final bool isAqKey = apiKey.startsWith('AQ.');
-    final List<String> endpointStyles = _cachedWorkingEndpoint != null
-        ? <String>[
-            _cachedWorkingEndpoint!,
-            _cachedWorkingEndpoint == 'aiplatform' ? 'generativelanguage' : 'aiplatform',
-          ]
-        : (isAqKey
-            ? <String>['aiplatform', 'generativelanguage']
-            : <String>['generativelanguage', 'aiplatform']);
+    final List<String> candidateModels = <String>[
+      if (_cachedWorkingModel != null) _cachedWorkingModel!,
+      'gemini-3.5-flash-lite',
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
+    ];
 
-    const List<String> models = <String>['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+    final Set<String> triedModels = <String>{};
 
-    for (final style in endpointStyles) {
-      for (final model in models) {
-        try {
-          final Uri uri = style == 'aiplatform'
-              ? Uri.parse(
-                  'https://aiplatform.googleapis.com/v1/publishers/google/models/$model:generateContent?key=${Uri.encodeQueryComponent(apiKey)}',
-                )
-              : Uri.parse(
-                  'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=${Uri.encodeQueryComponent(apiKey)}',
-                );
+    Future<String?> tryModel(String model) async {
+      if (triedModels.contains(model)) return null;
+      triedModels.add(model);
 
-          final payload = <String, dynamic>{
-            'contents': [
-              {
-                'role': 'user',
-                'parts': [
-                  {'text': prompt},
-                  {
-                    'inlineData': {
-                      'mimeType': mimeType,
-                      'data': cleanBase64,
-                    },
+      try {
+        final Uri uri = Uri.parse(
+          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
+        );
+
+        final payload = <String, dynamic>{
+          'contents': [
+            {
+              'parts': [
+                {
+                  'inlineData': {
+                    'mimeType': mimeType,
+                    'data': cleanBase64,
                   },
-                ],
-              },
-            ],
-            'safetySettings': [
-              {'category': 'HARM_CATEGORY_HARASSMENT', 'threshold': 'BLOCK_ONLY_HIGH'},
-              {'category': 'HARM_CATEGORY_HATE_SPEECH', 'threshold': 'BLOCK_MEDIUM_AND_ABOVE'},
-              {'category': 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'threshold': 'BLOCK_MEDIUM_AND_ABOVE'},
-              {'category': 'HARM_CATEGORY_DANGEROUS_CONTENT', 'threshold': 'BLOCK_ONLY_HIGH'},
-            ],
-            'generationConfig': {
-              'temperature': 1.0,
-              'maxOutputTokens': 300,
-              'thinkingConfig': {
-                'thinkingBudget': 0,
-              },
-            },
-          };
-
-          final res = await http
-              .post(
-                uri,
-                headers: {
-                  'content-type': 'application/json',
-                  'x-goog-api-key': apiKey,
                 },
-                body: jsonEncode(payload),
-              )
-              .timeout(const Duration(seconds: 10));
+                {'text': prompt},
+              ],
+            },
+          ],
+          'safetySettings': [
+            {'category': 'HARM_CATEGORY_HARASSMENT', 'threshold': 'BLOCK_ONLY_HIGH'},
+            {'category': 'HARM_CATEGORY_HATE_SPEECH', 'threshold': 'BLOCK_MEDIUM_AND_ABOVE'},
+            {'category': 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'threshold': 'BLOCK_MEDIUM_AND_ABOVE'},
+            {'category': 'HARM_CATEGORY_DANGEROUS_CONTENT', 'threshold': 'BLOCK_ONLY_HIGH'},
+          ],
+          'generationConfig': {
+            'temperature': 1.0,
+            'maxOutputTokens': 1024,
+          },
+        };
 
-          if (res.statusCode == 200) {
-            final decoded = jsonDecode(res.body) as Map<String, dynamic>;
-            final candidates = decoded['candidates'] as List<dynamic>?;
-            if (candidates != null && candidates.isNotEmpty) {
-              final content = candidates.first['content'] as Map<String, dynamic>?;
-              final parts = content?['parts'] as List<dynamic>?;
-              if (parts != null && parts.isNotEmpty) {
-                String text = parts
-                    .where((p) => p is Map && p['thought'] != true)
-                    .map((p) => ((p as Map)['text'] ?? '').toString())
-                    .join(' ')
-                    .replaceAll('\n', ' ')
-                    .trim();
-                if (text.startsWith('"') && text.endsWith('"') && text.length > 2) {
-                  text = text.substring(1, text.length - 1).trim();
-                }
-                if (text.isNotEmpty) {
-                  _cachedWorkingEndpoint = style;
-                  print('✅ [Album AI Roast $style/$model] Generato: "$text"');
-                  return text;
-                }
+        final res = await http
+            .post(
+              uri,
+              headers: {
+                'content-type': 'application/json',
+                'x-goog-api-key': apiKey,
+              },
+              body: jsonEncode(payload),
+            )
+            .timeout(const Duration(seconds: 12));
+
+        if (res.statusCode == 200) {
+          final decoded = jsonDecode(res.body) as Map<String, dynamic>;
+          final candidates = decoded['candidates'] as List<dynamic>?;
+          if (candidates != null && candidates.isNotEmpty) {
+            final content = candidates.first['content'] as Map<String, dynamic>?;
+            final parts = content?['parts'] as List<dynamic>?;
+            if (parts != null && parts.isNotEmpty) {
+              String text = parts
+                  .where((p) => p is Map && p['thought'] != true)
+                  .map((p) => ((p as Map)['text'] ?? '').toString())
+                  .join(' ')
+                  .replaceAll('\n', ' ')
+                  .trim();
+              if (text.startsWith('"') && text.endsWith('"') && text.length > 2) {
+                text = text.substring(1, text.length - 1).trim();
+              }
+              if (text.isNotEmpty) {
+                _cachedWorkingModel = model;
+                print('✅ [Album AI Roast $model] Generato: "$text"');
+                return text;
               }
             }
-            print('⚠️ [Album AI Roast $style/$model] 200 OK ma nessun testo nei candidates: ${res.body}');
-          } else {
-            final preview = res.body.length > 260 ? '${res.body.substring(0, 260)}...' : res.body;
-            print('⚠️ [Album AI Roast $style/$model] HTTP ${res.statusCode}: $preview');
           }
-        } catch (e) {
-          print('⚠️ [Album AI Roast $style/$model] Errore chiamata Vision: $e');
+          print('⚠️ [Album AI Roast $model] 200 OK ma nessun testo nei candidates: ${res.body}');
+        } else {
+          if (_cachedWorkingModel == model && res.statusCode == 404) {
+            _cachedWorkingModel = null;
+          }
+          final preview = res.body.length > 260 ? '${res.body.substring(0, 260)}...' : res.body;
+          print('⚠️ [Album AI Roast $model] HTTP ${res.statusCode}: $preview');
         }
+      } catch (e) {
+        print('⚠️ [Album AI Roast $model] Errore chiamata Vision: $e');
       }
+      return null;
     }
+
+    for (final m in candidateModels) {
+      final out = await tryModel(m);
+      if (out != null) return out;
+    }
+
+    // Auto-discovery di sicurezza se Google dovesse aggiornare i codici modello in futuro
+    final discovered = await _discoverAvailableFlashModels(apiKey);
+    for (final m in discovered.take(3)) {
+      final out = await tryModel(m);
+      if (out != null) return out;
+    }
+
     return null;
   }
 }
