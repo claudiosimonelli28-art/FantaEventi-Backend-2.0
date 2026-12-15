@@ -50,8 +50,10 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
   final List<FotoAlbumEvento> _fotoList = <FotoAlbumEvento>[];
   final Map<String, Uint8List> _decodedCache = <String, Uint8List>{};
   final Set<String> _loadingPhotoIds = <String>{};
+  final Set<String> _failedPhotoIds = <String>{};
 
   bool _isInitialLoading = true;
+  bool _hasLoadError = false;
   bool _isUploading = false;
   bool _isSavingWholeAlbum = false;
   int _currentSlideIndex = 0;
@@ -135,20 +137,31 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
 
   Future<void> _caricaStatoAlbum({bool silent = false}) async {
     if (!silent && mounted) {
-      setState(() => _isInitialLoading = true);
+      setState(() {
+        _isInitialLoading = true;
+        _hasLoadError = false;
+      });
     }
-    final res = await _apiService.getAlbumEvento(widget.evento.id);
+    StatoAlbumEvento? res = await _apiService.getAlbumEvento(widget.evento.id);
+    if (res == null && mounted && !silent) {
+      // Retry automatico dopo 1.5s su reti 4G/5G instabili
+      await Future.delayed(const Duration(milliseconds: 1500));
+      if (!mounted) return;
+      res = await _apiService.getAlbumEvento(widget.evento.id);
+    }
     if (!mounted) return;
 
     if (res != null) {
+      final loadedState = res;
       setState(() {
-        _statoAlbum = res;
+        _statoAlbum = loadedState;
         _isInitialLoading = false;
-        if (res.isConcluso) {
+        _hasLoadError = false;
+        if (loadedState.isConcluso) {
           _pollTimer?.cancel();
           _fotoList
             ..clear()
-            ..addAll(res.foto);
+            ..addAll(loadedState.foto);
           for (final f in _fotoList) {
             if (f.fotoBase64.isNotEmpty) {
               _decodeBase64Safe(f.id, f.fotoBase64);
@@ -159,21 +172,34 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
           }
         }
       });
-      if (res.isConcluso && _fotoList.isNotEmpty) {
-        _preloadVicini(_currentSlideIndex);
+      if (loadedState.isConcluso && _fotoList.isNotEmpty) {
+        unawaited(_preloadVicini(_currentSlideIndex));
       }
     } else if (!silent) {
-      setState(() => _isInitialLoading = false);
+      setState(() {
+        _isInitialLoading = false;
+        if (_statoAlbum == null || _fotoList.isEmpty) {
+          _hasLoadError = true;
+        }
+      });
     }
   }
 
-  void _preloadVicini(int centerIndex) {
-    for (int offset = 0; offset <= 2; offset++) {
+  Future<void> _preloadVicini(int centerIndex) async {
+    if (centerIndex >= 0 && centerIndex < _fotoList.length) {
+      final currentItem = _fotoList[centerIndex];
+      if (!_decodedCache.containsKey(currentItem.id) &&
+          !_loadingPhotoIds.contains(currentItem.id)) {
+        await _scaricaSingolaFoto(centerIndex, currentItem.id);
+      }
+    }
+    if (!mounted) return;
+    for (int offset = 1; offset <= 2; offset++) {
       final idx = centerIndex + offset;
       if (idx >= 0 && idx < _fotoList.length) {
         final item = _fotoList[idx];
         if (!_decodedCache.containsKey(item.id) && !_loadingPhotoIds.contains(item.id)) {
-          _scaricaSingolaFoto(idx, item.id);
+          unawaited(_scaricaSingolaFoto(idx, item.id));
         }
       }
     }
@@ -182,13 +208,21 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
   Future<void> _scaricaSingolaFoto(int indexHint, String fotoId) async {
     if (_loadingPhotoIds.contains(fotoId)) return;
     _loadingPhotoIds.add(fotoId);
+    if (_failedPhotoIds.remove(fotoId) && mounted) {
+      setState(() {});
+    }
     try {
       final res = await _apiService.getSingolaFotoAlbum(fotoId);
-      if (!mounted || res == null) return;
+      if (!mounted) return;
+      if (res == null) {
+        setState(() => _failedPhotoIds.add(fotoId));
+        return;
+      }
       _decodeBase64Safe(fotoId, res.fotoBase64);
       final realIdx = _fotoList.indexWhere((f) => f.id == fotoId);
       if (realIdx != -1) {
         setState(() {
+          _failedPhotoIds.remove(fotoId);
           _fotoList[realIdx] = _fotoList[realIdx].copyWith(
             fotoBase64: res.fotoBase64,
             commentoIronico: res.commentoIronico.isNotEmpty
@@ -955,6 +989,52 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                 child: CircularProgressIndicator(color: Color(0xFFFACC15)),
               ),
             )
+          else if (_hasLoadError && _fotoList.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.5)),
+              ),
+              child: Column(
+                children: [
+                  const CenteredEmoji('📡', fontSize: 32),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Impossibile scaricare l\'album in questo istante',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Le foto del rullino sono al sicuro sul server! Verifica la connessione e tocca Riprova.',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                  ),
+                  const SizedBox(height: 14),
+                  ElevatedButton.icon(
+                    onPressed: () => _caricaStatoAlbum(),
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: Text(
+                      'RIPROVA A CARICARE L\'ALBUM',
+                      style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w800),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFFACC15),
+                      foregroundColor: const Color(0xFF0F172A),
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                ],
+              ),
+            )
           else if (_fotoList.isEmpty)
             Container(
               width: double.infinity,
@@ -994,7 +1074,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                 itemCount: _fotoList.length,
                 onPageChanged: (idx) {
                   setState(() => _currentSlideIndex = idx);
-                  _preloadVicini(idx);
+                  unawaited(_preloadVicini(idx));
                 },
                 itemBuilder: (context, index) {
                   final foto = _fotoList[index];
@@ -1223,27 +1303,59 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                           ),
                         ],
                       )
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Color(0xFFFACC15),
-                            ),
+                    : _failedPhotoIds.contains(foto.id)
+                        ? Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.cloud_off_rounded, color: Color(0xFFFACC15), size: 28),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Connessione lenta sullo scatto #${index + 1}',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFFCBD5E1),
+                                  fontSize: 12,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              OutlinedButton.icon(
+                                onPressed: () => _scaricaSingolaFoto(index, foto.id),
+                                icon: const Icon(Icons.refresh_rounded, size: 16, color: Color(0xFFFACC15)),
+                                label: Text(
+                                  'RICARICA FOTO',
+                                  style: GoogleFonts.poppins(
+                                    color: const Color(0xFFFACC15),
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Color(0xFFFACC15)),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                              ),
+                            ],
+                          )
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  color: Color(0xFFFACC15),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Sviluppando lo scatto #${index + 1}...',
+                                style: GoogleFonts.inter(
+                                  color: const Color(0xFF94A3B8),
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Sviluppando lo scatto #${index + 1}...',
-                            style: GoogleFonts.inter(
-                              color: const Color(0xFF94A3B8),
-                              fontSize: 11.5,
-                            ),
-                          ),
-                        ],
-                      ),
               ),
             ),
           ),

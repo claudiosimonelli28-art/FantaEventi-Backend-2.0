@@ -364,10 +364,14 @@ Middleware _mongoDbMiddleware() {
           return sessionErrorRes;
         }
 
+        final Duration handlerTimeout = cleanPathLower.startsWith('api/album/')
+            ? const Duration(seconds: 20)
+            : const Duration(seconds: 8);
+
         Response response;
         try {
           response = await Future.sync(() => innerHandler(buildEffectiveRequest()))
-              .timeout(const Duration(seconds: 8));
+              .timeout(handlerTimeout);
         } catch (e) {
           if (_isRecoverableDbError(e)) {
             print('🔄 [MongoDB] Timeout/socket su ${request.method} /${request.url.path} ($e), riconnessione immediata...');
@@ -376,7 +380,7 @@ Middleware _mongoDbMiddleware() {
               await DbService.instance.reconnect().timeout(const Duration(seconds: 10));
               if (request.method == 'GET' || request.method == 'HEAD') {
                 final retryRes = await Future.sync(() => innerHandler(buildEffectiveRequest()))
-                    .timeout(const Duration(seconds: 8));
+                    .timeout(handlerTimeout);
                 if (retryRes.statusCode < 500) {
                   DbService.instance.markActive();
                 }

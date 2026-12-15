@@ -3953,7 +3953,7 @@ class ApiService {
               Uri.parse('$url/album/evento?eventoId=${Uri.encodeComponent(eventoId.trim())}'),
               headers: defaultHeaders,
             )
-            .timeout(const Duration(seconds: 10));
+            .timeout(const Duration(seconds: 18));
         if (res.statusCode == 200 && !res.body.contains('<html>')) {
           final data = jsonDecode(res.body) as Map<String, dynamic>;
           return StatoAlbumEvento.fromJson(data);
@@ -4010,7 +4010,7 @@ class ApiService {
               Uri.parse('$url/album/foto?id=${Uri.encodeComponent(fotoId.trim())}'),
               headers: defaultHeaders,
             )
-            .timeout(const Duration(seconds: 10));
+            .timeout(const Duration(seconds: 20));
         if (res.statusCode == 200 && !res.body.contains('<html>')) {
           final data = jsonDecode(res.body) as Map<String, dynamic>;
           final b64 = (data['fotoBase64'] ?? '').toString().trim();

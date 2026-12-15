@@ -13,9 +13,26 @@ class AlbumController {
   /// Durata minima dell'evento per abilitare l'Album Segreto (20 min per test; modificabile in futuro a 60 min)
   static const int minDurataMinutiAlbum = 20;
 
-  /// Numero di foto con base64 già pre-incluse nella chiamata iniziale dell'album concluso
-  /// (le successive vengono scaricate on-demand mentre si scorre il carosello per supportare foto illimitate senza lag)
-  static const int initialPreloadedPhotosCount = 6;
+  /// L'elenco iniziale dell'album concluso restituisce solo i metadati leggeri (<2 KB, ~35 ms)
+  /// mentre ogni foto Base64 viene scaricata singolarmente on-demand tramite GET /api/album/foto,
+  /// evitando qualsiasi timeout su reti mobili 4G/5G anche con decine di foto ad alta risoluzione.
+  static SelectorBuilder _buildEventoFotoSelector(
+    String canonicalEvId,
+    String rawInputId,
+    Map<String, dynamic> evDoc,
+  ) {
+    final Set<String> candidateIds = <String>{
+      canonicalEvId.trim(),
+      rawInputId.trim(),
+      (evDoc['id'] ?? '').toString().trim(),
+    }..removeWhere((s) => s.isEmpty);
+
+    SelectorBuilder? sel;
+    for (final cid in candidateIds) {
+      sel = sel == null ? where.eq('eventoId', cid) : sel.or(where.eq('eventoId', cid));
+    }
+    return sel ?? where.eq('eventoId', canonicalEvId);
+  }
 
   static final Set<String> _inFlightAiPhotoIds = <String>{};
 
@@ -368,10 +385,12 @@ class AlbumController {
         );
       }
 
+      final fotoSelector = _buildEventoFotoSelector(canonicalEvId, eventoIdInput, evDoc);
+
       // 1. EVENTO ANCORA IN PROGRAMMA O IN CORSO -> SEGRETEZZA TOTALE (nessun dato immagine inviato!)
       if (!info.isConcluso) {
         final metaDocs = await DbService.instance.fotoEventoCollection
-            .find(where.eq('eventoId', canonicalEvId).fields(['autore', 'timestampMs']))
+            .find(fotoSelector.fields(['autore', 'timestampMs']))
             .toList();
 
         int mieCount = 0;
@@ -400,10 +419,12 @@ class AlbumController {
       }
 
       // 2. EVENTO CONCLUSO -> SBLOCCO ALBUM IN ORDINE CRONOLOGICO DI CARICAMENTO!
-      // Prima leggiamo i metadati leggeri ordinati cronologicamente, e includiamo subito fotoBase64 per le prime N slide
+      // Restituiamo immediatamente tutti i metadati leggeri ordinati cronologicamente (~35 ms, <2 KB),
+      // così l'album si sblocca all'istante senza rischio di timeout anche con decine di foto sotto rete 5G,
+      // e ogni singola immagine viene scaricata progressivamente tramite GET /api/album/foto?id=...
       final metaDocs = await DbService.instance.fotoEventoCollection
           .find(
-            where.eq('eventoId', canonicalEvId).fields([
+            fotoSelector.fields([
               '_id',
               'eventoId',
               'autore',
@@ -425,41 +446,6 @@ class AlbumController {
             0;
         return ta.compareTo(tb);
       });
-
-      final List<ObjectId> preloadIds = <ObjectId>[];
-      final bool hasGemini = DbService.geminiApiKey.isNotEmpty;
-      int upgradedTriggerCount = 0;
-
-      for (int i = 0; i < metaDocs.length; i++) {
-        final rawId = metaDocs[i]['_id'];
-        if (rawId is ObjectId) {
-          if (i < initialPreloadedPhotosCount) {
-            preloadIds.add(rawId);
-          }
-          // Se la chiave Gemini è stata configurata dopo l'upload, aggiorna in background fino a 3 foto non ancora analizzate
-          final status = (metaDocs[i]['aiStatus'] ?? '').toString();
-          if (hasGemini &&
-              status != 'generated' &&
-              upgradedTriggerCount < 3 &&
-              !_inFlightAiPhotoIds.contains(rawId.oid)) {
-            upgradedTriggerCount++;
-            unawaited(_rigeneraRoastDaDbInBackground(rawId, info.eventoTitolo));
-          }
-        }
-      }
-
-      final Map<String, String> preloadedBase64ById = <String, String>{};
-      if (preloadIds.isNotEmpty) {
-        final fullFirstDocs = await DbService.instance.fotoEventoCollection
-            .find(where.oneFrom('_id', preloadIds))
-            .toList();
-        for (final fd in fullFirstDocs) {
-          if (fd['_id'] is ObjectId) {
-            preloadedBase64ById[(fd['_id'] as ObjectId).oid] =
-                (fd['fotoBase64'] ?? '').toString();
-          }
-        }
-      }
 
       int mieCount = 0;
       final Set<String> autoriSet = <String>{};
@@ -485,7 +471,7 @@ class AlbumController {
           'dataCaricamento': (d['dataCaricamento'] ?? '').toString(),
           'timestampMs': (d['timestampMs'] as num?)?.toInt() ?? 0,
           'commentoIronico': (d['commentoIronico'] ?? '').toString(),
-          'fotoBase64': preloadedBase64ById[idHex] ?? '',
+          'fotoBase64': '',
           'ordine': i + 1,
         });
       }
@@ -568,10 +554,34 @@ class AlbumController {
         );
       }
 
+      final String storedB64 = (fotoDoc['fotoBase64'] ?? '').toString();
+      final String aiStatus = (fotoDoc['aiStatus'] ?? '').toString();
+      if (DbService.geminiApiKey.isNotEmpty &&
+          aiStatus != 'generated' &&
+          storedB64.isNotEmpty &&
+          _inFlightAiPhotoIds.isEmpty) {
+        String cleanB64 = storedB64;
+        final commaIdx = cleanB64.indexOf(',');
+        if (commaIdx > 0) {
+          cleanB64 = cleanB64.substring(commaIdx + 1).trim();
+        }
+        if (cleanB64.isNotEmpty) {
+          unawaited(
+            _generaEAggiornaRoastGeminiInBackground(
+              fotoIdHex: objId.oid,
+              cleanBase64: cleanB64,
+              mimeType: (fotoDoc['mimeType'] ?? 'image/jpeg').toString(),
+              autoreNick: (fotoDoc['autore'] ?? 'Giocatore').toString(),
+              eventoTitolo: info.eventoTitolo,
+            ),
+          );
+        }
+      }
+
       return Response.ok(
         jsonEncode({
           'id': objId.oid,
-          'fotoBase64': (fotoDoc['fotoBase64'] ?? '').toString(),
+          'fotoBase64': storedB64,
           'commentoIronico': (fotoDoc['commentoIronico'] ?? '').toString(),
         }),
         headers: {'content-type': 'application/json'},
@@ -657,30 +667,6 @@ class AlbumController {
         headers: {'content-type': 'application/json'},
       );
     }
-  }
-
-  static Future<void> _rigeneraRoastDaDbInBackground(ObjectId objId, String eventoTitolo) async {
-    final idHex = objId.oid;
-    if (_inFlightAiPhotoIds.contains(idHex)) return;
-    try {
-      final doc = await DbService.instance.fotoEventoCollection.findOne(where.id(objId));
-      if (doc == null) return;
-      String rawB64 = (doc['fotoBase64'] ?? '').toString().trim();
-      final String mime = (doc['mimeType'] ?? 'image/jpeg').toString().trim();
-      final String autore = (doc['autore'] ?? 'Giocatore').toString().trim();
-      final commaIdx = rawB64.indexOf(',');
-      if (commaIdx > 0) {
-        rawB64 = rawB64.substring(commaIdx + 1).trim();
-      }
-      if (rawB64.isEmpty) return;
-      await _generaEAggiornaRoastGeminiInBackground(
-        fotoIdHex: idHex,
-        cleanBase64: rawB64,
-        mimeType: mime,
-        autoreNick: autore,
-        eventoTitolo: eventoTitolo,
-      );
-    } catch (_) {}
   }
 
   static Future<void> _generaEAggiornaRoastGeminiInBackground({
