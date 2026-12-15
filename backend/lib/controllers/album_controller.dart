@@ -43,25 +43,21 @@ class AlbumController {
     return sel ?? where.eq('eventoId', canonicalEvId);
   }
 
-  static final Set<String> _inFlightAiPhotoIds = <String>{};
+  static final Map<String, Future<String?>> _inFlightAiFutures = <String, Future<String?>>{};
+  static final Set<String> _backgroundQueuesRunningForEvent = <String>{};
+  static String? _cachedWorkingEndpoint; // 'aiplatform' oppure 'generativelanguage'
 
+  /// Fallback neutri di sola emergenza (usati esclusivamente se la rete verso Gemini è offline:
+  /// non menzionano mai facce, cibo o pose per non risultare fuori contesto su foto di oggetti).
   static const List<String> _fallbackRoasts = [
-    'Madre natura qui ci è andata davvero giù pesante, eh? Altro che filtro bellezza, serviva un miracolo.',
-    'Questa espressione spiega scientificamente perché non vinci mai una votazione in classifica.',
-    'Posa plastica da copertina... peccato che il soggetto sembri appena uscito da una centrifuga.',
-    'Neanche l\'intelligenza artificiale della NASA riesce a capire cosa stesse passando per quella testa.',
-    'Se il disagio avesse una fototessera ufficiale, sarebbe esattamente questo scatto.',
-    'Inquadratura coraggiosa: ci vuole una grande autostima per lasciare questa prova ai posteri.',
-    'Uno sguardo così intenso non si vedeva dai tempi delle interrogazioni a sorpresa di matematica.',
-    'Tra la messa a fuoco dubbia e la posa improbabile, qui siamo da Malus automatico senza passare dal F.E.A.R.',
-    'Questa foto abbassa la media estetica della serata di almeno quindici punti FantaEventi.',
-    'Quando pensi di aver fatto lo scatto figo della serata, ma il rullino a fine festa racconta un\'altra verità.',
-    'Livello di fotogenia: citofono condominiale alle tre di notte.',
-    'Con una faccia così convinta potresti quasi far credere al gruppo di essere sobrio.',
-    'Il coraggio non ti manca: hai davvero premuto "Conferma" su questo capolavoro del brivido.',
-    'Qui siamo oltre la posa artistica: siamo direttamente nel territorio delle prove compromettenti.',
-    'Guardando questo scatto capisco perché il rullino resta segreto fino a fine serata: per non rovinare l\'appetito.',
-    'Un mix letale tra "non sapevo ci fosse il flash" e "ho già perso tutte le speranze di podio".',
+    'Inquadratura talmente criptica che persino il F.E.A.R. ha chiesto la moviola per capire il senso di questo scatto.',
+    'Hai davvero sprecato uno scatto del Rullino Segreto per immortalare esattamente questo momento?',
+    'Tra tutte le cose che potevi fotografare stasera, hai scelto proprio questa: scelta artistica discutibile.',
+    'Il coraggio non ti manca: hai premuto "Conferma e Sigilla" con una sicurezza invidiabile.',
+    'Livello di regia fotografica: documentario sperimentale girato alle due di notte.',
+    'Questa foto abbassa ufficialmente la media artistica dell\'evento di almeno quindici punti Fanta.',
+    'Quando pensi di aver catturato lo scatto memorabile della serata, ma il rullino racconta un\'altra storia.',
+    'Scatto da archiviare subito tra le prove inspiegabili di questa serata.',
   ];
 
   static String _pickDeterministicFallbackRoast(String seed, String autore) {
@@ -289,7 +285,7 @@ class AlbumController {
       // Genera in background la battuta AI personalizzata con Gemini Vision senza rallentare l'upload
       if (hasGemini && insertedId.isNotEmpty) {
         unawaited(
-          _generaEAggiornaRoastGeminiInBackground(
+          _generaOSottoscriviRoastGemini(
             fotoIdHex: insertedId,
             cleanBase64: rawBase64,
             mimeType: mimeType,
@@ -460,6 +456,8 @@ class AlbumController {
       final Set<String> autoriSet = <String>{};
       final List<Map<String, dynamic>> serializedPhotos = <Map<String, dynamic>>[];
 
+      final List<String> pendingAiIds = <String>[];
+
       for (int i = 0; i < metaDocs.length; i++) {
         final d = metaDocs[i];
         final String idHex = d['_id'] is ObjectId
@@ -473,9 +471,18 @@ class AlbumController {
           }
         }
 
+        final bool isAlreadyGenerated = (d['aiStatus'] ?? '').toString() == 'generated';
+        if (!isAlreadyGenerated && idHex.isNotEmpty) {
+          pendingAiIds.add(idHex);
+        }
+
         final int safeTs = _parseIntSafe(d['timestampMs']) ??
             DateTime.tryParse((d['dataCaricamento'] ?? '').toString())?.millisecondsSinceEpoch ??
             0;
+
+        final String initialRoast = (isAlreadyGenerated || DbService.geminiApiKey.isEmpty)
+            ? (d['commentoIronico'] ?? '').toString()
+            : 'L\'AI sta osservando lo scatto per massacrarlo a dovere...';
 
         serializedPhotos.add({
           'id': idHex,
@@ -483,10 +490,22 @@ class AlbumController {
           'autore': aut,
           'dataCaricamento': (d['dataCaricamento'] ?? '').toString(),
           'timestampMs': safeTs,
-          'commentoIronico': (d['commentoIronico'] ?? '').toString(),
+          'commentoIronico': initialRoast,
           'fotoBase64': '',
           'ordine': i + 1,
         });
+      }
+
+      // Se ci sono foto caricate prima dell'attivazione completa di Gemini Vision,
+      // avvia una coda sequenziale leggera in background per rigenerare i commenti reali su ogni immagine.
+      if (pendingAiIds.isNotEmpty && DbService.geminiApiKey.isNotEmpty) {
+        unawaited(
+          _accodaUpgradeAlbumInBackground(
+            eventoId: canonicalEvId,
+            eventoTitolo: info.eventoTitolo,
+            pendingPhotoIds: pendingAiIds,
+          ),
+        );
       }
 
       return Response.ok(
@@ -569,25 +588,33 @@ class AlbumController {
 
       final String storedB64 = (fotoDoc['fotoBase64'] ?? '').toString();
       final String aiStatus = (fotoDoc['aiStatus'] ?? '').toString();
+      String effectiveCommento = (fotoDoc['commentoIronico'] ?? '').toString();
+
       if (DbService.geminiApiKey.isNotEmpty &&
           aiStatus != 'generated' &&
-          storedB64.isNotEmpty &&
-          _inFlightAiPhotoIds.isEmpty) {
+          storedB64.isNotEmpty) {
         String cleanB64 = storedB64;
         final commaIdx = cleanB64.indexOf(',');
         if (commaIdx > 0) {
           cleanB64 = cleanB64.substring(commaIdx + 1).trim();
         }
         if (cleanB64.isNotEmpty) {
-          unawaited(
-            _generaEAggiornaRoastGeminiInBackground(
-              fotoIdHex: objId.oid,
-              cleanBase64: cleanB64,
-              mimeType: (fotoDoc['mimeType'] ?? 'image/jpeg').toString(),
-              autoreNick: (fotoDoc['autore'] ?? 'Giocatore').toString(),
-              eventoTitolo: info.eventoTitolo,
-            ),
+          final uDocsForAutore = uDocs;
+          final String autoreResolved = NicknameHelper.resolve(
+            (fotoDoc['autore'] ?? 'Giocatore').toString(),
+            uDocsForAutore,
           );
+          final String? freshCaption = await _generaOSottoscriviRoastGemini(
+            fotoIdHex: objId.oid,
+            cleanBase64: cleanB64,
+            mimeType: (fotoDoc['mimeType'] ?? 'image/jpeg').toString(),
+            autoreNick: autoreResolved,
+            eventoTitolo: info.eventoTitolo,
+          ).timeout(const Duration(seconds: 8), onTimeout: () => null);
+
+          if (freshCaption != null && freshCaption.trim().isNotEmpty) {
+            effectiveCommento = freshCaption.trim();
+          }
         }
       }
 
@@ -595,7 +622,7 @@ class AlbumController {
         jsonEncode({
           'id': objId.oid,
           'fotoBase64': storedB64,
-          'commentoIronico': (fotoDoc['commentoIronico'] ?? '').toString(),
+          'commentoIronico': effectiveCommento,
         }),
         headers: {'content-type': 'application/json'},
       );
@@ -682,42 +709,93 @@ class AlbumController {
     }
   }
 
-  static Future<void> _generaEAggiornaRoastGeminiInBackground({
+  static Future<void> _accodaUpgradeAlbumInBackground({
+    required String eventoId,
+    required String eventoTitolo,
+    required List<String> pendingPhotoIds,
+  }) async {
+    if (_backgroundQueuesRunningForEvent.contains(eventoId)) return;
+    _backgroundQueuesRunningForEvent.add(eventoId);
+    try {
+      // Lascia priorità immediata alle prime slide aperte dall'utente
+      await Future.delayed(const Duration(milliseconds: 2200));
+      for (final idHex in pendingPhotoIds) {
+        if (DbService.geminiApiKey.isEmpty) break;
+        if (_inFlightAiFutures.containsKey(idHex)) continue;
+        try {
+          final objId = ObjectId.fromHexString(idHex);
+          final doc = await DbService.instance.fotoEventoCollection.findOne(where.id(objId));
+          if (doc == null) continue;
+          if ((doc['aiStatus'] ?? '').toString() == 'generated') continue;
+
+          String cleanB64 = (doc['fotoBase64'] ?? '').toString().trim();
+          final commaIdx = cleanB64.indexOf(',');
+          if (commaIdx > 0) {
+            cleanB64 = cleanB64.substring(commaIdx + 1).trim();
+          }
+          if (cleanB64.isEmpty) continue;
+
+          await _generaOSottoscriviRoastGemini(
+            fotoIdHex: idHex,
+            cleanBase64: cleanB64,
+            mimeType: (doc['mimeType'] ?? 'image/jpeg').toString(),
+            autoreNick: (doc['autore'] ?? 'Giocatore').toString(),
+            eventoTitolo: eventoTitolo,
+          );
+        } catch (_) {}
+        await Future.delayed(const Duration(milliseconds: 900));
+      }
+    } finally {
+      _backgroundQueuesRunningForEvent.remove(eventoId);
+    }
+  }
+
+  /// Deduplica le richieste per la stessa foto e salva su MongoDB la battuta generata da Gemini Vision.
+  static Future<String?> _generaOSottoscriviRoastGemini({
     required String fotoIdHex,
     required String cleanBase64,
     required String mimeType,
     required String autoreNick,
     required String eventoTitolo,
-  }) async {
-    if (_inFlightAiPhotoIds.contains(fotoIdHex)) return;
-    _inFlightAiPhotoIds.add(fotoIdHex);
-    try {
-      final apiKey = DbService.geminiApiKey;
-      if (apiKey.isEmpty) return;
+  }) {
+    final existing = _inFlightAiFutures[fotoIdHex];
+    if (existing != null) return existing;
 
-      final caption = await _callGeminiVisionRoast(
-        apiKey: apiKey,
-        cleanBase64: cleanBase64,
-        mimeType: mimeType,
-        autoreNick: autoreNick,
-        eventoTitolo: eventoTitolo,
-      );
+    final fut = () async {
+      try {
+        final apiKey = DbService.geminiApiKey;
+        if (apiKey.isEmpty) return null;
 
-      if (caption != null && caption.trim().isNotEmpty) {
-        final objId = ObjectId.fromHexString(fotoIdHex);
-        await DbService.instance.ensureConnected();
-        await DbService.instance.fotoEventoCollection.update(
-          where.id(objId),
-          modify
-              .set('commentoIronico', caption.trim())
-              .set('aiStatus', 'generated'),
+        final caption = await _callGeminiVisionRoast(
+          apiKey: apiKey,
+          cleanBase64: cleanBase64,
+          mimeType: mimeType,
+          autoreNick: autoreNick,
+          eventoTitolo: eventoTitolo,
         );
+
+        if (caption != null && caption.trim().isNotEmpty) {
+          final trimmed = caption.trim();
+          final objId = ObjectId.fromHexString(fotoIdHex);
+          await DbService.instance.ensureConnected();
+          await DbService.instance.fotoEventoCollection.update(
+            where.id(objId),
+            modify
+                .set('commentoIronico', trimmed)
+                .set('aiStatus', 'generated'),
+          );
+          return trimmed;
+        }
+      } catch (e) {
+        print('⚠️ [Album AI Roast] Errore generazione per foto $fotoIdHex: $e');
+      } finally {
+        _inFlightAiFutures.remove(fotoIdHex);
       }
-    } catch (e) {
-      print('⚠️ [Album AI Roast] Fallback mantenuto per foto $fotoIdHex: $e');
-    } finally {
-      _inFlightAiPhotoIds.remove(fotoIdHex);
-    }
+      return null;
+    }();
+
+    _inFlightAiFutures[fotoIdHex] = fut;
+    return fut;
   }
 
   static Future<String?> _callGeminiVisionRoast({
@@ -728,85 +806,121 @@ class AlbumController {
     required String eventoTitolo,
   }) async {
     final prompt = '''
-Sei la voce comica, cinica e tagliente dell'album fotografico segreto di una festa tra amici sull'app FantaEventi (evento: "$eventoTitolo", foto caricata da @$autoreNick).
-Guarda attentamente l'immagine e scrivi UNA SOLA battuta di roast in italiano (massimo 155 caratteri) super ironica, pungente e divertente su quello che vedi davvero nella foto:
-- Se c'è una faccia in primo piano, un selfie, una smorfia o una posa stupida/improbabile, prendi in giro senza pietà l'espressione, la faccia o la posa (stile: "Madre natura ci è andata giù pesante con te, eh?", ma inventane una originale e cucita sui dettagli reali che vedi: sguardo perso, occhi chiusi, posa da finto modello, inquadratura impietosa dal basso, capelli, smorfia, ecc.).
-- Se c'è un gruppo di amici, massacra con ironia il livello di disagio collettivo o chi ha l'espressione più assurda.
-- Se ci sono bicchieri, bottiglie o piatti di cibo, fai sarcasmo pungente sulla dieta/sobrietà o sull'aspetto discutibile del piatto.
-- Se la foto è sfocata, mossa, storta o buia, prendi in giro le doti fotografiche imbarazzanti di @$autoreNick.
-Regole tassative:
-1) Rispondi SOLO con la battuta finale pronta da mostrare sotto la foto, senza virgolette iniziali/finali, senza prefissi e senza spiegazioni.
-2) Tono pungente da sfottò tra migliori amici italiani al bar, ma senza insulti razzisti, omofobi, blasfemi o incitamento all'odio.
+Sei la voce comica, cinica e spietatamente ironica dell'album fotografico di un evento tra amici sull'app FantaEventi (evento: "$eventoTitolo", foto scattata da @$autoreNick).
+Guarda con estrema attenzione COSA C'È DAVVERO NELLA FOTO e scrivi UNA SOLA battuta di roast in italiano (massimo 160 caratteri) super pungente, brillante e cucita ESCLUSIVAMENTE su ciò che vedi nell'immagine:
+
+1) NOMINA SEMPRE CIÒ CHE VEDI DAVVERO:
+   - Se nella foto c'è un OGGETTO (es. un computer/monitor, una matita, una tastiera, una sedia, un muro, una scarpa, una bottiglia, un piatto, un telefono, un animale, ecc.), DEVI nominare esplicitamente quell'oggetto specifico e prendere in giro @$autoreNick per averlo fotografato durante l'evento (es. se c'è un computer: sfottilo perché lavora o fa il nerd pure alla festa; se c'è una matita: sfottilo perché fotografa articoli di cancelleria manco fosse arte contemporanea).
+   - Se nella foto c'è UNA FACCIA, UN SELFIE o UNA PERSONA in posa: vai giù pesante con ironia tagliente proprio sulla faccia, l'espressione, lo sguardo, i capelli, l'inquadratura o la posa buffa che vedi (stile: "Madre natura ci è andata giù pesante con te, eh?", ma sempre originale e basata sui dettagli reali del volto o della posa nella foto!).
+   - Se c'è UN GRUPPO DI PERSONE: prendi di mira le espressioni, le pose o il livello di disagio visibile nella scena.
+
+2) DIVIETO ASSOLUTO DI FRASI GENERICHE O FUORI CONTESTO:
+   - NON parlare MAI di facce, sguardi, pose o sobrietà se nella foto NON si vede una persona!
+   - NON parlare MAI di cibo o appetito se nella foto NON c'è del cibo!
+   - Ogni battuta deve essere unica e impossibile da riutilizzare su un'altra foto diversa.
+
+3) FORMATO:
+   - Rispondi SOLO con la battuta finale pronta da mostrare sotto la foto, senza virgolette iniziali/finali e senza prefissi.
+   - Sfottò pungente da migliori amici italiani, evitando insulti razzisti, omofobi, blasfemi o d'odio.
 ''';
 
-    final models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-    for (final model in models) {
-      try {
-        final uri = Uri.parse(
-          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
-        );
-        final payload = {
-          'contents': [
-            {
-              'parts': [
-                {'text': prompt},
-                {
-                  'inline_data': {
-                    'mime_type': mimeType,
-                    'data': cleanBase64,
+    // Supporta sia chiavi Vertex AI Express Mode ("AQ....") su aiplatform.googleapis.com
+    // sia chiavi Google AI Studio ("AIza...") su generativelanguage.googleapis.com.
+    final bool isAqKey = apiKey.startsWith('AQ.');
+    final List<String> endpointStyles = _cachedWorkingEndpoint != null
+        ? <String>[
+            _cachedWorkingEndpoint!,
+            _cachedWorkingEndpoint == 'aiplatform' ? 'generativelanguage' : 'aiplatform',
+          ]
+        : (isAqKey
+            ? <String>['aiplatform', 'generativelanguage']
+            : <String>['generativelanguage', 'aiplatform']);
+
+    const List<String> models = <String>['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+
+    for (final style in endpointStyles) {
+      for (final model in models) {
+        try {
+          final Uri uri = style == 'aiplatform'
+              ? Uri.parse(
+                  'https://aiplatform.googleapis.com/v1/publishers/google/models/$model:generateContent?key=${Uri.encodeQueryComponent(apiKey)}',
+                )
+              : Uri.parse(
+                  'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=${Uri.encodeQueryComponent(apiKey)}',
+                );
+
+          final payload = <String, dynamic>{
+            'contents': [
+              {
+                'role': 'user',
+                'parts': [
+                  {'text': prompt},
+                  {
+                    'inlineData': {
+                      'mimeType': mimeType,
+                      'data': cleanBase64,
+                    },
                   },
-                },
-              ],
-            },
-          ],
-          'safetySettings': [
-            {'category': 'HARM_CATEGORY_HARASSMENT', 'threshold': 'BLOCK_ONLY_HIGH'},
-            {'category': 'HARM_CATEGORY_HATE_SPEECH', 'threshold': 'BLOCK_MEDIUM_AND_ABOVE'},
-            {'category': 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'threshold': 'BLOCK_MEDIUM_AND_ABOVE'},
-            {'category': 'HARM_CATEGORY_DANGEROUS_CONTENT', 'threshold': 'BLOCK_MEDIUM_AND_ABOVE'},
-          ],
-          'generationConfig': {
-            'temperature': 1.05,
-            'maxOutputTokens': 120,
-          },
-        };
-
-        final res = await http
-            .post(
-              uri,
-              headers: {
-                'content-type': 'application/json',
-                'x-goog-api-key': apiKey,
+                ],
               },
-              body: jsonEncode(payload),
-            )
-            .timeout(const Duration(seconds: 12));
+            ],
+            'safetySettings': [
+              {'category': 'HARM_CATEGORY_HARASSMENT', 'threshold': 'BLOCK_ONLY_HIGH'},
+              {'category': 'HARM_CATEGORY_HATE_SPEECH', 'threshold': 'BLOCK_MEDIUM_AND_ABOVE'},
+              {'category': 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'threshold': 'BLOCK_MEDIUM_AND_ABOVE'},
+              {'category': 'HARM_CATEGORY_DANGEROUS_CONTENT', 'threshold': 'BLOCK_ONLY_HIGH'},
+            ],
+            'generationConfig': {
+              'temperature': 1.0,
+              'maxOutputTokens': 300,
+              'thinkingConfig': {
+                'thinkingBudget': 0,
+              },
+            },
+          };
 
-        if (res.statusCode == 200) {
-          final decoded = jsonDecode(res.body) as Map<String, dynamic>;
-          final candidates = decoded['candidates'] as List<dynamic>?;
-          if (candidates != null && candidates.isNotEmpty) {
-            final content = candidates.first['content'] as Map<String, dynamic>?;
-            final parts = content?['parts'] as List<dynamic>?;
-            if (parts != null && parts.isNotEmpty) {
-              String text = parts
-                  .map((p) => (p is Map ? (p['text'] ?? '') : '').toString())
-                  .join(' ')
-                  .replaceAll('\n', ' ')
-                  .trim();
-              if (text.startsWith('"') && text.endsWith('"') && text.length > 2) {
-                text = text.substring(1, text.length - 1).trim();
-              }
-              if (text.isNotEmpty) {
-                return text;
+          final res = await http
+              .post(
+                uri,
+                headers: {
+                  'content-type': 'application/json',
+                  'x-goog-api-key': apiKey,
+                },
+                body: jsonEncode(payload),
+              )
+              .timeout(const Duration(seconds: 10));
+
+          if (res.statusCode == 200) {
+            final decoded = jsonDecode(res.body) as Map<String, dynamic>;
+            final candidates = decoded['candidates'] as List<dynamic>?;
+            if (candidates != null && candidates.isNotEmpty) {
+              final content = candidates.first['content'] as Map<String, dynamic>?;
+              final parts = content?['parts'] as List<dynamic>?;
+              if (parts != null && parts.isNotEmpty) {
+                String text = parts
+                    .where((p) => p is Map && p['thought'] != true)
+                    .map((p) => ((p as Map)['text'] ?? '').toString())
+                    .join(' ')
+                    .replaceAll('\n', ' ')
+                    .trim();
+                if (text.startsWith('"') && text.endsWith('"') && text.length > 2) {
+                  text = text.substring(1, text.length - 1).trim();
+                }
+                if (text.isNotEmpty) {
+                  _cachedWorkingEndpoint = style;
+                  print('✅ [Album AI Roast $style/$model] Generato: "$text"');
+                  return text;
+                }
               }
             }
+            print('⚠️ [Album AI Roast $style/$model] 200 OK ma nessun testo nei candidates: ${res.body}');
+          } else {
+            final preview = res.body.length > 260 ? '${res.body.substring(0, 260)}...' : res.body;
+            print('⚠️ [Album AI Roast $style/$model] HTTP ${res.statusCode}: $preview');
           }
-        } else {
-          print('⚠️ [Gemini $model] HTTP ${res.statusCode}: ${res.body}');
+        } catch (e) {
+          print('⚠️ [Album AI Roast $style/$model] Errore chiamata Vision: $e');
         }
-      } catch (e) {
-        print('⚠️ [Gemini $model] Errore chiamata Vision: $e');
       }
     }
     return null;
