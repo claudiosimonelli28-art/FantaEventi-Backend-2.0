@@ -1940,80 +1940,80 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              child: Column(
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  // BARRA SUPERIORE: AUTORE + CONTATORE X / N + CONDIVIDI + CHIUDI
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '📸 @${currentFoto.autore}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.poppins(
-                                  color: Colors.white,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
+                  Column(
+                    children: [
+                      // BARRA SUPERIORE: AUTORE + CONTATORE X / N + CONDIVIDI + CHIUDI
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '📸 @${currentFoto.autore}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.white,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  if (currentFoto.orarioFormattato.isNotEmpty)
+                                    Text(
+                                      '🕒 ${currentFoto.orarioFormattato}',
+                                      style: GoogleFonts.inter(
+                                        color: const Color(0xFF94A3B8),
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF1E293B),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: const Color(0xFFFACC15).withValues(alpha: 0.7),
                                 ),
                               ),
-                              if (currentFoto.orarioFormattato.isNotEmpty)
-                                Text(
-                                  '🕒 ${currentFoto.orarioFormattato}',
-                                  style: GoogleFonts.inter(
-                                    color: const Color(0xFF94A3B8),
-                                    fontSize: 11,
-                                  ),
+                              child: Text(
+                                '${safeIdx + 1} / ${fotos.length}',
+                                style: GoogleFonts.poppins(
+                                  color: const Color(0xFFFACC15),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
                                 ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1E293B),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(0xFFFACC15).withValues(alpha: 0.7),
+                              ),
                             ),
-                          ),
-                          child: Text(
-                            '${safeIdx + 1} / ${fotos.length}',
-                            style: GoogleFonts.poppins(
-                              color: const Color(0xFFFACC15),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
+                            const SizedBox(width: 4),
+                            if (currentBytes != null)
+                              IconButton(
+                                tooltip: 'Condividi o salva card con frase AI',
+                                onPressed: () =>
+                                    widget.onShareFoto(currentFoto, currentBytes, safeIdx + 1),
+                                icon: const Icon(Icons.ios_share_rounded, color: Color(0xFFFACC15)),
+                              ),
+                            IconButton(
+                              tooltip: 'Chiudi schermo intero',
+                              onPressed: () => Navigator.of(context).pop(),
+                              icon: const Icon(Icons.close_rounded, color: Colors.white),
                             ),
-                          ),
+                          ],
                         ),
-                        const SizedBox(width: 4),
-                        if (currentBytes != null)
-                          IconButton(
-                            tooltip: 'Condividi o salva card con frase AI',
-                            onPressed: () =>
-                                widget.onShareFoto(currentFoto, currentBytes, safeIdx + 1),
-                            icon: const Icon(Icons.ios_share_rounded, color: Color(0xFFFACC15)),
-                          ),
-                        IconButton(
-                          tooltip: 'Chiudi schermo intero',
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close_rounded, color: Colors.white),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                      ),
+                      const SizedBox(height: 8),
 
-                  // AREA CENTRALE FULLSCREEN CON PAGEVIEW + ZOOM + SCORRIMENTO ANCHE DA INGRANDITA
-                  Expanded(
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Listener(
+                      // AREA CENTRALE FULLSCREEN CON PAGEVIEW + ZOOM + SCORRIMENTO ANCHE DA INGRANDITA
+                      Expanded(
+                        child: Listener(
                           onPointerDown: (_) {
                             setState(() {
                               _activePointers++;
@@ -2040,11 +2040,6 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
                             physics: pagePhysics,
                             itemCount: fotos.length,
                             onPageChanged: (newIdx) {
-                              final prevCtrl = _zoomControllers[_currentIndex];
-                              if (prevCtrl != null &&
-                                  prevCtrl.value.getMaxScaleOnAxis() > 1.01) {
-                                // Mantiene o resetta dolcemente la pagina lasciata per evitare blocchi
-                              }
                               final nextCtrl = _controllerForIndex(newIdx);
                               setState(() {
                                 _currentIndex = newIdx;
@@ -2161,82 +2156,89 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
                             },
                           ),
                         ),
+                      ),
 
-                        // Frecce laterali semitrasparenti sempre cliccabili (comodissime anche a zoom 3x-4x!)
-                        if (safeIdx > 0)
-                          Positioned(
-                            left: 4,
-                            child: Material(
-                              color: Colors.black.withValues(alpha: 0.48),
-                              shape: const CircleBorder(),
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
-                                onTap: () => _goToPage(safeIdx - 1, fotos.length),
-                                child: const Padding(
-                                  padding: EdgeInsets.all(9),
-                                  child: Icon(
-                                    Icons.chevron_left_rounded,
-                                    color: Color(0xFFFACC15),
-                                    size: 26,
-                                  ),
-                                ),
-                              ),
+                      // BOX ROAST PUNGENTE AI SOTTO LA FOTO A SCHERMO INTERO (SI AGGIORNA SCORRENDO!)
+                      if (currentFoto.commentoIronico.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF2E1065), Color(0xFF1E293B)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: const Color(0xFFFACC15).withValues(alpha: 0.65),
                             ),
                           ),
-                        if (safeIdx < fotos.length - 1)
-                          Positioned(
-                            right: 4,
-                            child: Material(
-                              color: Colors.black.withValues(alpha: 0.48),
-                              shape: const CircleBorder(),
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
-                                onTap: () => _goToPage(safeIdx + 1, fotos.length),
-                                child: const Padding(
-                                  padding: EdgeInsets.all(9),
-                                  child: Icon(
-                                    Icons.chevron_right_rounded,
-                                    color: Color(0xFFFACC15),
-                                    size: 26,
-                                  ),
-                                ),
-                              ),
+                          child: Text(
+                            '🔥 "${currentFoto.commentoIronico}"',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xFFFEF08A),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              fontStyle: FontStyle.italic,
+                              height: 1.35,
                             ),
                           ),
+                        ),
                       ],
-                    ),
+                    ],
                   ),
 
-                  // BOX ROAST PUNGENTE AI SOTTO LA FOTO A SCHERMO INTERO (SI AGGIORNA SCORRENDO!)
-                  if (currentFoto.commentoIronico.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF2E1065), Color(0xFF1E293B)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: const Color(0xFFFACC15).withValues(alpha: 0.65),
-                        ),
-                      ),
-                      child: Text(
-                        '🔥 "${currentFoto.commentoIronico}"',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.poppins(
-                          color: const Color(0xFFFEF08A),
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          fontStyle: FontStyle.italic,
-                          height: 1.35,
+                  // Frecce laterali ANCORATE A POSIZIONE FISSA SULLO SCHERMO
+                  // (non si spostano mai in altezza quando cambia la lunghezza del banner AI sotto!)
+                  if (safeIdx > 0)
+                    Align(
+                      alignment: const Alignment(-1.0, -0.06),
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: Material(
+                          color: Colors.black.withValues(alpha: 0.52),
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => _goToPage(safeIdx - 1, fotos.length),
+                            child: const Padding(
+                              padding: EdgeInsets.all(9),
+                              child: Icon(
+                                Icons.chevron_left_rounded,
+                                color: Color(0xFFFACC15),
+                                size: 26,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ],
+                  if (safeIdx < fotos.length - 1)
+                    Align(
+                      alignment: const Alignment(1.0, -0.06),
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: Material(
+                          color: Colors.black.withValues(alpha: 0.52),
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => _goToPage(safeIdx + 1, fotos.length),
+                            child: const Padding(
+                              padding: EdgeInsets.all(9),
+                              child: Icon(
+                                Icons.chevron_right_rounded,
+                                color: Color(0xFFFACC15),
+                                size: 26,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
