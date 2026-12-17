@@ -575,16 +575,52 @@ class EventDetailViewModel extends BaseViewModel {
     required String utenteDestinatario,
     required int punti,
   }) async {
-    // Controllo preventivo: non stornare assegnazioni del VAR
-    final bool isVar = _richiesteVarEvento.any((r) =>
-        r.isApprovata &&
-        _apiService.isSamePerson(r.bersaglio, utenteDestinatario) &&
-        (r.bonusMalusId == bonusId || r.bonusMalusTitolo.trim().toLowerCase() == bonusId.trim().toLowerCase()));
-    if (isVar) {
+    // Controllo preventivo: blocca lo storno SOLO se tutte le istanze di questa regola per il giocatore
+    // provengono dal F.E.A.R. (se invece il giocatore ha 1 istanza F.E.A.R. + 1 istanza normale, lo storno
+    // rimuove regolarmente l'istanza normale lasciando intatta quella del F.E.A.R.!).
+    int totaleAssegnazioniGiocatore = 0;
+    String resolvedBmId = bonusId;
+    String resolvedBmTitoloLower = bonusId.trim().toLowerCase();
+
+    for (final bm in _allBonusMalus) {
+      final isSameEv = bm.eventoId.trim().toLowerCase() == _evento.id.trim().toLowerCase() ||
+          bm.eventoId.trim().toLowerCase() == _evento.titolo.trim().toLowerCase();
+      if (!isSameEv && _allBonusMalus.length > 1) continue;
+
+      if (bm.id == bonusId || bm.titolo.trim().toLowerCase() == bonusId.trim().toLowerCase()) {
+        resolvedBmId = bm.id;
+        resolvedBmTitoloLower = bm.titolo.trim().toLowerCase();
+        final catUp = bm.categoria.toUpperCase();
+        final bool isVarCategory = catUp == 'VAR' ||
+            catUp == 'FEAR' ||
+            catUp == 'F.E.A.R.' ||
+            bm.titolo.contains('VAR') ||
+            bm.titolo.contains('F.E.A.R.') ||
+            bm.titolo.contains('Falsa Testimonianza');
+        if (isVarCategory) {
+          throw Exception(
+            'Non è consentito stornare una sanzione disciplinare applicata dal F.E.A.R.!',
+          );
+        }
+        totaleAssegnazioniGiocatore +=
+            bm.assegnatoA.where((u) => _apiService.isSamePerson(u, utenteDestinatario)).length;
+      }
+    }
+
+    final int approvedFearCount = _richiesteVarEvento
+        .where((r) =>
+            r.isApprovata &&
+            _apiService.isSamePerson(r.bersaglio, utenteDestinatario) &&
+            (r.bonusMalusId == resolvedBmId ||
+                r.bonusMalusTitolo.trim().toLowerCase() == resolvedBmTitoloLower))
+        .length;
+
+    if (approvedFearCount > 0 && totaleAssegnazioniGiocatore <= approvedFearCount) {
       throw Exception(
         'Non è consentito stornare un\'assegnazione o sanzione convalidata ufficialmente dal F.E.A.R.!',
       );
     }
+
     await _apiService.annullaAssegnazioneBonus(
       eventoId: _evento.id,
       bonusId: bonusId,

@@ -52,6 +52,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
   final Map<String, Uint8List> _decodedCache = <String, Uint8List>{};
   final Set<String> _loadingPhotoIds = <String>{};
   final Set<String> _failedPhotoIds = <String>{};
+  final ValueNotifier<int> _galleryUpdateTick = ValueNotifier<int>(0);
 
   bool _isInitialLoading = true;
   bool _hasLoadError = false;
@@ -116,6 +117,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
   void dispose() {
     _pollTimer?.cancel();
     _pageController.dispose();
+    _galleryUpdateTick.dispose();
     super.dispose();
   }
 
@@ -197,7 +199,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
       }
     }
     if (!mounted) return;
-    for (int offset = 1; offset <= 2; offset++) {
+    for (final offset in const [1, -1, 2]) {
       final idx = centerIndex + offset;
       if (idx >= 0 && idx < _fotoList.length) {
         final item = _fotoList[idx];
@@ -213,12 +215,14 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
     _loadingPhotoIds.add(fotoId);
     if (_failedPhotoIds.remove(fotoId) && mounted) {
       setState(() {});
+      _galleryUpdateTick.value++;
     }
     try {
       final res = await _apiService.getSingolaFotoAlbum(fotoId);
       if (!mounted) return;
       if (res == null) {
         setState(() => _failedPhotoIds.add(fotoId));
+        _galleryUpdateTick.value++;
         return;
       }
       _decodeBase64Safe(fotoId, res.fotoBase64);
@@ -233,6 +237,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                 : _fotoList[realIdx].commentoIronico,
           );
         });
+        _galleryUpdateTick.value++;
       }
     } finally {
       _loadingPhotoIds.remove(fotoId);
@@ -873,76 +878,32 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
     }
   }
 
-  void _apriFotoSchermoIntero(FotoAlbumEvento foto, Uint8List bytes) {
+  void _apriFotoSchermoIntero(int initialIndex) {
+    if (_fotoList.isEmpty) return;
+    final int safeInitial = initialIndex.clamp(0, _fotoList.length - 1);
+
     showDialog<void>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.92),
-      builder: (dCtx) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '📸 @${foto.autore}  •  ${foto.orarioFormattato}',
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: 'Salva o condividi',
-                      onPressed: () => _condividiOSalvaFoto(foto, bytes),
-                      icon: const Icon(Icons.ios_share_rounded, color: Color(0xFFFACC15)),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(dCtx),
-                      icon: const Icon(Icons.close_rounded, color: Colors.white),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            Flexible(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: InteractiveViewer(
-                  minScale: 1.0,
-                  maxScale: 4.0,
-                  child: Image.memory(bytes, fit: BoxFit.contain),
-                ),
-              ),
-            ),
-            if (foto.commentoIronico.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.6)),
-                ),
-                child: Text(
-                  '🔥 "${foto.commentoIronico}"',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(
-                    color: const Color(0xFFFEF08A),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
+      barrierColor: Colors.black.withValues(alpha: 0.94),
+      useSafeArea: false,
+      builder: (dCtx) => _FullscreenAlbumGalleryDialog(
+        initialIndex: safeInitial,
+        galleryUpdateTick: _galleryUpdateTick,
+        getFotoList: () => _fotoList,
+        getBytesForFoto: (foto) => _decodeBase64Safe(foto.id, foto.fotoBase64),
+        isFailedFoto: (fotoId) => _failedPhotoIds.contains(fotoId),
+        onRetryFoto: (idx, fotoId) => _scaricaSingolaFoto(idx, fotoId),
+        onPageVisited: (idx) {
+          if (mounted) {
+            setState(() => _currentSlideIndex = idx);
+            if (_pageController.hasClients) {
+              _pageController.jumpToPage(idx);
+            }
+            unawaited(_preloadVicini(idx));
+          }
+        },
+        onShareFoto: (foto, bytes, slideNumber) =>
+            _condividiOSalvaFoto(foto, bytes, slideNumber: slideNumber),
       ),
     );
   }
@@ -1662,10 +1623,10 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
             ),
           ),
 
-          // Immagine Foto (toccabile per zoom intero)
+          // Immagine Foto (toccabile per zoom intero con scorrimento orizzontale)
           Expanded(
             child: GestureDetector(
-              onTap: bytes != null ? () => _apriFotoSchermoIntero(foto, bytes) : null,
+              onTap: bytes != null ? () => _apriFotoSchermoIntero(index) : null,
               child: Container(
                 color: const Color(0xFF090E1A),
                 alignment: Alignment.center,
@@ -1807,6 +1768,481 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Galleria a schermo intero dell'Album con supporto completo per:
+/// - Zoom pinch-to-zoom (fino a 4x) e doppio tocco (1x <-> 2.5x)
+/// - Scorrimento orizzontale fluido verso sinistra/destra tra TUTTE le foto dell'album,
+///   sia quando l'immagine è rimpicciolita (1x) sia quando è ingrandita (trascinando oltre il bordo sinistro/destro
+///   dell'immagine zoomata oppure toccando le frecce laterali).
+class _FullscreenAlbumGalleryDialog extends StatefulWidget {
+  final int initialIndex;
+  final ValueNotifier<int> galleryUpdateTick;
+  final List<FotoAlbumEvento> Function() getFotoList;
+  final Uint8List? Function(FotoAlbumEvento foto) getBytesForFoto;
+  final bool Function(String fotoId) isFailedFoto;
+  final void Function(int index, String fotoId) onRetryFoto;
+  final void Function(int index) onPageVisited;
+  final Future<void> Function(FotoAlbumEvento foto, Uint8List bytes, int slideNumber) onShareFoto;
+
+  const _FullscreenAlbumGalleryDialog({
+    required this.initialIndex,
+    required this.galleryUpdateTick,
+    required this.getFotoList,
+    required this.getBytesForFoto,
+    required this.isFailedFoto,
+    required this.onRetryFoto,
+    required this.onPageVisited,
+    required this.onShareFoto,
+  });
+
+  @override
+  State<_FullscreenAlbumGalleryDialog> createState() => _FullscreenAlbumGalleryDialogState();
+}
+
+class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDialog> {
+  late final PageController _fullPageController;
+  final Map<int, TransformationController> _zoomControllers = <int, TransformationController>{};
+
+  late int _currentIndex;
+  int _activePointers = 0;
+  bool _isCurrentSlideZoomed = false;
+  double _edgeOverscrollDx = 0.0;
+  bool _triggeredEdgeNavigation = false;
+  Offset? _lastDoubleTapLocalPos;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _fullPageController = PageController(initialPage: widget.initialIndex);
+  }
+
+  @override
+  void dispose() {
+    for (final ctrl in _zoomControllers.values) {
+      ctrl.dispose();
+    }
+    _zoomControllers.clear();
+    _fullPageController.dispose();
+    super.dispose();
+  }
+
+  TransformationController _controllerForIndex(int index) {
+    return _zoomControllers.putIfAbsent(index, () {
+      final ctrl = TransformationController();
+      ctrl.addListener(() {
+        if (index == _currentIndex && mounted) {
+          final bool zoomed = ctrl.value.getMaxScaleOnAxis() > 1.03;
+          if (zoomed != _isCurrentSlideZoomed) {
+            setState(() => _isCurrentSlideZoomed = zoomed);
+          }
+        }
+      });
+      return ctrl;
+    });
+  }
+
+  void _goToPage(int targetIdx, int total) {
+    if (targetIdx < 0 || targetIdx >= total) return;
+    _triggeredEdgeNavigation = true;
+    _edgeOverscrollDx = 0.0;
+    _fullPageController.animateToPage(
+      targetIdx,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _handleDoubleTap(int index, Size viewportSize) {
+    final ctrl = _controllerForIndex(index);
+    final double currentScale = ctrl.value.getMaxScaleOnAxis();
+    if (currentScale > 1.05) {
+      ctrl.value = Matrix4.identity();
+      setState(() => _isCurrentSlideZoomed = false);
+    } else {
+      const double targetScale = 2.5;
+      final Offset focal = _lastDoubleTapLocalPos ??
+          Offset(viewportSize.width / 2, viewportSize.height / 2);
+      final double dx =
+          (-focal.dx * (targetScale - 1.0)).clamp(-viewportSize.width * (targetScale - 1.0), 0.0);
+      final double dy =
+          (-focal.dy * (targetScale - 1.0)).clamp(-viewportSize.height * (targetScale - 1.0), 0.0);
+      ctrl.value = Matrix4.identity()
+        ..translateByDouble(dx, dy, 0.0, 1.0)
+        ..scaleByDouble(targetScale, targetScale, 1.0, 1.0);
+      setState(() => _isCurrentSlideZoomed = true);
+    }
+  }
+
+  void _handlePointerMoveWhenZoomed(
+    PointerMoveEvent event, {
+    required int index,
+    required int totalCount,
+    required double viewportWidth,
+  }) {
+    if (_activePointers != 1 || _triggeredEdgeNavigation || viewportWidth <= 0) return;
+    final ctrl = _controllerForIndex(index);
+    final double scale = ctrl.value.getMaxScaleOnAxis();
+    if (scale <= 1.03) {
+      _edgeOverscrollDx = 0.0;
+      return;
+    }
+
+    // Solo se il gesto è prevalentemente orizzontale
+    if (event.delta.dx.abs() < event.delta.dy.abs() * 1.15) {
+      return;
+    }
+
+    final double tx = ctrl.value.getTranslation().x;
+    final double minTx = -viewportWidth * (scale - 1.0);
+    final bool atLeftEdge = tx >= -2.5;
+    final bool atRightEdge = tx <= minTx + 2.5;
+
+    if (atLeftEdge && event.delta.dx > 0 && index > 0) {
+      // Trascinamento verso destra oltre il bordo sinistro -> passa alla foto precedente!
+      _edgeOverscrollDx += event.delta.dx;
+      if (_edgeOverscrollDx > 56.0) {
+        _goToPage(index - 1, totalCount);
+      }
+    } else if (atRightEdge && event.delta.dx < 0 && index < totalCount - 1) {
+      // Trascinamento verso sinistra oltre il bordo destro -> passa alla foto successiva!
+      _edgeOverscrollDx += event.delta.dx;
+      if (_edgeOverscrollDx < -56.0) {
+        _goToPage(index + 1, totalCount);
+      }
+    } else {
+      _edgeOverscrollDx = 0.0;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: widget.galleryUpdateTick,
+      builder: (context, _, _) {
+        final fotos = widget.getFotoList();
+        if (fotos.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        final int safeIdx = _currentIndex.clamp(0, fotos.length - 1);
+        final FotoAlbumEvento currentFoto = fotos[safeIdx];
+        final Uint8List? currentBytes = widget.getBytesForFoto(currentFoto);
+
+        final ScrollPhysics pagePhysics = (_activePointers >= 2 || _isCurrentSlideZoomed)
+            ? const NeverScrollableScrollPhysics()
+            : const BouncingScrollPhysics();
+
+        return Material(
+          color: Colors.transparent,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: Column(
+                children: [
+                  // BARRA SUPERIORE: AUTORE + CONTATORE X / N + CONDIVIDI + CHIUDI
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '📸 @${currentFoto.autore}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              if (currentFoto.orarioFormattato.isNotEmpty)
+                                Text(
+                                  '🕒 ${currentFoto.orarioFormattato}',
+                                  style: GoogleFonts.inter(
+                                    color: const Color(0xFF94A3B8),
+                                    fontSize: 11,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1E293B),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: const Color(0xFFFACC15).withValues(alpha: 0.7),
+                            ),
+                          ),
+                          child: Text(
+                            '${safeIdx + 1} / ${fotos.length}',
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xFFFACC15),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        if (currentBytes != null)
+                          IconButton(
+                            tooltip: 'Condividi o salva card con frase AI',
+                            onPressed: () =>
+                                widget.onShareFoto(currentFoto, currentBytes, safeIdx + 1),
+                            icon: const Icon(Icons.ios_share_rounded, color: Color(0xFFFACC15)),
+                          ),
+                        IconButton(
+                          tooltip: 'Chiudi schermo intero',
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.close_rounded, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  // AREA CENTRALE FULLSCREEN CON PAGEVIEW + ZOOM + SCORRIMENTO ANCHE DA INGRANDITA
+                  Expanded(
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Listener(
+                          onPointerDown: (_) {
+                            setState(() {
+                              _activePointers++;
+                              _edgeOverscrollDx = 0.0;
+                              _triggeredEdgeNavigation = false;
+                            });
+                          },
+                          onPointerUp: (_) {
+                            setState(() {
+                              _activePointers = (_activePointers - 1).clamp(0, 10);
+                              _edgeOverscrollDx = 0.0;
+                              _triggeredEdgeNavigation = false;
+                            });
+                          },
+                          onPointerCancel: (_) {
+                            setState(() {
+                              _activePointers = (_activePointers - 1).clamp(0, 10);
+                              _edgeOverscrollDx = 0.0;
+                              _triggeredEdgeNavigation = false;
+                            });
+                          },
+                          child: PageView.builder(
+                            controller: _fullPageController,
+                            physics: pagePhysics,
+                            itemCount: fotos.length,
+                            onPageChanged: (newIdx) {
+                              final prevCtrl = _zoomControllers[_currentIndex];
+                              if (prevCtrl != null &&
+                                  prevCtrl.value.getMaxScaleOnAxis() > 1.01) {
+                                // Mantiene o resetta dolcemente la pagina lasciata per evitare blocchi
+                              }
+                              final nextCtrl = _controllerForIndex(newIdx);
+                              setState(() {
+                                _currentIndex = newIdx;
+                                _isCurrentSlideZoomed =
+                                    nextCtrl.value.getMaxScaleOnAxis() > 1.03;
+                                _edgeOverscrollDx = 0.0;
+                                _triggeredEdgeNavigation = false;
+                              });
+                              widget.onPageVisited(newIdx);
+                            },
+                            itemBuilder: (context, idx) {
+                              final item = fotos[idx];
+                              final bytes = widget.getBytesForFoto(item);
+                              final ctrl = _controllerForIndex(idx);
+
+                              return LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final Size vpSize = Size(
+                                    constraints.maxWidth,
+                                    constraints.maxHeight,
+                                  );
+
+                                  if (bytes == null) {
+                                    final bool failed = widget.isFailedFoto(item.id);
+                                    return Center(
+                                      child: failed
+                                          ? Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                  Icons.cloud_off_rounded,
+                                                  color: Color(0xFFFACC15),
+                                                  size: 32,
+                                                ),
+                                                const SizedBox(height: 10),
+                                                OutlinedButton.icon(
+                                                  onPressed: () =>
+                                                      widget.onRetryFoto(idx, item.id),
+                                                  icon: const Icon(
+                                                    Icons.refresh_rounded,
+                                                    color: Color(0xFFFACC15),
+                                                    size: 18,
+                                                  ),
+                                                  label: Text(
+                                                    'RICARICA SCATTO #${idx + 1}',
+                                                    style: GoogleFonts.poppins(
+                                                      color: const Color(0xFFFACC15),
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                  style: OutlinedButton.styleFrom(
+                                                    side: const BorderSide(
+                                                      color: Color(0xFFFACC15),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            )
+                                          : Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const CircularProgressIndicator(
+                                                  color: Color(0xFFFACC15),
+                                                ),
+                                                const SizedBox(height: 10),
+                                                Text(
+                                                  'Sviluppando lo scatto #${idx + 1}...',
+                                                  style: GoogleFonts.inter(
+                                                    color: const Color(0xFFCBD5E1),
+                                                    fontSize: 12.5,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                    );
+                                  }
+
+                                  return Listener(
+                                    behavior: HitTestBehavior.translucent,
+                                    onPointerMove: (ev) => _handlePointerMoveWhenZoomed(
+                                      ev,
+                                      index: idx,
+                                      totalCount: fotos.length,
+                                      viewportWidth: vpSize.width,
+                                    ),
+                                    child: GestureDetector(
+                                      onDoubleTapDown: (d) =>
+                                          _lastDoubleTapLocalPos = d.localPosition,
+                                      onDoubleTap: () => _handleDoubleTap(idx, vpSize),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(18),
+                                        child: InteractiveViewer(
+                                          transformationController: ctrl,
+                                          minScale: 1.0,
+                                          maxScale: 4.5,
+                                          panEnabled: true,
+                                          scaleEnabled: true,
+                                          child: SizedBox(
+                                            width: vpSize.width,
+                                            height: vpSize.height,
+                                            child: Image.memory(
+                                              bytes,
+                                              fit: BoxFit.contain,
+                                              gaplessPlayback: true,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        ),
+
+                        // Frecce laterali semitrasparenti sempre cliccabili (comodissime anche a zoom 3x-4x!)
+                        if (safeIdx > 0)
+                          Positioned(
+                            left: 4,
+                            child: Material(
+                              color: Colors.black.withValues(alpha: 0.48),
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () => _goToPage(safeIdx - 1, fotos.length),
+                                child: const Padding(
+                                  padding: EdgeInsets.all(9),
+                                  child: Icon(
+                                    Icons.chevron_left_rounded,
+                                    color: Color(0xFFFACC15),
+                                    size: 26,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (safeIdx < fotos.length - 1)
+                          Positioned(
+                            right: 4,
+                            child: Material(
+                              color: Colors.black.withValues(alpha: 0.48),
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                customBorder: const CircleBorder(),
+                                onTap: () => _goToPage(safeIdx + 1, fotos.length),
+                                child: const Padding(
+                                  padding: EdgeInsets.all(9),
+                                  child: Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: Color(0xFFFACC15),
+                                    size: 26,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+
+                  // BOX ROAST PUNGENTE AI SOTTO LA FOTO A SCHERMO INTERO (SI AGGIORNA SCORRENDO!)
+                  if (currentFoto.commentoIronico.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF2E1065), Color(0xFF1E293B)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: const Color(0xFFFACC15).withValues(alpha: 0.65),
+                        ),
+                      ),
+                      child: Text(
+                        '🔥 "${currentFoto.commentoIronico}"',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          color: const Color(0xFFFEF08A),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          fontStyle: FontStyle.italic,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

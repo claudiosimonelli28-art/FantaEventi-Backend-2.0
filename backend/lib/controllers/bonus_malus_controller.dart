@@ -484,9 +484,10 @@ class BonusMalusController {
       final utenteDestinatario = data['utenteDestinatario']?.toString() ?? data['partecipante']?.toString() ?? '';
       final rawPunti = (data['punti'] as num?)?.toInt() ?? 0;
       final safePunti = rawPunti > 100 ? 100 : (rawPunti < -100 ? -100 : rawPunti);
-      final cleanDest = utenteDestinatario.trim().toLowerCase();
+      final uDocs = await UtenteController.getCachedUtentiDocs();
 
-      // 1. Blocco assoluto se originato da sentenza F.E.A.R.
+      // 1. Blocco se si tenta di stornare una sanzione disciplinare F.E.A.R. o un'istanza convalidata dal F.E.A.R.
+      // (Consentito invece lo storno se il giocatore possiede ANCHE almeno un'assegnazione normale oltre a quelle F.E.A.R.!)
       ObjectId? bmObjId;
       try { bmObjId = ObjectId.fromHexString(bonusId); } catch (_) {}
       final bmSelector = bmObjId != null ? where.id(bmObjId) : where.eq('_id', bonusId);
@@ -501,21 +502,36 @@ class BonusMalusController {
           );
         }
 
+        final List<dynamic> assList = List.from(bmDoc['assegnatoA'] ?? []);
+        final int totaleAssegnazioniUtente = assList
+            .where((u) => NicknameHelper.isSame(u.toString(), utenteDestinatario, uDocs))
+            .length;
+
         final realBmId = bmDoc['_id'] is ObjectId ? (bmDoc['_id'] as ObjectId).oid : bmDoc['_id']?.toString() ?? bonusId;
-        final approvedVar = await DbService.instance.richiesteVarCollection.findOne(
-          where.eq('eventoId', eventoId)
-              .and(where.eq('stato', 'approvata'))
-              .and(where.eq('bonusMalusId', realBmId)),
-        );
-        if (approvedVar != null) {
+        final approvedVarDocs = await DbService.instance.richiesteVarCollection
+            .find(
+              where.eq('eventoId', eventoId).and(where.eq('stato', 'approvata')),
+            )
+            .toList();
+
+        final int totaleApprovateFearUtente = approvedVarDocs.where((r) {
+          final rBersaglio = (r['bersaglio'] ?? '').toString();
+          if (!NicknameHelper.isSame(rBersaglio, utenteDestinatario, uDocs)) return false;
+          final rBmId = (r['bonusMalusId'] ?? '').toString();
+          final rBmTit = (r['bonusMalusTitolo'] ?? '').toString().trim().toLowerCase();
+          return rBmId == realBmId || (bmTit.trim().isNotEmpty && rBmTit == bmTit.trim().toLowerCase());
+        }).length;
+
+        if (totaleApprovateFearUtente > 0 && totaleAssegnazioniUtente <= totaleApprovateFearUtente) {
           return Response.badRequest(
             body: jsonEncode({'error': 'Non è possibile stornare un bonus/malus convalidato tramite F.E.A.R.'}),
             headers: {'content-type': 'application/json'},
           );
         }
 
-        final List<dynamic> assList = List.from(bmDoc['assegnatoA'] ?? []);
-        final idx = assList.indexWhere((u) => u.toString().trim().toLowerCase() == cleanDest);
+        final idx = assList.lastIndexWhere(
+          (u) => NicknameHelper.isSame(u.toString(), utenteDestinatario, uDocs),
+        );
         if (idx != -1) {
           assList.removeAt(idx);
         }
@@ -528,9 +544,11 @@ class BonusMalusController {
       // 2. Storna i punti dall'utente (XP PERMANENTI: NON vengono sottratti)
       final now = ItalianTime.now();
       final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-      final logVoce = '[${now.toIso8601String().substring(0, 10)} $timeStr] ⚠️ Annullata assegnazione bonus (-$safePunti PT) (ore $timeStr)';
+      final int deltaRollback = -safePunti;
+      final String deltaStr = deltaRollback >= 0 ? '+$deltaRollback' : '$deltaRollback';
+      final String tipoRegola = safePunti >= 0 ? 'bonus' : 'malus';
+      final logVoce = '[${now.toIso8601String().substring(0, 10)} $timeStr] ⚠️ Annullata assegnazione $tipoRegola ($deltaStr PT) (ore $timeStr)';
 
-      final uDocs = await UtenteController.getCachedUtentiDocs();
       for (var uDoc in uDocs) {
         final uNick = (uDoc['nickname'] ?? uDoc['username'] ?? uDoc['nome'] ?? '').toString().trim();
         if (NicknameHelper.isSame(uNick, utenteDestinatario, uDocs)) {
@@ -538,7 +556,7 @@ class BonusMalusController {
           final List<dynamic> oldStorico = List.from(uDoc['storicoVoti'] ?? []);
           oldStorico.insert(0, logVoce);
 
-          final newPunti = (oldPunti - safePunti).clamp(0, 999999);
+          final newPunti = oldPunti - safePunti;
 
           // Nota di Game Design: L'XP guadagnato dal giocatore è esperienza permanente e non viene de-livellato
           await DbService.instance.utentiCollection.update(

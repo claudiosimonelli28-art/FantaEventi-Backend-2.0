@@ -3173,7 +3173,9 @@ class ApiService {
       }
     }
 
+    bool receivedHttp = false;
     for (String url in baseUrls) {
+      String? serverRuleError;
       try {
         final res = await http
             .post(
@@ -3187,37 +3189,42 @@ class ApiService {
               }),
             )
             .timeout(const Duration(seconds: 8));
+        receivedHttp = true;
 
         if (res.statusCode == 200) {
           for (int i = 0; i < _bonusMalusList.length; i++) {
             if (_bonusMalusList[i].id == bonusId ||
                 _bonusMalusList[i].titolo.toLowerCase() == bonusId.toLowerCase()) {
               final List<String> list = List.from(_bonusMalusList[i].assegnatoA);
-              final idx = list.indexWhere((u) => u.trim().toLowerCase() == cleanDest);
+              int idx = list.lastIndexWhere((u) => isSamePerson(u, utenteDestinatario));
+              if (idx == -1) {
+                idx = list.lastIndexWhere((u) => u.trim().toLowerCase() == cleanDest);
+              }
               if (idx != -1) {
                 list.removeAt(idx);
               }
               _bonusMalusList[i] = _bonusMalusList[i].copyWith(assegnatoA: list);
             }
           }
+          if (_currentUser != null && isSamePerson(_currentUser!.nickname, utenteDestinatario)) {
+            _currentUser = _currentUser!.copyWith(
+              puntiTotali: _currentUser!.puntiTotali - punti,
+            );
+            _syncCurrentUserIntoUtentiList();
+          }
           return;
-          } else if (res.statusCode >= 400 && res.statusCode < 500) {
+        } else if (res.statusCode >= 400 && res.statusCode < 500) {
           final data = jsonDecode(res.body);
           if (data is Map && data['error'] != null) {
-            throw Exception(data['error'].toString());
+            serverRuleError = data['error'].toString();
           }
         }
-      } catch (e) {
-        if (e is Exception &&
-            (e.toString().contains('F.E.A.R.') ||
-                e.toString().contains('VAR') ||
-                e.toString().contains('concluso') ||
-                e.toString().contains('autorizzato'))) {
-          rethrow;
-        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
       }
     }
-    await _throwActionNetworkError();
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
   // --- SISTEMA DI GESTIONE AMICIZIE ---
