@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'acid_night_icons.dart';
 
 class FounderInfo {
   final String title;
   final String subtitle;
   final String emoji;
+  final String iconAsset;
   final List<Color> gradientColors;
   final Color borderColor;
   final Color textColor;
@@ -15,6 +17,7 @@ class FounderInfo {
     required this.title,
     required this.subtitle,
     required this.emoji,
+    required this.iconAsset,
     required this.gradientColors,
     required this.borderColor,
     required this.textColor,
@@ -41,7 +44,8 @@ class FounderBadge extends StatefulWidget {
         title: 'FONDATORE • MASTERMIND',
         subtitle: 'Ideatore & Creatore di FantaEventi',
         emoji: '👑',
-        gradientColors: [Color(0xFF2A075C), Color(0xFF70410B)],
+        iconAsset: AcidNightAssets.vipCorona,
+        gradientColors: [Color(0xFF340C7A), Color(0xFF1D103F), Color(0xFF5C3E09)],
         borderColor: Color(0xFFCEFF32),
         textColor: Color(0xFFE5FF8A),
         shadowColor: Color(0xFFCEFF32),
@@ -54,10 +58,11 @@ class FounderBadge extends StatefulWidget {
         title: 'CO-FONDATORE • PILASTRO',
         subtitle: 'Colonna Portante & Stratega',
         emoji: '🛡️',
-        gradientColors: [Color(0xFFA94B18), Color(0xFF9B7415)],
-        borderColor: Color(0xFFFFAA70),
+        iconAsset: AcidNightAssets.medagliaBadge,
+        gradientColors: [Color(0xFF5A1A2B), Color(0xFF23133D), Color(0xFF7D490F)],
+        borderColor: Color(0xFFFFB547),
         textColor: Color(0xFFFFE5D0),
-        shadowColor: Color(0xFFFFAA70),
+        shadowColor: Color(0xFFFFB547),
       );
     }
 
@@ -67,7 +72,8 @@ class FounderBadge extends StatefulWidget {
         title: 'CO-FONDATORE • PIONIERE',
         subtitle: 'Pioniere & Game Master Storico',
         emoji: '🚀',
-        gradientColors: [Color(0xFF12618E), Color(0xFF4720B8)],
+        iconAsset: AcidNightAssets.trofeoVittoria,
+        gradientColors: [Color(0xFF0E3E6E), Color(0xFF22134A), Color(0xFF511FD1)],
         borderColor: Color(0xFF55C7FF),
         textColor: Color(0xFFD9F4FF),
         shadowColor: Color(0xFF55C7FF),
@@ -113,7 +119,6 @@ class _FounderBadgeState extends State<FounderBadge>
       child: AnimatedBuilder(
         animation: _animController,
         builder: (context, child) {
-          // Valore sinusoidale continuo per l'effetto respiro (0.0 -> 1.0)
           final pulse = (math.sin(_animController.value * 2 * math.pi) + 1) / 2;
           final shimmerPos = _animController.value;
 
@@ -135,7 +140,6 @@ class _FounderBadgeState extends State<FounderBadge>
                 borderRadius: BorderRadius.circular(16),
                 child: Stack(
                   children: [
-                    // Sfondo con gradiente e bordo lucido a spessore fisso (zero spostamento layout)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
@@ -158,8 +162,8 @@ class _FounderBadgeState extends State<FounderBadge>
                             height: 24,
                             child: Center(
                               child: Transform.scale(
-                                scale: 1.0 + (pulse * 0.12),
-                                child: Text(info.emoji, style: const TextStyle(fontSize: 19)),
+                                scale: 1.0 + (pulse * 0.10),
+                                child: Acid3dIcon(info.iconAsset, size: 22),
                               ),
                             ),
                           ),
@@ -190,8 +194,6 @@ class _FounderBadgeState extends State<FounderBadge>
                         ],
                       ),
                     ),
-
-                    // Riflesso Shimmer metallico che scorre da sinistra a destra
                     Positioned.fill(
                       child: IgnorePointer(
                         child: Container(
@@ -219,85 +221,83 @@ class _FounderBadgeState extends State<FounderBadge>
             );
           }
 
-        // Versione Pill Compatta (per liste amici e schede)
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: info.shadowColor.withValues(alpha: 0.2 + (pulse * 0.25)),
-                blurRadius: 5 + (pulse * 4),
-                spreadRadius: pulse * 1.0,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Stack(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: info.gradientColors,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: Color.lerp(info.borderColor, Colors.white, pulse * 0.3) ?? info.borderColor,
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Transform.scale(
-                        scale: 1.0 + (pulse * 0.1),
-                        child: Text(info.emoji, style: const TextStyle(fontSize: 11)),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        info.title,
-                        style: GoogleFonts.poppins(
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.4,
-                          color: info.textColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Shimmer sweep pill
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        gradient: LinearGradient(
-                          begin: Alignment(-2.5 + (shimmerPos * 4.5), -1.0),
-                          end: Alignment(-1.5 + (shimmerPos * 4.5), 1.0),
-                          colors: [
-                            Colors.transparent,
-                            Colors.white.withValues(alpha: 0.0),
-                            Colors.white.withValues(alpha: 0.32),
-                            Colors.white.withValues(alpha: 0.0),
-                            Colors.transparent,
-                          ],
-                          stops: const [0.0, 0.35, 0.5, 0.65, 1.0],
-                        ),
-                      ),
-                    ),
-                  ),
+          // Versione Pill Compatta 3D Acid Night (per liste amici, store e classifiche)
+          return Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(9),
+              boxShadow: [
+                BoxShadow(
+                  color: info.shadowColor.withValues(alpha: 0.20 + (pulse * 0.25)),
+                  blurRadius: 5 + (pulse * 4),
+                  spreadRadius: pulse * 0.8,
+                  offset: const Offset(0, 1),
                 ),
               ],
             ),
-          ),
-        );
-      },
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Stack(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: info.gradientColors,
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(
+                        color: Color.lerp(info.borderColor, Colors.white, pulse * 0.3) ?? info.borderColor,
+                        width: 1.1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Transform.scale(
+                          scale: 1.0 + (pulse * 0.08),
+                          child: Acid3dIcon(info.iconAsset, size: 13.5),
+                        ),
+                        const SizedBox(width: 4.5),
+                        Text(
+                          info.title,
+                          style: GoogleFonts.poppins(
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.4,
+                            color: info.textColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(9),
+                          gradient: LinearGradient(
+                            begin: Alignment(-2.5 + (shimmerPos * 4.5), -1.0),
+                            end: Alignment(-1.5 + (shimmerPos * 4.5), 1.0),
+                            colors: [
+                              Colors.transparent,
+                              Colors.white.withValues(alpha: 0.0),
+                              Colors.white.withValues(alpha: 0.32),
+                              Colors.white.withValues(alpha: 0.0),
+                              Colors.transparent,
+                            ],
+                            stops: const [0.0, 0.35, 0.5, 0.65, 1.0],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

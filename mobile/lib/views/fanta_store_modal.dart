@@ -4,8 +4,8 @@ import '../models/fanta_store_catalog.dart';
 import '../models/utente.dart';
 import '../services/admob_service.dart';
 import '../services/api_service.dart';
+import '../widgets/acid_night_icons.dart';
 import '../widgets/app_toast.dart';
-import '../widgets/avatar_helper.dart';
 import '../widgets/fanta_store_widgets.dart';
 import '../widgets/no_ads_vip_modal.dart';
 import 'fanta_spicci_shop_modal.dart';
@@ -85,7 +85,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     if (u.rewardedAdsToday >= 5) {
       AppToast.showInfo(
         context,
-        'Limite giornaliero raggiunto 🎬',
+        'Limite giornaliero raggiunto',
         'Hai già ottenuto tutti i 50 FantaSpicci video di oggi (5/5). Torna domani!',
       );
       return;
@@ -114,7 +114,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     if (res.success) {
       AppToast.showSuccess(
         context,
-        '🪙 +${res.deltaFantaSpicci} FantaSpicci!',
+        '+${res.deltaFantaSpicci} FantaSpicci accreditati!',
         res.remainingToday > 0
             ? 'Accreditati nel tuo portafoglio! Ti restano ${res.remainingToday} video oggi.'
             : 'Hai completato tutti i 5 bonus video di oggi (+50 FantaSpicci)!',
@@ -133,7 +133,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     if (!testerActive && u.livello < item.livelloRichiesto) {
       AppToast.showInfo(
         context,
-        '🔒 Oggetto Bloccato (Livello ${item.livelloRichiesto})',
+        'Oggetto Bloccato (Livello ${item.livelloRichiesto})',
         'Si sblocca al Livello ${item.livelloRichiesto}! Gioca eventi e vota regole con gli amici per salire di livello.',
         const Duration(seconds: 4),
       );
@@ -144,9 +144,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
       final mancanti = item.prezzo - u.fantaSpicci;
       AppToast.showWarning(
         context,
-        'FantaSpicci insufficienti 🪙',
+        'FantaSpicci insufficienti',
         testerActive
-            ? 'Ti mancano $mancanti FantaSpicci di test! Usa il tasto "🪙 +500 FS" nel pannello Tester qui sopra.'
+            ? 'Ti mancano $mancanti FantaSpicci di test! Usa il tasto "+500 FS" nel pannello Tester qui sopra.'
             : 'Ti mancano $mancanti FantaSpicci! Guarda uno spot video qui sopra o conquista il podio negli eventi.',
         const Duration(seconds: 4),
       );
@@ -162,11 +162,11 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         backgroundColor: const Color(0xFF1B1433),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: item.primaryColor.withValues(alpha: 0.7), width: 1.5),
+          side: BorderSide(color: item.primaryColor.withValues(alpha: 0.75), width: 1.5),
         ),
         title: Row(
           children: [
-            const CenteredEmoji('🏪', fontSize: 22),
+            const FantaNegozioIcon(size: 27),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -184,22 +184,26 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+              padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF100B20),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF160F2E), Color(0xFF100B20)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: const Color(0xFF493B73)),
               ),
               child: Column(
                 children: [
-                  FantaStoreItemVisualPreview(item: item, size: 58),
-                  const SizedBox(height: 10),
+                  FantaStoreItemVisualPreview(item: item, size: 60),
+                  const SizedBox(height: 11),
                   Text(
                     item.nome,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w800,
                       fontSize: 15,
                     ),
                   ),
@@ -217,28 +221,42 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('Prezzo:', style: GoogleFonts.inter(color: const Color(0xFFD8D2EE), fontSize: 13)),
-                Text(
-                  '🪙 ${item.prezzo} FantaSpicci',
-                  style: GoogleFonts.poppins(
-                    color: const Color(0xFFCEFF32),
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13.5,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const FantaCoinIcon(size: 17),
+                    const SizedBox(width: 5),
+                    Text(
+                      '${item.prezzo} FantaSpicci',
+                      style: GoogleFonts.poppins(
+                        color: const Color(0xFFCEFF32),
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('Saldo dopo l\'acquisto:', style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12)),
-                Text(
-                  '🪙 $saldoDopo FS',
-                  style: GoogleFonts.poppins(
-                    color: const Color(0xFF35E08A),
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12.5,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const FantaCoinIcon(size: 15),
+                    const SizedBox(width: 4),
+                    Text(
+                      '$saldoDopo FS',
+                      style: GoogleFonts.poppins(
+                        color: const Color(0xFF35E08A),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -247,17 +265,28 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFB547).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(11),
                 border: Border.all(color: const Color(0xFFFFB547).withValues(alpha: 0.4)),
               ),
-              child: Text(
-                '⚠️ L\'acquisto è definitivo e non può essere annullato. Dopo la conferma troverai "${item.nome}" nel tuo Armadietto per indossarlo quando vuoi!',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
-                  color: const Color(0xFFE5FF8A),
-                  fontSize: 11.5,
-                  height: 1.35,
-                ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 1),
+                    child: Icon(Icons.info_outline_rounded, color: Color(0xFFFFB547), size: 17),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'L\'acquisto è definitivo e non può essere annullato. Dopo la conferma troverai "${item.nome}" nel tuo Armadietto per indossarlo quando vuoi!',
+                      style: GoogleFonts.inter(
+                        color: const Color(0xFFE5FF8A),
+                        fontSize: 11.3,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -298,8 +327,8 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
       widget.onProfileUpdated?.call();
       AppToast.showSuccess(
         context,
-        'Acquisto Completato! 🎉',
-        'Puoi vedere e indossare "${item.nome}" e tutti i tuoi oggetti nella voce "🎒 Armadietto"!',
+        'Acquisto Completato!',
+        'Puoi vedere e indossare "${item.nome}" e tutti i tuoi oggetti nella voce "Il Mio Armadietto"!',
         const Duration(seconds: 4),
       );
     } catch (e) {
@@ -330,7 +359,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
       widget.onProfileUpdated?.call();
       AppToast.showSuccess(
         context,
-        rimuovi ? 'Oggetto Rimosso' : 'Look Aggiornato! ✨',
+        rimuovi ? 'Oggetto Rimosso' : 'Look Aggiornato!',
         rimuovi
             ? 'Hai tolto "${item.nome}".'
             : 'Ora indossi "${item.nome}" — tutti i giocatori lo vedranno!',
@@ -380,7 +409,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
       widget.onProfileUpdated?.call();
       AppToast.showSuccess(
         context,
-        attivo ? '🧪 Modalità Tester ATTIVA' : '🧪 Modalità Tester SPENTA',
+        attivo ? 'Modalità Tester ATTIVA' : 'Modalità Tester SPENTA',
         attivo
             ? 'Ora puoi sbloccare tutto o ricaricare FantaSpicci di test mantenendo visibili i prezzi reali!'
             : 'Ripristinati il tuo saldo FantaSpicci reale (più eventuale bonus VIP attivo) e il tuo inventario reale.',
@@ -405,7 +434,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         _previewItemId = null;
       });
       widget.onProfileUpdated?.call();
-      AppToast.showSuccess(context, '🧪 Tester Negozio', msgSuccesso);
+      AppToast.showSuccess(context, 'Tester Negozio', msgSuccesso);
     } catch (e) {
       if (mounted) {
         AppToast.showError(context, 'Errore Tester', e.toString().replaceAll('Exception: ', ''));
@@ -532,15 +561,16 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF1B1433), Color(0xFF100B20)],
+                colors: [Color(0xFF211740), Color(0xFF120C24)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: previewItem != null
-                    ? const Color(0xFFCEFF32).withValues(alpha: 0.7)
+                    ? const Color(0xFFCEFF32).withValues(alpha: 0.78)
                     : const Color(0xFF493B73),
+                width: previewItem != null ? 1.5 : 1.1,
               ),
             ),
             child: Row(
@@ -579,12 +609,14 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                         ),
                       ],
                       if (previewItem != null) ...[
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 6),
                         Row(
                           children: [
+                            const Icon(Icons.visibility_rounded, size: 13.5, color: Color(0xFFCEFF32)),
+                            const SizedBox(width: 5),
                             Flexible(
                               child: Text(
-                                '👁️ Prova: ${previewItem.nome}',
+                                'Prova: ${previewItem.nome}',
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.inter(
                                   fontSize: 11,
@@ -679,15 +711,18 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                       runSpacing: 4,
                       children: [
                         _buildTesterChip(
-                          label: '🔓 Sblocca Tutto',
+                          leading: const Icon(Icons.lock_open_rounded, size: 13, color: Color(0xFF100B20)),
+                          label: 'Sblocca Tutto',
                           color: const Color(0xFF35E08A),
+                          textDark: true,
                           onTap: () => _eseguiComandoTester(
                             'sblocca_tutto',
                             'Tutti gli oggetti di test sono ora disponibili nel tuo Armadietto!',
                           ),
                         ),
                         _buildTesterChip(
-                          label: '🪙 +500 FS',
+                          leading: const FantaCoinIcon(size: 14),
+                          label: '+500 FS',
                           color: const Color(0xFFCEFF32),
                           textDark: true,
                           onTap: () => _eseguiComandoTester(
@@ -696,8 +731,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                           ),
                         ),
                         _buildTesterChip(
-                          label: '🔄 Reset Test',
-                          color: const Color(0xFF8177A8),
+                          leading: const Icon(Icons.refresh_rounded, size: 13, color: Colors.white),
+                          label: 'Reset Test',
+                          color: const Color(0xFF5D4E89),
                           onTap: () => _eseguiComandoTester(
                             'reset_tester',
                             'Inventario di test azzerato e saldo test riportato a 500 FS.',
@@ -710,7 +746,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               ),
             ),
 
-          // FILTRI CATEGORIA (ACCESSORI | CORNICI | TARGHETTE)
+          // FILTRI CATEGORIA 3D ACID NIGHT (ACCESSORI | CORNICI | TARGHETTE)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
             child: Row(
@@ -718,21 +754,24 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 Expanded(
                   child: _buildCategoryChip(
                     cat: FantaStoreCategory.accessorio,
-                    label: '🎩 Accessori',
+                    icon: const Acid3dIcon(AcidNightAssets.vipCorona, size: 16),
+                    label: 'Accessori',
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildCategoryChip(
                     cat: FantaStoreCategory.cornice,
-                    label: '⭕ Cornici',
+                    icon: const FantaFrameCategoryMiniIcon(size: 15),
+                    label: 'Cornici',
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildCategoryChip(
                     cat: FantaStoreCategory.targhetta,
-                    label: '🏷️ Targhette',
+                    icon: const Acid3dIcon(AcidNightAssets.medagliaBadge, size: 16),
+                    label: 'Targhette',
                   ),
                 ),
               ],
@@ -771,6 +810,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
   }
 
   Widget _buildTesterChip({
+    required Widget leading,
     required String label,
     required Color color,
     required VoidCallback onTap,
@@ -785,41 +825,76 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           color: color,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Text(
-          label,
-          style: GoogleFonts.poppins(
-            fontSize: 10.5,
-            fontWeight: FontWeight.w800,
-            color: textDark ? const Color(0xFF100B20) : Colors.white,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            leading,
+            const SizedBox(width: 4.5),
+            Text(
+              label,
+              style: GoogleFonts.poppins(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+                color: textDark ? const Color(0xFF100B20) : Colors.white,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildCategoryChip({required FantaStoreCategory cat, required String label}) {
+  Widget _buildCategoryChip({
+    required FantaStoreCategory cat,
+    required Widget icon,
+    required String label,
+  }) {
     final bool selected = _selectedCategory == cat;
     return GestureDetector(
       onTap: () => setState(() => _selectedCategory = cat),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 8.5, horizontal: 6),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF6E10F7).withValues(alpha: 0.3) : const Color(0xFF1B1433),
-          borderRadius: BorderRadius.circular(10),
+          gradient: selected
+              ? const LinearGradient(
+                  colors: [Color(0xFF6E10F7), Color(0xFF3A087F)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          color: selected ? null : const Color(0xFF1B1433),
+          borderRadius: BorderRadius.circular(11),
           border: Border.all(
-            color: selected ? const Color(0xFFB99AFF) : const Color(0xFF493B73),
+            color: selected ? const Color(0xFFCEFF32) : const Color(0xFF493B73),
             width: selected ? 1.4 : 1.0,
           ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF6E10F7).withValues(alpha: 0.35),
+                    blurRadius: 8,
+                  ),
+                ]
+              : null,
         ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.poppins(
-            fontSize: 11.5,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-            color: selected ? Colors.white : const Color(0xFFAAA1C7),
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            icon,
+            const SizedBox(width: 5.5),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 11.5,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  color: selected ? Colors.white : const Color(0xFFAAA1C7),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -833,7 +908,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         gradient: LinearGradient(
           colors: [
             const Color(0xFF1B1433),
-            const Color(0xFF6E10F7).withValues(alpha: 0.22),
+            const Color(0xFF6E10F7).withValues(alpha: 0.24),
           ],
         ),
         borderRadius: BorderRadius.circular(16),
@@ -856,12 +931,27 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                   ),
                 ),
               ),
-              Text(
-                'Podio: 🥇+25 • 🥈+15 • 🥉+10',
-                style: GoogleFonts.inter(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFFCEFF32),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF100B20),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFF493B73)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Acid3dIcon(AcidNightAssets.trofeoVittoria, size: 13.5),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Podio: 1°+25 • 2°+15 • 3°+10',
+                      style: GoogleFonts.inter(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFFCEFF32),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -879,14 +969,11 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               if (mounted) setState(() {});
             },
             icon: u.dailyFreeFsClaimedToday
-                ? const FantaCoinIcon(size: 18)
-                : const Text(
-                    '🎁',
-                    style: TextStyle(fontSize: 16),
-                  ),
+                ? const FantaCoinIcon(size: 19)
+                : const Acid3dIcon(AcidNightAssets.regaloDaily, size: 20),
             label: Text(
               u.dailyFreeFsClaimedToday
-                  ? 'SHOP FANTASPICCI (+20 FS Riscattati Oggi ✅)'
+                  ? 'SHOP FANTASPICCI (+20 FS Riscattati Oggi)'
                   : 'RISCATTA GRATIS +20 FS & SHOP FANTASPICCI',
               style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 11.5),
             ),
@@ -894,7 +981,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               backgroundColor: u.dailyFreeFsClaimedToday
                   ? const Color(0xFF100B20)
                   : const Color(0xFF35E08A),
-              foregroundColor: Colors.white,
+              foregroundColor: u.dailyFreeFsClaimedToday
+                  ? Colors.white
+                  : const Color(0xFF100B20),
               side: BorderSide(
                 color: u.dailyFreeFsClaimedToday
                     ? const Color(0xFFCEFF32).withValues(alpha: 0.65)
@@ -913,7 +1002,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF100B20)),
                   )
-                : Text(videoDone ? '✅' : '🎬', style: const TextStyle(fontSize: 16)),
+                : (videoDone
+                    ? const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF35E08A))
+                    : const Acid3dIcon(AcidNightAssets.ciakVideo, size: 20)),
             label: Text(
               videoDone
                   ? 'Tutti i 5 video di oggi completati (+50 FS)'
@@ -940,15 +1031,15 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             },
             borderRadius: BorderRadius.circular(10),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8.5),
               decoration: BoxDecoration(
                 color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.4)),
+                border: Border.all(color: const Color(0xFFFFD54F).withValues(alpha: 0.45)),
               ),
               child: Row(
                 children: [
-                  const CenteredEmoji('👑', fontSize: 15),
+                  const Acid3dIcon(AcidNightAssets.vipCorona, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -977,11 +1068,13 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     final cor = u.corniceEquipaggiata.isNotEmpty ? FantaStoreCatalog.byId[u.corniceEquipaggiata] : null;
     final tag = u.targhettaEquipaggiata.isNotEmpty ? FantaStoreCatalog.byId[u.targhettaEquipaggiata] : null;
 
-    Widget buildSlotRow(String slotTitle, FantaStoreItem? item, String wire) {
+    Widget buildSlotRow(Widget icon, String slotTitle, FantaStoreItem? item, String wire) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(vertical: 3.5),
         child: Row(
           children: [
+            icon,
+            const SizedBox(width: 7),
             Text(
               '$slotTitle: ',
               style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFFAAA1C7)),
@@ -1037,10 +1130,25 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               color: const Color(0xFFCEFF32),
             ),
           ),
-          const SizedBox(height: 4),
-          buildSlotRow('🎩 Accessorio', acc, 'accessorio'),
-          buildSlotRow('⭕ Cornice', cor, 'cornice'),
-          buildSlotRow('🏷️ Targhetta', tag, 'targhetta'),
+          const SizedBox(height: 5),
+          buildSlotRow(
+            const Acid3dIcon(AcidNightAssets.vipCorona, size: 15),
+            'Accessorio',
+            acc,
+            'accessorio',
+          ),
+          buildSlotRow(
+            const FantaFrameCategoryMiniIcon(size: 14),
+            'Cornice',
+            cor,
+            'cornice',
+          ),
+          buildSlotRow(
+            const Acid3dIcon(AcidNightAssets.medagliaBadge, size: 15),
+            'Targhetta',
+            tag,
+            'targhetta',
+          ),
         ],
       ),
     );
@@ -1122,31 +1230,52 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1B1433),
-          borderRadius: BorderRadius.circular(16),
+          gradient: const LinearGradient(
+            colors: [Color(0xFF21183E), Color(0xFF16102B)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(17),
           border: Border.all(
             color: (!_isNegozio && equipaggiato)
                 ? const Color(0xFF35E08A)
                 : (isPreviewing
                     ? const Color(0xFFCEFF32)
-                    : item.primaryColor.withValues(alpha: 0.35)),
-            width: ((!_isNegozio && equipaggiato) || isPreviewing) ? 1.6 : 1.0,
+                    : item.primaryColor.withValues(alpha: 0.40)),
+            width: ((!_isNegozio && equipaggiato) || isPreviewing) ? 1.6 : 1.1,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF080512).withValues(alpha: 0.45),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: Row(
           children: [
             Container(
               width: 68,
-              height: 62,
+              height: 64,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: const Color(0xFF100B20),
+                gradient: RadialGradient(
+                  colors: [
+                    item.primaryColor.withValues(alpha: 0.18),
+                    const Color(0xFF100B20),
+                  ],
+                  radius: 0.9,
+                ),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF493B73)),
+                border: Border.all(
+                  color: item.primaryColor.withValues(alpha: 0.45),
+                ),
               ),
-              child: item.categoria == FantaStoreCategory.targhetta
-                  ? CenteredEmoji(item.emojiPreview, fontSize: 26)
-                  : FantaStoreItemVisualPreview(item: item, size: 46),
+              child: FantaStoreItemVisualPreview(
+                item: item,
+                size: 46,
+                compactTarghettaEmblem: true,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1167,26 +1296,37 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2),
                         decoration: BoxDecoration(
                           color: item.rarColor.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: item.rarColor.withValues(alpha: 0.55)),
                         ),
-                        child: Text(
-                          item.founderOnly
-                              ? '👑 FONDATORE'
-                              : (item.vipOnly ? '⭐ VIP' : 'Liv. ${item.livelloRichiesto} • ${item.rarLabel}'),
-                          style: GoogleFonts.poppins(
-                            fontSize: 9.2,
-                            fontWeight: FontWeight.w700,
-                            color: item.rarColor,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (item.founderOnly || item.vipOnly) ...[
+                              const Acid3dIcon(AcidNightAssets.vipCorona, size: 11),
+                              const SizedBox(width: 3.5),
+                            ],
+                            Text(
+                              item.founderOnly
+                                  ? 'FONDATORE'
+                                  : (item.vipOnly
+                                      ? 'VIP'
+                                      : 'Liv. ${item.livelloRichiesto} • ${item.rarLabel}'),
+                              style: GoogleFonts.poppins(
+                                fontSize: 9.2,
+                                fontWeight: FontWeight.w700,
+                                color: item.rarColor,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 3.5),
                   Text(
                     item.descrizione,
                     style: GoogleFonts.inter(
@@ -1215,7 +1355,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     );
   }
 
-  /// Pulsante azione nel NEGOZIO: mostra SEMPRE il prezzo reale in FantaSpicci!
+  /// Pulsante azione nel NEGOZIO: mostra SEMPRE il prezzo reale con l'icona 3D FantaSpicci!
   Widget _buildNegozioActionButton({
     required FantaStoreItem item,
     required bool posseduto,
@@ -1223,31 +1363,46 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
   }) {
     if (posseduto) {
       return Container(
-        constraints: const BoxConstraints(minWidth: 86),
+        constraints: const BoxConstraints(minWidth: 88),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
         decoration: BoxDecoration(
-          color: const Color(0xFF064532).withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFF35E08A).withValues(alpha: 0.7)),
+          color: const Color(0xFF064532).withValues(alpha: 0.38),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFF35E08A).withValues(alpha: 0.72)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '✅ Sbloccato',
-              style: GoogleFonts.poppins(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF6AF0AA),
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.check_circle_rounded, size: 12, color: Color(0xFF6AF0AA)),
+                const SizedBox(width: 3.5),
+                Text(
+                  'Sbloccato',
+                  style: GoogleFonts.poppins(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF6AF0AA),
+                  ),
+                ),
+              ],
             ),
-            Text(
-              '🪙 ${item.prezzo} FS',
-              style: GoogleFonts.poppins(
-                fontSize: 9.8,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFFAAA1C7),
-              ),
+            const SizedBox(height: 2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const FantaCoinIcon(size: 12),
+                const SizedBox(width: 3.5),
+                Text(
+                  '${item.prezzo} FS',
+                  style: GoogleFonts.poppins(
+                    fontSize: 9.8,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFFAAA1C7),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -1261,27 +1416,42 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           side: const BorderSide(color: Color(0xFF5D4E89)),
           backgroundColor: const Color(0xFF100B20),
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-          minimumSize: const Size(86, 38),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+          minimumSize: const Size(88, 40),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              '🔒 Liv. ${item.livelloRichiesto}',
-              style: GoogleFonts.poppins(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFFAAA1C7),
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.lock_rounded, size: 11.5, color: Color(0xFFAAA1C7)),
+                const SizedBox(width: 3.5),
+                Text(
+                  'Liv. ${item.livelloRichiesto}',
+                  style: GoogleFonts.poppins(
+                    fontSize: 10.2,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFFAAA1C7),
+                  ),
+                ),
+              ],
             ),
-            Text(
-              '🪙 ${item.prezzo}',
-              style: GoogleFonts.poppins(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFFCEFF32),
-              ),
+            const SizedBox(height: 2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const FantaCoinIcon(size: 13),
+                const SizedBox(width: 3.5),
+                Text(
+                  '${item.prezzo}',
+                  style: GoogleFonts.poppins(
+                    fontSize: 10.8,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFFCEFF32),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -1294,8 +1464,8 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         backgroundColor: const Color(0xFFCEFF32),
         foregroundColor: const Color(0xFF100B20),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-        minimumSize: const Size(86, 38),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+        minimumSize: const Size(88, 40),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1304,9 +1474,17 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             'COMPRA',
             style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w900),
           ),
-          Text(
-            '🪙 ${item.prezzo}',
-            style: GoogleFonts.poppins(fontSize: 11.2, fontWeight: FontWeight.w800),
+          const SizedBox(height: 1),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const FantaCoinIcon(size: 14),
+              const SizedBox(width: 4),
+              Text(
+                '${item.prezzo}',
+                style: GoogleFonts.poppins(fontSize: 11.4, fontWeight: FontWeight.w800),
+              ),
+            ],
           ),
         ],
       ),
@@ -1322,11 +1500,11 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
       onPressed: _isBusy ? null : () => _equipaggiaORimuovi(item, rimuovi: equipaggiato),
       style: ElevatedButton.styleFrom(
         backgroundColor: equipaggiato ? const Color(0xFF064532) : const Color(0xFF35E08A),
-        foregroundColor: Colors.white,
+        foregroundColor: equipaggiato ? Colors.white : const Color(0xFF100B20),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        minimumSize: const Size(86, 36),
+        minimumSize: const Size(88, 38),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(11),
+          borderRadius: BorderRadius.circular(12),
           side: equipaggiato
               ? const BorderSide(color: Color(0xFF6AF0AA))
               : BorderSide.none,

@@ -8,7 +8,6 @@ import '../services/api_service.dart';
 import '../services/subscription_service.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/acid_night_icons.dart';
-import '../widgets/avatar_helper.dart';
 import '../widgets/fanta_store_widgets.dart';
 
 class FantaSpicciShopModal extends StatefulWidget {
@@ -326,7 +325,11 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                               ),
                             ),
                             child: dailyClaimed
-                                ? const CenteredEmoji('✅', fontSize: 20)
+                                ? const Icon(
+                                    Icons.check_circle_rounded,
+                                    color: Color(0xFF35E08A),
+                                    size: 26,
+                                  )
                                 : const Acid3dIcon(AcidNightAssets.regaloDaily, size: 32),
                           ),
                           const SizedBox(width: 12),
@@ -599,29 +602,50 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: accent.withValues(alpha: 0.5)),
                   ),
-                  child: Text(
-                    pack.badgeLabel,
-                    style: GoogleFonts.poppins(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      color: accent,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isLegendary) ...[
+                        const Acid3dIcon(AcidNightAssets.vipCorona, size: 11.5),
+                        const SizedBox(width: 4),
+                      ] else if (isPopular) ...[
+                        Icon(Icons.bolt_rounded, size: 12, color: accent),
+                        const SizedBox(width: 3),
+                      ],
+                      Text(
+                        pack.badgeLabel,
+                        style: GoogleFonts.poppins(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          color: accent,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${_formatNumber(pack.fantaSpicci)} FantaSpicci',
-                  style: GoogleFonts.poppins(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
+                const SizedBox(height: 5),
+                Row(
+                  children: [
+                    const FantaCoinIcon(size: 17),
+                    const SizedBox(width: 5.5),
+                    Flexible(
+                      child: Text(
+                        '${_formatNumber(pack.fantaSpicci)} FantaSpicci',
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
