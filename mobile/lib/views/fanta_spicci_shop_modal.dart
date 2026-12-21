@@ -381,14 +381,26 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                                 dailyClaimed ? Icons.schedule_rounded : Icons.redeem_rounded,
                                 size: 19,
                               ),
-                        label: Text(
-                          dailyClaimed
-                              ? 'GIÀ RISCATTATO OGGI • TORNA A MEZZANOTTE'
-                              : 'RISCATTA GRATIS +20 FANTASPICCI 🪙',
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                          ),
+                        label: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                dailyClaimed
+                                    ? 'GIÀ RISCATTATO OGGI • TORNA A MEZZANOTTE'
+                                    : 'RISCATTA GRATIS +20 FANTASPICCI',
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            if (!dailyClaimed) ...[
+                              const SizedBox(width: 6),
+                              const FantaCoinIcon(size: 16),
+                            ],
+                          ],
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFCEFF32),

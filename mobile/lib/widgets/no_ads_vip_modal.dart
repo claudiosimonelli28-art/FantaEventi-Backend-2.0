@@ -4,6 +4,7 @@ import '../models/fanta_store_catalog.dart';
 import '../services/api_service.dart';
 import '../services/subscription_service.dart';
 import 'app_toast.dart';
+import 'fanta_store_widgets.dart';
 
 class NoAdsVipModal extends StatefulWidget {
   const NoAdsVipModal({super.key});
@@ -166,6 +167,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                     '🪙',
                     '+250 FantaSpicci Ogni Mese + Set VIP',
                     'Ricevi subito 250 FantaSpicci ad ogni rinnovo mensile più la Cornice VIP Gold e la Targhetta VIP Club nel FantaStore!',
+                    customLeading: const FantaCoinIcon(size: 22),
                   ),
                 ],
               ),
@@ -320,11 +322,16 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
     );
   }
 
-  Widget _buildBenefitRow(String emoji, String title, String subtitle) {
+  Widget _buildBenefitRow(
+    String emoji,
+    String title,
+    String subtitle, {
+    Widget? customLeading,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(emoji, style: const TextStyle(fontSize: 20)),
+        customLeading ?? Text(emoji, style: const TextStyle(fontSize: 20)),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

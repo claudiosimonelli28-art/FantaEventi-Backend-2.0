@@ -957,6 +957,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                             _buildLeftStoreSpeedDialItem(
                               label: 'Negozio',
                               emoji: '🏪',
+                              customAssetPath: 'assets/fantaspicci/negozio.png',
                               color: const Color(0xFFCEFF32),
                               darkCircleContent: true,
                               onTap: () async {
@@ -975,6 +976,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                             _buildLeftStoreSpeedDialItem(
                               label: 'Armadietto',
                               emoji: '🎒',
+                              customAssetPath: 'assets/fantaspicci/armadietto.png',
                               color: const Color(0xFF6E10F7),
                               onTap: () async {
                                 _closeStoreFabMenu();
@@ -1456,12 +1458,16 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 ],
               ),
               child: customAssetPath != null
-                  ? Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Image.asset(
-                        customAssetPath,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
+                  ? Center(
+                      child: SizedBox(
+                        width: 31,
+                        height: 31,
+                        child: Image.asset(
+                          customAssetPath,
+                          fit: BoxFit.contain,
+                          alignment: Alignment.center,
+                          filterQuality: FilterQuality.high,
+                        ),
                       ),
                     )
                   : CenteredEmoji(emoji, fontSize: 22),

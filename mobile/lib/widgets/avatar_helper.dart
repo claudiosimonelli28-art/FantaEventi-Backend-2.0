@@ -19,27 +19,23 @@ class CenteredEmoji extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isIOS = defaultTargetPlatform == TargetPlatform.iOS;
-    final double dxOffset = isIOS ? (fontSize * 0.12) : 0.0;
 
     return Center(
       widthFactor: 1.0,
       heightFactor: 1.0,
-      child: Transform.translate(
-        offset: Offset(dxOffset, 0.0),
-        child: Text(
-          emoji,
-          textAlign: TextAlign.center,
-          strutStyle: StrutStyle(
-            fontSize: fontSize,
-            height: 1.0,
-            forceStrutHeight: true,
-          ),
-          style: TextStyle(
-            fontSize: fontSize,
-            fontFamily: isIOS ? 'Apple Color Emoji' : null,
-            height: 1.0,
-            letterSpacing: 0,
-          ),
+      child: Text(
+        emoji,
+        textAlign: TextAlign.center,
+        strutStyle: StrutStyle(
+          fontSize: fontSize,
+          height: 1.0,
+          forceStrutHeight: true,
+        ),
+        style: TextStyle(
+          fontSize: fontSize,
+          fontFamily: isIOS ? 'Apple Color Emoji' : null,
+          height: 1.0,
+          letterSpacing: 0,
         ),
       ),
     );

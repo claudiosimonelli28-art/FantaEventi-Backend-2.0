@@ -23,6 +23,51 @@ class FantaCoinIcon extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
+      alignment: Alignment.center,
+      filterQuality: FilterQuality.high,
+    );
+  }
+}
+
+/// Icona 3D ufficiale del Negozio FantaEventi (stile Acid Night)
+class FantaNegozioIcon extends StatelessWidget {
+  final double size;
+
+  const FantaNegozioIcon({
+    super.key,
+    this.size = 24,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      'assets/fantaspicci/negozio.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      alignment: Alignment.center,
+      filterQuality: FilterQuality.high,
+    );
+  }
+}
+
+/// Icona 3D ufficiale dell'Armadietto FantaEventi (stile Acid Night)
+class FantaArmadiettoIcon extends StatelessWidget {
+  final double size;
+
+  const FantaArmadiettoIcon({
+    super.key,
+    this.size = 24,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      'assets/fantaspicci/armadietto.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      alignment: Alignment.center,
       filterQuality: FilterQuality.high,
     );
   }

@@ -467,9 +467,13 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 Expanded(
                   child: Row(
                     children: [
+                      _isNegozio
+                          ? const FantaNegozioIcon(size: 27)
+                          : const FantaArmadiettoIcon(size: 27),
+                      const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          _isNegozio ? '🏪 Negozio' : '🎒 Il Mio Armadietto',
+                          _isNegozio ? 'Negozio' : 'Il Mio Armadietto',
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.poppins(
                             fontSize: 18,
@@ -874,14 +878,16 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               );
               if (mounted) setState(() {});
             },
-            icon: Text(
-              u.dailyFreeFsClaimedToday ? '🪙' : '🎁',
-              style: const TextStyle(fontSize: 16),
-            ),
+            icon: u.dailyFreeFsClaimedToday
+                ? const FantaCoinIcon(size: 18)
+                : const Text(
+                    '🎁',
+                    style: TextStyle(fontSize: 16),
+                  ),
             label: Text(
               u.dailyFreeFsClaimedToday
                   ? 'SHOP FANTASPICCI (+20 FS Riscattati Oggi ✅)'
-                  : 'RISCATTA GRATIS +20 FS & SHOP FANTASPICCI 🪙',
+                  : 'RISCATTA GRATIS +20 FS & SHOP FANTASPICCI',
               style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 11.5),
             ),
             style: ElevatedButton.styleFrom(
@@ -1051,7 +1057,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
       ),
       child: Column(
         children: [
-          const CenteredEmoji('🎒', fontSize: 38),
+          const FantaArmadiettoIcon(size: 56),
           const SizedBox(height: 10),
           Text(
             'Nessun oggetto in questa categoria',
@@ -1063,7 +1069,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Non hai ancora sbloccato oggetti qui. Apri il "🏪 Negozio" per acquistarli con i tuoi FantaSpicci!',
+            'Non hai ancora sbloccato oggetti qui. Apri il "Negozio" per acquistarli con i tuoi FantaSpicci!',
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFFAAA1C7)),
           ),
@@ -1083,7 +1089,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 }
               });
             },
-            icon: const Icon(Icons.storefront_rounded, size: 18),
+            icon: const FantaNegozioIcon(size: 20),
             label: Text(
               'APRI IL NEGOZIO',
               style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12.5),

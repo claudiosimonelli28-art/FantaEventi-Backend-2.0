@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/api_service.dart';
+import 'fanta_store_widgets.dart';
 
 class GuidaRegolamentoModal extends StatefulWidget {
   final bool isFirstAccess;
@@ -460,30 +461,34 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
   Widget _buildSlide6() {
     return _buildSlideContainer(
       icon: '🪙',
+      customIcon: const FantaCoinIcon(size: 30),
       badge: 'STILE & PERSONALIZZAZIONE',
       title: 'FantaSpicci & FantaStore',
       subtitle: 'Come personalizzare il tuo profilo e sfoggiarlo in classifica',
       items: [
         _buildInfoItem(
           icon: '🪙',
+          customIcon: const FantaCoinIcon(size: 24),
           title: 'Come si ottengono i FantaSpicci?',
           description:
               '• 🎁 Regalo Giornaliero: Riscatta gratis +20 FantaSpicci ogni giorno allo scattare della mezzanotte nello Shop FantaSpicci!\n'
-              '• 🔄 Conversione Punti Fanta: Nel tuo Profilo tocca la card "Punti Fanta 🪙" per convertirli in FantaSpicci (20 Punti Fanta = 1 FS).\n'
+              '• 🔄 Conversione Punti Fanta: Nel tuo Profilo tocca la card "Punti Fanta" per convertirli in FantaSpicci (20 Punti Fanta = 1 FS).\n'
               '• 🏆 Podio Eventi: +25 FS al 1°, +15 FS al 2° e +10 FS al 3° posto (eventi reali di almeno 1 ora, min. 2 partecipanti e 1 regola assegnata, max 2 podi/giorno).\n'
               '• 🎬 Spot Volontari (+10 FS, fino a 5/giorno), Pacchetti Shop FantaSpicci (da 200 a 20.000 FS) e VIP No-Ads (2,49 €/mese con +250 FS/mese)!',
         ),
         _buildInfoItem(
           icon: '🏪',
+          customIcon: const FantaNegozioIcon(size: 25),
           title: 'Negozio & Sblocco a Livelli',
           description:
-              'Tocca il pulsante lime con il Carrello in basso a sinistra nella Home e apri il "🏪 Negozio": trovi oltre 45 oggetti tra Accessori sopra la foto (corone, fiocchi, aureola, corna...), Cornici luminose e Targhette sotto il nome. Gli oggetti più rari si sbloccano salendo di Livello XP!',
+              'Tocca il pulsante lime con il Carrello in basso a sinistra nella Home e apri il "Negozio": trovi oltre 45 oggetti tra Accessori sopra la foto (corone, fiocchi, aureola, corna...), Cornici luminose e Targhette sotto il nome. Gli oggetti più rari si sbloccano salendo di Livello XP!',
         ),
         _buildInfoItem(
           icon: '🎒',
+          customIcon: const FantaArmadiettoIcon(size: 25),
           title: 'Il Mio Armadietto (Visibile a Tutti!)',
           description:
-              'Ogni acquisto confermato è definitivo e va subito nel tuo "🎒 Armadietto" (sempre dal pulsante Carrello nella Home): puoi indossare insieme 1 Accessorio + 1 Cornice + 1 sola Targhetta sotto il nickname, cambiarli o toglierli quando vuoi. Tutti vedranno il tuo look in Classifica Live, sul Podio e nella Lista Amici!',
+              'Ogni acquisto confermato è definitivo e va subito nel tuo "Armadietto" (sempre dal pulsante Carrello nella Home): puoi indossare insieme 1 Accessorio + 1 Cornice + 1 sola Targhetta sotto il nickname, cambiarli o toglierli quando vuoi. Tutti vedranno il tuo look in Classifica Live, sul Podio e nella Lista Amici!',
         ),
       ],
     );
@@ -496,6 +501,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
     required String title,
     required String subtitle,
     required List<Widget> items,
+    Widget? customIcon,
   }) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -506,7 +512,9 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                width: 54,
+                height: 54,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: const Color(0xFF100B20),
@@ -521,7 +529,9 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                     ),
                   ],
                 ),
-                child: Text(icon, style: const TextStyle(fontSize: 26)),
+                child: Center(
+                  child: customIcon ?? Text(icon, style: const TextStyle(fontSize: 26)),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -581,6 +591,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
     required String icon,
     required String title,
     required String description,
+    Widget? customIcon,
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -593,7 +604,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(icon, style: const TextStyle(fontSize: 20)),
+          customIcon ?? Text(icon, style: const TextStyle(fontSize: 20)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

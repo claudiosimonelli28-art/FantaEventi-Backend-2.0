@@ -462,7 +462,7 @@ class ContextInfoModal extends StatelessWidget {
               icon: '🪙',
               title: 'Shop FantaSpicci, Conversione Punti Fanta, Negozio & Armadietto',
               description:
-                  'Dal pulsante oro con il Carrello in basso a sinistra nella Home apri "🪙 Shop FantaSpicci", "🏪 Negozio" e "🎒 Armadietto". Nello Shop puoi riscattare gratuitamente +20 FantaSpicci ogni giorno a mezzanotte, guardare fino a 5 spot (+10 FS) o acquistare i pacchetti di FantaSpicci. Nel Profilo puoi anche toccare la card "Punti Fanta 🪙" per convertire i tuoi Punti Fanta in FantaSpicci (20 Punti Fanta = 1 FantaSpiccio, scalando i punti convertiti). Inoltre vinci FS sul podio (🥇+25, 🥈+15, 🥉+10 FS) e +250 FS/mese con il VIP No-Ads!',
+                  'Dal pulsante lime con il Carrello in basso a sinistra nella Home apri "Shop FantaSpicci", "Negozio" e "Armadietto". Nello Shop puoi riscattare gratuitamente +20 FantaSpicci ogni giorno a mezzanotte, guardare fino a 5 spot (+10 FS) o acquistare i pacchetti di FantaSpicci. Nel Profilo puoi anche toccare la card "Punti Fanta" per convertire i tuoi Punti Fanta in FantaSpicci (20 Punti Fanta = 1 FantaSpiccio, scalando i punti convertiti). Inoltre vinci FS sul podio (🥇+25, 🥈+15, 🥉+10 FS) e +250 FS/mese con il VIP No-Ads!',
             ),
             InfoSectionData(
               icon: '📜',

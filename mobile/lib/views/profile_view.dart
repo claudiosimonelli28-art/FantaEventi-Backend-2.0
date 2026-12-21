@@ -430,8 +430,8 @@ class _ProfileViewState extends State<ProfileView> {
                   Row(
                     children: [
                       Container(
-                        width: 42,
-                        height: 42,
+                        width: 44,
+                        height: 44,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: const Color(0xFFCEFF32).withValues(alpha: 0.16),
@@ -440,7 +440,9 @@ class _ProfileViewState extends State<ProfileView> {
                             color: const Color(0xFFCEFF32).withValues(alpha: 0.55),
                           ),
                         ),
-                        child: const CenteredEmoji('🪙', fontSize: 22),
+                        child: const Center(
+                          child: FantaCoinIcon(size: 26),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -516,13 +518,21 @@ class _ProfileViewState extends State<ProfileView> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
-                                '${curUser.fantaSpicci} FS 🪙',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: const Color(0xFF6AF0AA),
-                                ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${curUser.fantaSpicci} FS',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF6AF0AA),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  const FantaCoinIcon(size: 18),
+                                ],
                               ),
                             ],
                           ),
@@ -2583,13 +2593,24 @@ class _ProfileViewState extends State<ProfileView> {
                                       color: const Color(0xFFCEFF32),
                                     ),
                                   ),
-                                  Text(
-                                    'Punti Fanta 🪙',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 11,
-                                      color: const Color(0xFFCEFF32),
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          'Punti Fanta',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.inter(
+                                            fontSize: 11,
+                                            color: const Color(0xFFCEFF32),
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const FantaCoinIcon(size: 14),
+                                    ],
                                   ),
                                 ],
                               ),
