@@ -169,15 +169,15 @@ class _InteractiveSpotlightOverlayState extends State<InteractiveSpotlightOverla
                       decoration: BoxDecoration(
                         shape: isTargetRound ? BoxShape.circle : BoxShape.rectangle,
                         borderRadius: isTargetRound ? null : BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFFACC15), width: 3),
+                        border: Border.all(color: const Color(0xFFCEFF32), width: 3),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFFACC15).withValues(alpha: 0.65),
+                            color: const Color(0xFFCEFF32).withValues(alpha: 0.65),
                             blurRadius: 18,
                             spreadRadius: 3,
                           ),
                           BoxShadow(
-                            color: const Color(0xFF9333EA).withValues(alpha: 0.5),
+                            color: const Color(0xFF6E10F7).withValues(alpha: 0.5),
                             blurRadius: 26,
                             spreadRadius: 4,
                           ),
@@ -217,18 +217,18 @@ class _InteractiveSpotlightOverlayState extends State<InteractiveSpotlightOverla
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFACC15),
+                        color: const Color(0xFFCEFF32),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFFACC15).withValues(alpha: 0.7),
+                            color: const Color(0xFFCEFF32).withValues(alpha: 0.7),
                             blurRadius: 10,
                           ),
                         ],
                       ),
                       child: Icon(
                         isTargetAtBottom ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded,
-                        color: const Color(0xFF0F172A),
+                        color: const Color(0xFF100B20),
                         size: 22,
                       ),
                     ),
@@ -252,12 +252,12 @@ class _InteractiveSpotlightOverlayState extends State<InteractiveSpotlightOverla
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
+                      colors: [Color(0xFF1B1433), Color(0xFF100B20)],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.65), width: 1.5),
+                    border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.65), width: 1.5),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.7),
@@ -265,7 +265,7 @@ class _InteractiveSpotlightOverlayState extends State<InteractiveSpotlightOverla
                         spreadRadius: 2,
                       ),
                       BoxShadow(
-                        color: const Color(0xFF9333EA).withValues(alpha: 0.25),
+                        color: const Color(0xFF6E10F7).withValues(alpha: 0.25),
                         blurRadius: 18,
                       ),
                     ],
@@ -280,14 +280,14 @@ class _InteractiveSpotlightOverlayState extends State<InteractiveSpotlightOverla
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                              color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.4)),
+                              border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.4)),
                             ),
                             child: Text(
                               widget.stepTag.toUpperCase(),
                               style: GoogleFonts.poppins(
-                                color: const Color(0xFFFACC15),
+                                color: const Color(0xFFCEFF32),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 11,
                                 letterSpacing: 0.8,
@@ -298,7 +298,7 @@ class _InteractiveSpotlightOverlayState extends State<InteractiveSpotlightOverla
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF9333EA).withValues(alpha: 0.25),
+                              color: const Color(0xFF6E10F7).withValues(alpha: 0.25),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
@@ -308,7 +308,7 @@ class _InteractiveSpotlightOverlayState extends State<InteractiveSpotlightOverla
                                 Text(
                                   'Guida',
                                   style: GoogleFonts.poppins(
-                                    color: const Color(0xFFC084FC),
+                                    color: const Color(0xFFB99AFF),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11,
                                     decoration: TextDecoration.none,
@@ -334,7 +334,7 @@ class _InteractiveSpotlightOverlayState extends State<InteractiveSpotlightOverla
                       Text(
                         widget.description,
                         style: GoogleFonts.inter(
-                          color: const Color(0xFFCBD5E1),
+                          color: const Color(0xFFD8D2EE),
                           fontSize: 13,
                           height: 1.45,
                           decoration: TextDecoration.none,
@@ -346,12 +346,12 @@ class _InteractiveSpotlightOverlayState extends State<InteractiveSpotlightOverla
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.touch_app_rounded, color: Color(0xFFFACC15), size: 18),
+                              const Icon(Icons.touch_app_rounded, color: Color(0xFFCEFF32), size: 18),
                               const SizedBox(width: 6),
                               Text(
                                 'Tocca l\'icona evidenziata!',
                                 style: GoogleFonts.poppins(
-                                  color: const Color(0xFFFACC15),
+                                  color: const Color(0xFFCEFF32),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 12,
                                   decoration: TextDecoration.none,
@@ -363,7 +363,7 @@ class _InteractiveSpotlightOverlayState extends State<InteractiveSpotlightOverla
                             TextButton(
                               onPressed: widget.onSkip,
                               style: TextButton.styleFrom(
-                                foregroundColor: const Color(0xFF94A3B8),
+                                foregroundColor: const Color(0xFFAAA1C7),
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                 visualDensity: VisualDensity.compact,
                               ),
@@ -536,15 +536,15 @@ class TutorialStepBanner extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
+              colors: [Color(0xFF1B1433), Color(0xFF100B20)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.65), width: 1.5),
+            border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.65), width: 1.5),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                 blurRadius: 14,
                 spreadRadius: 2,
               ),
@@ -559,7 +559,7 @@ class TutorialStepBanner extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFACC15).withValues(alpha: 0.2),
+                      color: const Color(0xFFCEFF32).withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
@@ -567,7 +567,7 @@ class TutorialStepBanner extends StatelessWidget {
                       style: GoogleFonts.poppins(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFFFACC15),
+                        color: const Color(0xFFCEFF32),
                         decoration: TextDecoration.none,
                       ),
                     ),
@@ -580,7 +580,7 @@ class TutorialStepBanner extends StatelessWidget {
                         style: GoogleFonts.inter(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF94A3B8),
+                          color: const Color(0xFFAAA1C7),
                           decoration: TextDecoration.underline,
                         ),
                       ),
@@ -603,7 +603,7 @@ class TutorialStepBanner extends StatelessWidget {
                 style: GoogleFonts.inter(
                   fontSize: 12,
                   height: 1.4,
-                  color: const Color(0xFFCBD5E1),
+                  color: const Color(0xFFD8D2EE),
                   decoration: TextDecoration.none,
                 ),
               ),

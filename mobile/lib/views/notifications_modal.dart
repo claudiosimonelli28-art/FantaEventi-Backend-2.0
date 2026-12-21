@@ -318,11 +318,11 @@ class _NotificationsModalState extends State<NotificationsModal> {
     showDialog(
       context: context,
       builder: (dCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: const Color(0xFF1B1433),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.delete_sweep_rounded, color: Color(0xFFEF4444), size: 24),
+            const Icon(Icons.delete_sweep_rounded, color: Color(0xFFFF5C6C), size: 24),
             const SizedBox(width: 10),
             Text(
               'Elimina Selezionate',
@@ -332,16 +332,16 @@ class _NotificationsModalState extends State<NotificationsModal> {
         ),
         content: Text(
           'Vuoi eliminare definitivamente $count ${count == 1 ? "notifica selezionata" : "notifiche selezionate"}?',
-          style: GoogleFonts.inter(color: const Color(0xFFCBD5E1), fontSize: 13),
+          style: GoogleFonts.inter(color: const Color(0xFFD8D2EE), fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dCtx),
-            child: Text('Annulla', style: GoogleFonts.inter(color: const Color(0xFF94A3B8))),
+            child: Text('Annulla', style: GoogleFonts.inter(color: const Color(0xFFAAA1C7))),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: const Color(0xFFFF5C6C),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () async {
@@ -385,11 +385,11 @@ class _NotificationsModalState extends State<NotificationsModal> {
     showDialog(
       context: context,
       builder: (dCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: const Color(0xFF1B1433),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.delete_forever_rounded, color: Color(0xFFEF4444), size: 24),
+            const Icon(Icons.delete_forever_rounded, color: Color(0xFFFF5C6C), size: 24),
             const SizedBox(width: 10),
             Text(
               'Svuota $labelSezione',
@@ -399,16 +399,16 @@ class _NotificationsModalState extends State<NotificationsModal> {
         ),
         content: Text(
           'Vuoi cancellare tutte le $count notifiche della sezione "$labelSezione"? Questa azione è irreversibile.',
-          style: GoogleFonts.inter(color: const Color(0xFFCBD5E1), fontSize: 13),
+          style: GoogleFonts.inter(color: const Color(0xFFD8D2EE), fontSize: 13),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dCtx),
-            child: Text('Annulla', style: GoogleFonts.inter(color: const Color(0xFF94A3B8))),
+            child: Text('Annulla', style: GoogleFonts.inter(color: const Color(0xFFAAA1C7))),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: const Color(0xFFFF5C6C),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () async {
@@ -462,7 +462,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: const BoxDecoration(
-        color: Color(0xFF0F172A),
+        color: Color(0xFF100B20),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
@@ -475,7 +475,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFF475569),
+                color: const Color(0xFF5D4E89),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -487,9 +487,9 @@ class _NotificationsModalState extends State<NotificationsModal> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
+                color: const Color(0xFF1B1433),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.5)),
+                border: Border.all(color: const Color(0xFF8B6CFF).withValues(alpha: 0.5)),
               ),
               child: Row(
                 children: [
@@ -519,14 +519,14 @@ class _NotificationsModalState extends State<NotificationsModal> {
                       _selectedNotificationIds.containsAll(currentList.map((n) => (n['id'] ?? n['notificaId'] ?? '').toString()).where((id) => id.isNotEmpty))
                           ? Icons.select_all_rounded
                           : Icons.deselect_rounded,
-                      color: const Color(0xFFFACC15),
+                      color: const Color(0xFFCEFF32),
                       size: 22,
                     ),
                     tooltip: 'Seleziona tutte / Deseleziona',
                     onPressed: _toggleSelectAll,
                   ),
                   IconButton(
-                    icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 24),
+                    icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF5C6C), size: 24),
                     tooltip: 'Elimina selezionate',
                     onPressed: _confermaEliminazioneSelezionate,
                   ),
@@ -539,10 +539,10 @@ class _NotificationsModalState extends State<NotificationsModal> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                    color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.notifications_active, color: Color(0xFFFACC15), size: 20),
+                  child: const Icon(Icons.notifications_active, color: Color(0xFFCEFF32), size: 20),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -560,7 +560,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                       ),
                       Text(
                         'Aggiornamenti, inviti e chiamate al F.E.A.R.',
-                        style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                        style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                       ),
                     ],
                   ),
@@ -568,7 +568,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                 // Tasto Selezione Multipla
                 if (currentList.isNotEmpty)
                   IconButton(
-                    icon: const Icon(Icons.checklist_rtl_rounded, color: Color(0xFFCBD5E1), size: 22),
+                    icon: const Icon(Icons.checklist_rtl_rounded, color: Color(0xFFD8D2EE), size: 22),
                     tooltip: 'Selezione multipla (Gmail)',
                     onPressed: () {
                       setState(() {
@@ -579,14 +579,14 @@ class _NotificationsModalState extends State<NotificationsModal> {
                 // Tasto Segna tutte come lette (solo nella tab Da Leggere se ce ne sono)
                 if (_selectedTabIndex == 0 && unreadCount > 0)
                   IconButton(
-                    icon: const Icon(Icons.done_all_rounded, color: Color(0xFFFACC15), size: 22),
+                    icon: const Icon(Icons.done_all_rounded, color: Color(0xFFCEFF32), size: 22),
                     tooltip: 'Segna tutte come lette',
                     onPressed: _segnaTutteComeLette,
                   ),
                 // Tasto Cestino per svuotare l'intera sezione corrente
                 if (currentList.isNotEmpty)
                   IconButton(
-                    icon: const Icon(Icons.delete_sweep_rounded, color: Color(0xFFF87171), size: 22),
+                    icon: const Icon(Icons.delete_sweep_rounded, color: Color(0xFFFF8A96), size: 22),
                     tooltip: _selectedTabIndex == 0 ? 'Svuota non lette' : 'Svuota già lette',
                     onPressed: _confermaSvuotaSezione,
                   ),
@@ -602,9 +602,9 @@ class _NotificationsModalState extends State<NotificationsModal> {
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: const Color(0xFF1B1433),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: const Color(0xFF493B73)),
             ),
             child: Row(
               children: [
@@ -621,7 +621,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: _selectedTabIndex == 0 ? const Color(0xFF6366F1) : Colors.transparent,
+                        color: _selectedTabIndex == 0 ? const Color(0xFF8B6CFF) : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Row(
@@ -630,7 +630,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                           Icon(
                             Icons.mark_email_unread_rounded,
                             size: 15,
-                            color: _selectedTabIndex == 0 ? Colors.white : const Color(0xFF94A3B8),
+                            color: _selectedTabIndex == 0 ? Colors.white : const Color(0xFFAAA1C7),
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -638,7 +638,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                             style: GoogleFonts.poppins(
                               fontSize: 12,
                               fontWeight: _selectedTabIndex == 0 ? FontWeight.bold : FontWeight.w500,
-                              color: _selectedTabIndex == 0 ? Colors.white : const Color(0xFF94A3B8),
+                              color: _selectedTabIndex == 0 ? Colors.white : const Color(0xFFAAA1C7),
                             ),
                           ),
                           if (unreadCount > 0) ...[
@@ -646,7 +646,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                               decoration: BoxDecoration(
-                                color: _selectedTabIndex == 0 ? const Color(0xFFFACC15) : const Color(0xFF475569),
+                                color: _selectedTabIndex == 0 ? const Color(0xFFCEFF32) : const Color(0xFF5D4E89),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -654,7 +654,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                 style: GoogleFonts.poppins(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: _selectedTabIndex == 0 ? const Color(0xFF0F172A) : Colors.white,
+                                  color: _selectedTabIndex == 0 ? const Color(0xFF100B20) : Colors.white,
                                 ),
                               ),
                             ),
@@ -677,7 +677,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: _selectedTabIndex == 1 ? const Color(0xFF6366F1) : Colors.transparent,
+                        color: _selectedTabIndex == 1 ? const Color(0xFF8B6CFF) : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Row(
@@ -686,7 +686,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                           Icon(
                             Icons.drafts_rounded,
                             size: 15,
-                            color: _selectedTabIndex == 1 ? Colors.white : const Color(0xFF94A3B8),
+                            color: _selectedTabIndex == 1 ? Colors.white : const Color(0xFFAAA1C7),
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -694,7 +694,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                             style: GoogleFonts.poppins(
                               fontSize: 12,
                               fontWeight: _selectedTabIndex == 1 ? FontWeight.bold : FontWeight.w500,
-                              color: _selectedTabIndex == 1 ? Colors.white : const Color(0xFF94A3B8),
+                              color: _selectedTabIndex == 1 ? Colors.white : const Color(0xFFAAA1C7),
                             ),
                           ),
                           if (readCount > 0) ...[
@@ -702,7 +702,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF334155),
+                                color: const Color(0xFF493B73),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -710,7 +710,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                 style: GoogleFonts.poppins(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFFCBD5E1),
+                                  color: const Color(0xFFD8D2EE),
                                 ),
                               ),
                             ),
@@ -742,7 +742,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
               ? const Center(
                   child: Padding(
                     padding: EdgeInsets.all(32.0),
-                    child: CircularProgressIndicator(color: Color(0xFFFACC15)),
+                    child: CircularProgressIndicator(color: Color(0xFFCEFF32)),
                   ),
                 )
               : currentList.isEmpty
@@ -755,7 +755,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                 ? Icons.mark_email_read_rounded
                                 : Icons.delete_outline_rounded,
                             size: 48,
-                            color: const Color(0xFF475569),
+                            color: const Color(0xFF5D4E89),
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -763,7 +763,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                 ? 'Nessuna notifica da leggere 🎉\nTutti i tuoi avvisi sono in "Già Lette"!'
                                 : 'Nessuna notifica archiviata in "Già Lette".',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 13),
+                            style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 13),
                           ),
                         ],
                       ),
@@ -894,15 +894,15 @@ class _NotificationsModalState extends State<NotificationsModal> {
                               margin: const EdgeInsets.only(bottom: 10),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? const Color(0xFF6366F1).withValues(alpha: 0.2)
-                                    : (isLetto ? const Color(0xFF1E293B) : const Color(0xFF1E293B)),
+                                    ? const Color(0xFF8B6CFF).withValues(alpha: 0.2)
+                                    : (isLetto ? const Color(0xFF1B1433) : const Color(0xFF1B1433)),
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
                                   color: isSelected
-                                      ? const Color(0xFF6366F1)
+                                      ? const Color(0xFF8B6CFF)
                                       : (!isLetto
-                                          ? const Color(0xFFFACC15).withValues(alpha: 0.8)
-                                          : (isPending ? const Color(0xFFFACC15).withValues(alpha: 0.4) : const Color(0xFF334155))),
+                                          ? const Color(0xFFCEFF32).withValues(alpha: 0.8)
+                                          : (isPending ? const Color(0xFFCEFF32).withValues(alpha: 0.4) : const Color(0xFF493B73))),
                                   width: isSelected || !isLetto ? 1.5 : 1.0,
                                 ),
                               ),
@@ -937,7 +937,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                             if (_isSelectionMode) ...[
                                               Checkbox(
                                                 value: isSelected,
-                                                activeColor: const Color(0xFF6366F1),
+                                                activeColor: const Color(0xFF8B6CFF),
                                                 checkColor: Colors.white,
                                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                                                 onChanged: (_) => _toggleSelection(notId),
@@ -952,7 +952,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                 style: GoogleFonts.poppins(
                                                   fontWeight: isLetto ? FontWeight.w600 : FontWeight.bold,
                                                   fontSize: 13.5,
-                                                  color: isLetto ? const Color(0xFFE2E8F0) : Colors.white,
+                                                  color: isLetto ? const Color(0xFFE9E5F8) : Colors.white,
                                                 ),
                                               ),
                                             ),
@@ -961,18 +961,18 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                               Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                                                 decoration: BoxDecoration(
-                                                  color: const Color(0xFFFACC15).withValues(alpha: 0.2),
+                                                  color: const Color(0xFFCEFF32).withValues(alpha: 0.2),
                                                   borderRadius: BorderRadius.circular(8),
-                                                  border: Border.all(color: const Color(0xFFFACC15), width: 1),
+                                                  border: Border.all(color: const Color(0xFFCEFF32), width: 1),
                                                 ),
                                                 child: Row(
                                                   mainAxisSize: MainAxisSize.min,
                                                   children: [
-                                                    const Icon(Icons.stars_rounded, size: 11, color: Color(0xFFFACC15)),
+                                                    const Icon(Icons.stars_rounded, size: 11, color: Color(0xFFCEFF32)),
                                                     const SizedBox(width: 3),
                                                     Text(
                                                       'NUOVA',
-                                                      style: GoogleFonts.poppins(fontSize: 9.5, fontWeight: FontWeight.bold, color: const Color(0xFFFACC15)),
+                                                      style: GoogleFonts.poppins(fontSize: 9.5, fontWeight: FontWeight.bold, color: const Color(0xFFCEFF32)),
                                                     ),
                                                   ],
                                                 ),
@@ -991,8 +991,8 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                           stato == 'confermata' ||
                                                           stato == 'convalidato' ||
                                                           stato == 'convalidata')
-                                                      ? const Color(0xFF10B981)
-                                                      : const Color(0xFFEF4444),
+                                                      ? const Color(0xFF35E08A)
+                                                      : const Color(0xFFFF5C6C),
                                                   borderRadius: BorderRadius.circular(8),
                                                 ),
                                                 child: Text(
@@ -1010,7 +1010,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                             IconButton(
                                               padding: EdgeInsets.zero,
                                               constraints: const BoxConstraints(),
-                                              icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8), size: 18),
+                                              icon: const Icon(Icons.close_rounded, color: Color(0xFFAAA1C7), size: 18),
                                               tooltip: 'Elimina notifica',
                                               onPressed: () => _eliminaSingolaNotifica(notId),
                                             ),
@@ -1021,7 +1021,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                           not['messaggio'] ?? '',
                                           style: GoogleFonts.inter(
                                             fontSize: 12.5,
-                                            color: isLetto ? const Color(0xFF94A3B8) : const Color(0xFFCBD5E1),
+                                            color: isLetto ? const Color(0xFFAAA1C7) : const Color(0xFFD8D2EE),
                                             height: 1.35,
                                           ),
                                         ),
@@ -1029,11 +1029,11 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                           const SizedBox(height: 8),
                                           Row(
                                             children: [
-                                              Icon(Icons.touch_app_outlined, size: 13, color: const Color(0xFFFACC15).withValues(alpha: 0.85)),
+                                              Icon(Icons.touch_app_outlined, size: 13, color: const Color(0xFFCEFF32).withValues(alpha: 0.85)),
                                               const SizedBox(width: 4),
                                               Text(
                                                 'Tocca per segnare come letta e spostare',
-                                                style: GoogleFonts.inter(fontSize: 10.5, color: const Color(0xFFFACC15).withValues(alpha: 0.85), fontWeight: FontWeight.w500),
+                                                style: GoogleFonts.inter(fontSize: 10.5, color: const Color(0xFFCEFF32).withValues(alpha: 0.85), fontWeight: FontWeight.w500),
                                               ),
                                             ],
                                           ),
@@ -1054,7 +1054,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                               icon: Icon(
                                                 isEventoConcluso ? Icons.emoji_events_rounded : Icons.timer_rounded,
                                                 size: 16,
-                                                color: isEventoConcluso ? const Color(0xFF0F172A) : Colors.white,
+                                                color: isEventoConcluso ? const Color(0xFF100B20) : Colors.white,
                                               ),
                                               label: Text(
                                                 isEventoConcluso
@@ -1064,10 +1064,10 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                               ),
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor: isEventoConcluso
-                                                    ? const Color(0xFFFACC15)
-                                                    : const Color(0xFF0EA5E9),
+                                                    ? const Color(0xFFCEFF32)
+                                                    : const Color(0xFF24A9E8),
                                                 foregroundColor: isEventoConcluso
-                                                    ? const Color(0xFF0F172A)
+                                                    ? const Color(0xFF100B20)
                                                     : Colors.white,
                                                 padding: const EdgeInsets.symmetric(vertical: 9),
                                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1090,18 +1090,18 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                 width: double.infinity,
                                                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                                                 decoration: BoxDecoration(
-                                                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                                                  color: const Color(0xFF35E08A).withValues(alpha: 0.15),
                                                   borderRadius: BorderRadius.circular(10),
-                                                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+                                                  border: Border.all(color: const Color(0xFF35E08A).withValues(alpha: 0.4)),
                                                 ),
                                                 child: Row(
                                                   mainAxisAlignment: MainAxisAlignment.center,
                                                   children: [
-                                                    const Icon(Icons.check_circle_outline, color: Color(0xFF10B981), size: 15),
+                                                    const Icon(Icons.check_circle_outline, color: Color(0xFF35E08A), size: 15),
                                                     const SizedBox(width: 6),
                                                     Text(
                                                       '✓ VOTO GIÀ ESPRESSO${votoEspresso.isNotEmpty ? ' (${votoEspresso.toUpperCase()})' : ''} • VEDI LIVE',
-                                                      style: GoogleFonts.poppins(color: const Color(0xFF10B981), fontSize: 10.5, fontWeight: FontWeight.bold),
+                                                      style: GoogleFonts.poppins(color: const Color(0xFF35E08A), fontSize: 10.5, fontWeight: FontWeight.bold),
                                                     ),
                                                   ],
                                                 ),
@@ -1112,18 +1112,18 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                               width: double.infinity,
                                               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFF64748B).withValues(alpha: 0.15),
+                                                color: const Color(0xFF8177A8).withValues(alpha: 0.15),
                                                 borderRadius: BorderRadius.circular(10),
-                                                border: Border.all(color: const Color(0xFF64748B).withValues(alpha: 0.4)),
+                                                border: Border.all(color: const Color(0xFF8177A8).withValues(alpha: 0.4)),
                                               ),
                                               child: Row(
                                                 mainAxisAlignment: MainAxisAlignment.center,
                                                 children: [
-                                                  const Icon(Icons.flag_outlined, color: Color(0xFF94A3B8), size: 15),
+                                                  const Icon(Icons.flag_outlined, color: Color(0xFFAAA1C7), size: 15),
                                                   const SizedBox(width: 6),
                                                   Text(
                                                     '🏁 VOTAZIONE CONCLUSA${esitoVotazione.isNotEmpty ? ': ${esitoVotazione.toUpperCase()}' : ''}',
-                                                    style: GoogleFonts.poppins(color: const Color(0xFF94A3B8), fontSize: 10.5, fontWeight: FontWeight.bold),
+                                                    style: GoogleFonts.poppins(color: const Color(0xFFAAA1C7), fontSize: 10.5, fontWeight: FontWeight.bold),
                                                   ),
                                                 ],
                                               ),
@@ -1145,7 +1145,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                   style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.bold),
                                                 ),
                                                 style: ElevatedButton.styleFrom(
-                                                  backgroundColor: const Color(0xFF6366F1),
+                                                  backgroundColor: const Color(0xFF8B6CFF),
                                                   foregroundColor: Colors.white,
                                                   padding: const EdgeInsets.symmetric(vertical: 9),
                                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1178,7 +1178,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                 style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.bold),
                                               ),
                                               style: ElevatedButton.styleFrom(
-                                                backgroundColor: const Color(0xFF6366F1),
+                                                backgroundColor: const Color(0xFF8B6CFF),
                                                 foregroundColor: Colors.white,
                                                 padding: const EdgeInsets.symmetric(vertical: 9),
                                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1210,7 +1210,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                 style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.bold),
                                               ),
                                               style: ElevatedButton.styleFrom(
-                                                backgroundColor: const Color(0xFF38BDF8),
+                                                backgroundColor: const Color(0xFF55C7FF),
                                                 foregroundColor: Colors.white,
                                                 padding: const EdgeInsets.symmetric(vertical: 9),
                                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1231,14 +1231,14 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                   ),
                                                 );
                                               },
-                                              icon: const Icon(Icons.shield_rounded, size: 15, color: Color(0xFF0F172A)),
+                                              icon: const Icon(Icons.shield_rounded, size: 15, color: Color(0xFF100B20)),
                                               label: Text(
                                                 '🛡️ APRI CENTRO MODERAZIONE',
                                                 style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.bold),
                                               ),
                                               style: ElevatedButton.styleFrom(
-                                                backgroundColor: const Color(0xFFF59E0B),
-                                                foregroundColor: const Color(0xFF0F172A),
+                                                backgroundColor: const Color(0xFFFFB547),
+                                                foregroundColor: const Color(0xFF100B20),
                                                 padding: const EdgeInsets.symmetric(vertical: 9),
                                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                               ),
@@ -1272,20 +1272,20 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                 width: double.infinity,
                                                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                                                 decoration: BoxDecoration(
-                                                  color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                                                  color: const Color(0xFFFF5C6C).withValues(alpha: 0.15),
                                                   borderRadius: BorderRadius.circular(10),
-                                                  border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
+                                                  border: Border.all(color: const Color(0xFFFF5C6C).withValues(alpha: 0.4)),
                                                 ),
                                                 child: Row(
                                                   mainAxisAlignment: MainAxisAlignment.center,
                                                   children: [
-                                                    const Icon(Icons.timer_off_rounded, color: Color(0xFFEF4444), size: 15),
+                                                    const Icon(Icons.timer_off_rounded, color: Color(0xFFFF5C6C), size: 15),
                                                     const SizedBox(width: 6),
                                                     Flexible(
                                                       child: Text(
                                                         '⚠️ ISCRIZIONI CHIUSE: EVENTO GIÀ INIZIATO',
                                                         style: GoogleFonts.poppins(
-                                                          color: const Color(0xFFEF4444),
+                                                          color: const Color(0xFFFF5C6C),
                                                           fontSize: 10.5,
                                                           fontWeight: FontWeight.bold,
                                                         ),
@@ -1302,13 +1302,13 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                 padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 14),
                                                 decoration: BoxDecoration(
                                                   color: _respondingAction == 'accetta'
-                                                      ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                                                      : const Color(0xFFEF4444).withValues(alpha: 0.15),
+                                                      ? const Color(0xFF35E08A).withValues(alpha: 0.15)
+                                                      : const Color(0xFFFF5C6C).withValues(alpha: 0.15),
                                                   borderRadius: BorderRadius.circular(10),
                                                   border: Border.all(
                                                     color: _respondingAction == 'accetta'
-                                                        ? const Color(0xFF10B981)
-                                                        : const Color(0xFFEF4444),
+                                                        ? const Color(0xFF35E08A)
+                                                        : const Color(0xFFFF5C6C),
                                                     width: 1.5,
                                                   ),
                                                 ),
@@ -1322,8 +1322,8 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                         strokeWidth: 2,
                                                         valueColor: AlwaysStoppedAnimation<Color>(
                                                           _respondingAction == 'accetta'
-                                                              ? const Color(0xFF10B981)
-                                                              : const Color(0xFFEF4444),
+                                                              ? const Color(0xFF35E08A)
+                                                              : const Color(0xFFFF5C6C),
                                                         ),
                                                       ),
                                                     ),
@@ -1334,8 +1334,8 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                           : '⏳ Rifiuto in corso...',
                                                       style: GoogleFonts.poppins(
                                                         color: _respondingAction == 'accetta'
-                                                            ? const Color(0xFF10B981)
-                                                            : const Color(0xFFEF4444),
+                                                            ? const Color(0xFF35E08A)
+                                                            : const Color(0xFFFF5C6C),
                                                         fontWeight: FontWeight.bold,
                                                         fontSize: 12,
                                                       ),
@@ -1358,7 +1358,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                     icon: const Icon(Icons.check_circle_rounded, size: 15, color: Colors.white),
                                                     label: const Text('ACCETTA'),
                                                     style: ElevatedButton.styleFrom(
-                                                      backgroundColor: const Color(0xFF10B981),
+                                                      backgroundColor: const Color(0xFF35E08A),
                                                       foregroundColor: Colors.white,
                                                       padding: const EdgeInsets.symmetric(vertical: 9),
                                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1377,7 +1377,7 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                     icon: const Icon(Icons.cancel_rounded, size: 15, color: Colors.white),
                                                     label: const Text('RIFIUTA'),
                                                     style: ElevatedButton.styleFrom(
-                                                      backgroundColor: const Color(0xFFEF4444),
+                                                      backgroundColor: const Color(0xFFFF5C6C),
                                                       foregroundColor: Colors.white,
                                                       padding: const EdgeInsets.symmetric(vertical: 9),
                                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

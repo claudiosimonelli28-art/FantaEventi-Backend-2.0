@@ -49,14 +49,14 @@ class _ProfileViewState extends State<ProfileView> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: const Color(0xFF1B1433),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: const Color(0xFF493B73)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const CircularProgressIndicator(color: Color(0xFF6366F1)),
+                const CircularProgressIndicator(color: Color(0xFF8B6CFF)),
                 const SizedBox(height: 18),
                 Text(
                   'Disconnessione in corso...',
@@ -139,10 +139,10 @@ class _ProfileViewState extends State<ProfileView> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: const Color(0xFF1B1433),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: Color(0xFFFACC15), width: 2),
+          side: const BorderSide(color: Color(0xFFCEFF32), width: 2),
         ),
         title: Column(
           children: [
@@ -152,7 +152,7 @@ class _ProfileViewState extends State<ProfileView> {
               'TUTORIAL COMPLETATO!',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
-                color: const Color(0xFFFACC15),
+                color: const Color(0xFFCEFF32),
                 fontWeight: FontWeight.w900,
                 fontSize: 18,
               ),
@@ -167,22 +167,22 @@ class _ProfileViewState extends State<ProfileView> {
                   ? 'Ottimo ripasso! Conosci tutte le funzionalità principali di FantaEventi:'
                   : 'Fantastico! Ora conosci tutte le meccaniche di FantaEventi:',
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(color: const Color(0xFFCBD5E1), fontSize: 13),
+              style: GoogleFonts.inter(color: const Color(0xFFD8D2EE), fontSize: 13),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF9333EA)),
+                border: Border.all(color: const Color(0xFF6E10F7)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 16),
+                      const Icon(Icons.check_circle_rounded, color: Color(0xFF35E08A), size: 16),
                       const SizedBox(width: 8),
                       Text('Creazione Eventi & Regole', style: GoogleFonts.inter(fontSize: 12, color: Colors.white)),
                     ],
@@ -190,7 +190,7 @@ class _ProfileViewState extends State<ProfileView> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 16),
+                      const Icon(Icons.check_circle_rounded, color: Color(0xFF35E08A), size: 16),
                       const SizedBox(width: 8),
                       Text('Votazioni Live & Quorum', style: GoogleFonts.inter(fontSize: 12, color: Colors.white)),
                     ],
@@ -198,7 +198,7 @@ class _ProfileViewState extends State<ProfileView> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 16),
+                      const Icon(Icons.check_circle_rounded, color: Color(0xFF35E08A), size: 16),
                       const SizedBox(width: 8),
                       Text('Centro Notifiche & Inviti', style: GoogleFonts.inter(fontSize: 12, color: Colors.white)),
                     ],
@@ -206,18 +206,18 @@ class _ProfileViewState extends State<ProfileView> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 16),
+                      const Icon(Icons.check_circle_rounded, color: Color(0xFF35E08A), size: 16),
                       const SizedBox(width: 8),
                       Text('Foto Selfie & Codice Amico', style: GoogleFonts.inter(fontSize: 12, color: Colors.white)),
                     ],
                   ),
-                  const Divider(color: Color(0xFF334155), height: 16),
+                  const Divider(color: Color(0xFF493B73), height: 16),
                   Text(
                     giaRiscattato ? 'BADGE CONFERMATO AL PROFILO:' : 'BADGE SPECIALE SBLOCCATO:',
-                    style: GoogleFonts.poppins(fontSize: 10, color: const Color(0xFF94A3B8), fontWeight: FontWeight.bold),
+                    style: GoogleFonts.poppins(fontSize: 10, color: const Color(0xFFAAA1C7), fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 2),
-                  Text(badgeAwarded, style: GoogleFonts.poppins(fontSize: 14, color: const Color(0xFFFACC15), fontWeight: FontWeight.bold)),
+                  Text(badgeAwarded, style: GoogleFonts.poppins(fontSize: 14, color: const Color(0xFFCEFF32), fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(
                     giaRiscattato
@@ -225,7 +225,7 @@ class _ProfileViewState extends State<ProfileView> {
                         : '+100 Punti XP Aggiunti al tuo Profilo! 🚀',
                     style: GoogleFonts.inter(
                       fontSize: 11,
-                      color: giaRiscattato ? const Color(0xFF94A3B8) : const Color(0xFF38BDF8),
+                      color: giaRiscattato ? const Color(0xFFAAA1C7) : const Color(0xFF55C7FF),
                       fontWeight: giaRiscattato ? FontWeight.normal : FontWeight.bold,
                     ),
                   ),
@@ -245,8 +245,8 @@ class _ProfileViewState extends State<ProfileView> {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFACC15),
-                foregroundColor: const Color(0xFF0F172A),
+                backgroundColor: const Color(0xFFCEFF32),
+                foregroundColor: const Color(0xFF100B20),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
@@ -268,15 +268,15 @@ class _ProfileViewState extends State<ProfileView> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
+          colors: [Color(0xFF1B1433), Color(0xFF100B20)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.8), width: 1.5),
+        border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.8), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+            color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
             blurRadius: 16,
             spreadRadius: 2,
           ),
@@ -293,7 +293,7 @@ class _ProfileViewState extends State<ProfileView> {
                 child: Text(
                   'TUTORIAL NON COMPLETATO',
                   style: GoogleFonts.poppins(
-                    color: const Color(0xFFFACC15),
+                    color: const Color(0xFFCEFF32),
                     fontWeight: FontWeight.w900,
                     fontSize: 14,
                     letterSpacing: 0.5,
@@ -303,16 +303,16 @@ class _ProfileViewState extends State<ProfileView> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEF4444).withValues(alpha: 0.2),
+                  color: const Color(0xFFFF5C6C).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFEF4444)),
+                  border: Border.all(color: const Color(0xFFFF5C6C)),
                 ),
                 child: Text(
                   'IN SOSPESO',
                   style: GoogleFonts.poppins(
                     fontSize: 9.5,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFFEF4444),
+                    color: const Color(0xFFFF5C6C),
                   ),
                 ),
               ),
@@ -323,7 +323,7 @@ class _ProfileViewState extends State<ProfileView> {
             'Non hai ancora terminato il tutorial guidato! Completalo per scoprire tutte le funzionalità di gioco e ritirare subito il tuo premio di +100 XP e il badge Pioniero.',
             style: GoogleFonts.inter(
               fontSize: 12.5,
-              color: const Color(0xFFCBD5E1),
+              color: const Color(0xFFD8D2EE),
               height: 1.45,
             ),
           ),
@@ -333,18 +333,18 @@ class _ProfileViewState extends State<ProfileView> {
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: _riprendiTutorial,
-                  icon: const Icon(Icons.play_arrow_rounded, color: Color(0xFF0F172A), size: 22),
+                  icon: const Icon(Icons.play_arrow_rounded, color: Color(0xFF100B20), size: 22),
                   label: Text(
                     'RIPRENDI IL TUTORIAL',
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.w800,
                       fontSize: 13,
-                      color: const Color(0xFF0F172A),
+                      color: const Color(0xFF100B20),
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFACC15),
-                    foregroundColor: const Color(0xFF0F172A),
+                    backgroundColor: const Color(0xFFCEFF32),
+                    foregroundColor: const Color(0xFF100B20),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -383,7 +383,7 @@ class _ProfileViewState extends State<ProfileView> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -421,7 +421,7 @@ class _ProfileViewState extends State<ProfileView> {
                       width: 44,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF64748B),
+                        color: const Color(0xFF8177A8),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -434,10 +434,10 @@ class _ProfileViewState extends State<ProfileView> {
                         height: 42,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFACC15).withValues(alpha: 0.16),
+                          color: const Color(0xFFCEFF32).withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: const Color(0xFFFACC15).withValues(alpha: 0.55),
+                            color: const Color(0xFFCEFF32).withValues(alpha: 0.55),
                           ),
                         ),
                         child: const CenteredEmoji('🪙', fontSize: 22),
@@ -460,7 +460,7 @@ class _ProfileViewState extends State<ProfileView> {
                               style: GoogleFonts.inter(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFFFACC15),
+                                color: const Color(0xFFCEFF32),
                               ),
                             ),
                           ],
@@ -468,7 +468,7 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                       IconButton(
                         onPressed: isConverting ? null : () => Navigator.of(sheetCtx).pop(),
-                        icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                        icon: const Icon(Icons.close_rounded, color: Color(0xFFAAA1C7)),
                       ),
                     ],
                   ),
@@ -476,9 +476,9 @@ class _ProfileViewState extends State<ProfileView> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
+                      color: const Color(0xFF100B20),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: const Color(0xFF493B73)),
                     ),
                     child: Row(
                       children: [
@@ -489,7 +489,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 'Punti Fanta attuali',
                                 style: GoogleFonts.inter(
                                   fontSize: 11,
-                                  color: const Color(0xFF94A3B8),
+                                  color: const Color(0xFFAAA1C7),
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -498,13 +498,13 @@ class _ProfileViewState extends State<ProfileView> {
                                 style: GoogleFonts.poppins(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
-                                  color: const Color(0xFFFACC15),
+                                  color: const Color(0xFFCEFF32),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        Container(width: 1, height: 36, color: const Color(0xFF334155)),
+                        Container(width: 1, height: 36, color: const Color(0xFF493B73)),
                         Expanded(
                           child: Column(
                             children: [
@@ -512,7 +512,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 'Saldo FantaSpicci',
                                 style: GoogleFonts.inter(
                                   fontSize: 11,
-                                  color: const Color(0xFF94A3B8),
+                                  color: const Color(0xFFAAA1C7),
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -521,7 +521,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 style: GoogleFonts.poppins(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
-                                  color: const Color(0xFF34D399),
+                                  color: const Color(0xFF6AF0AA),
                                 ),
                               ),
                             ],
@@ -535,10 +535,10 @@ class _ProfileViewState extends State<ProfileView> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: const Color(0xFF100B20),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: const Color(0xFFF59E0B).withValues(alpha: 0.45),
+                          color: const Color(0xFFFFB547).withValues(alpha: 0.45),
                         ),
                       ),
                       child: Text(
@@ -549,7 +549,7 @@ class _ProfileViewState extends State<ProfileView> {
                         style: GoogleFonts.inter(
                           fontSize: 12.5,
                           height: 1.4,
-                          color: const Color(0xFFFDE68A),
+                          color: const Color(0xFFE5FF8A),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -558,10 +558,10 @@ class _ProfileViewState extends State<ProfileView> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: const Color(0xFF100B20),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: const Color(0xFFFACC15).withValues(alpha: 0.45),
+                          color: const Color(0xFFCEFF32).withValues(alpha: 0.45),
                         ),
                       ),
                       child: Column(
@@ -571,7 +571,7 @@ class _ProfileViewState extends State<ProfileView> {
                             style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFFCBD5E1),
+                              color: const Color(0xFFD8D2EE),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -583,8 +583,8 @@ class _ProfileViewState extends State<ProfileView> {
                                     ? () => setConvState(() => blocchiSelezionati--)
                                     : null,
                                 style: IconButton.styleFrom(
-                                  backgroundColor: const Color(0xFF1E293B),
-                                  disabledBackgroundColor: const Color(0xFF1E293B).withValues(alpha: 0.4),
+                                  backgroundColor: const Color(0xFF1B1433),
+                                  disabledBackgroundColor: const Color(0xFF1B1433).withValues(alpha: 0.4),
                                 ),
                                 icon: const Icon(Icons.remove_rounded, color: Colors.white),
                               ),
@@ -592,17 +592,24 @@ class _ProfileViewState extends State<ProfileView> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF1E293B),
+                                  color: const Color(0xFF1B1433),
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: const Color(0xFFFACC15)),
+                                  border: Border.all(color: const Color(0xFFCEFF32)),
                                 ),
-                                child: Text(
-                                  '+$spicciDaAccreditare FS 🪙',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    color: const Color(0xFFFACC15),
-                                  ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '+$spicciDaAccreditare FS',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800,
+                                        color: const Color(0xFFCEFF32),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    const FantaCoinIcon(size: 20),
+                                  ],
                                 ),
                               ),
                               const SizedBox(width: 16),
@@ -611,8 +618,8 @@ class _ProfileViewState extends State<ProfileView> {
                                     ? () => setConvState(() => blocchiSelezionati++)
                                     : null,
                                 style: IconButton.styleFrom(
-                                  backgroundColor: const Color(0xFF1E293B),
-                                  disabledBackgroundColor: const Color(0xFF1E293B).withValues(alpha: 0.4),
+                                  backgroundColor: const Color(0xFF1B1433),
+                                  disabledBackgroundColor: const Color(0xFF1B1433).withValues(alpha: 0.4),
                                 ),
                                 icon: const Icon(Icons.add_rounded, color: Colors.white),
                               ),
@@ -626,28 +633,28 @@ class _ProfileViewState extends State<ProfileView> {
                                   style: GoogleFonts.poppins(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF38BDF8),
+                                    color: const Color(0xFF55C7FF),
                                   ),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 14),
-                          const Divider(color: Color(0xFF334155), height: 1),
+                          const Divider(color: Color(0xFF493B73), height: 1),
                           const SizedBox(height: 12),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
                                 'Punti Fanta scalati dal profilo:',
-                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                               ),
                               Text(
                                 '-$puntiDaScalare PT',
                                 style: GoogleFonts.poppins(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFFF87171),
+                                  color: const Color(0xFFFF8A96),
                                 ),
                               ),
                             ],
@@ -658,7 +665,7 @@ class _ProfileViewState extends State<ProfileView> {
                             children: [
                               Text(
                                 'Punti Fanta residui sul profilo:',
-                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                               ),
                               Text(
                                 '$puntiResidui PT',
@@ -714,10 +721,10 @@ class _ProfileViewState extends State<ProfileView> {
                               height: 18,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.2,
-                                color: Color(0xFF0F172A),
+                                color: Color(0xFF100B20),
                               ),
                             )
-                          : const CenteredEmoji('🪙', fontSize: 18),
+                          : const FantaCoinIcon(size: 20),
                       label: Text(
                         isConverting
                             ? 'CONVERSIONE IN CORSO...'
@@ -728,8 +735,8 @@ class _ProfileViewState extends State<ProfileView> {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFACC15),
-                        foregroundColor: const Color(0xFF0F172A),
+                        backgroundColor: const Color(0xFFCEFF32),
+                        foregroundColor: const Color(0xFF100B20),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -761,11 +768,11 @@ class _ProfileViewState extends State<ProfileView> {
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF34D399),
+                        color: const Color(0xFF6AF0AA),
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF10B981)),
+                      side: const BorderSide(color: Color(0xFF35E08A)),
                       padding: const EdgeInsets.symmetric(vertical: 11),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -787,7 +794,7 @@ class _ProfileViewState extends State<ProfileView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -819,7 +826,7 @@ class _ProfileViewState extends State<ProfileView> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF64748B),
+                        color: const Color(0xFF8177A8),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -844,13 +851,13 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                        icon: const Icon(Icons.close_rounded, color: Color(0xFFAAA1C7)),
                       ),
                     ],
                   ),
                   Text(
                     'Elenco completo dei tuoi compagni e dettagli del loro profilo',
-                    style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                    style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                   ),
                   const SizedBox(height: 16),
                   Expanded(
@@ -861,7 +868,7 @@ class _ProfileViewState extends State<ProfileView> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.people_outline_rounded, size: 48, color: Color(0xFF64748B)),
+                                  const Icon(Icons.people_outline_rounded, size: 48, color: Color(0xFF8177A8)),
                                   const SizedBox(height: 12),
                                   Text(
                                     'Nessun amico ancora aggiunto',
@@ -875,7 +882,7 @@ class _ProfileViewState extends State<ProfileView> {
                                   Text(
                                     'Condividi il tuo Codice Amico per collegarti con i tuoi amici!',
                                     textAlign: TextAlign.center,
-                                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                                    style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -900,12 +907,12 @@ class _ProfileViewState extends State<ProfileView> {
                                 margin: const EdgeInsets.only(bottom: 10),
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0F172A),
+                                  color: const Color(0xFF100B20),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: isAmicoVip
-                                        ? const Color(0xFFFACC15).withValues(alpha: 0.65)
-                                        : const Color(0xFF334155),
+                                        ? const Color(0xFFCEFF32).withValues(alpha: 0.65)
+                                        : const Color(0xFF493B73),
                                     width: isAmicoVip ? 1.3 : 1.0,
                                   ),
                                 ),
@@ -927,8 +934,8 @@ class _ProfileViewState extends State<ProfileView> {
                                               fallbackAvatarUrl: avatarUrl,
                                               radius: 22,
                                               fallbackBorderColor: isAmicoVip
-                                                  ? const Color(0xFFFACC15)
-                                                  : const Color(0xFF10B981).withValues(alpha: 0.6),
+                                                  ? const Color(0xFFCEFF32)
+                                                  : const Color(0xFF35E08A).withValues(alpha: 0.6),
                                               fallbackBorderWidth: isAmicoVip ? 2.0 : 1.5,
                                               bottomRightBadge: isAmicoVip
                                                   ? Container(
@@ -936,9 +943,9 @@ class _ProfileViewState extends State<ProfileView> {
                                                       height: 20,
                                                       alignment: Alignment.center,
                                                       decoration: BoxDecoration(
-                                                        color: const Color(0xFF0F172A),
+                                                        color: const Color(0xFF100B20),
                                                         shape: BoxShape.circle,
-                                                        border: Border.all(color: const Color(0xFFFACC15), width: 1),
+                                                        border: Border.all(color: const Color(0xFFCEFF32), width: 1),
                                                       ),
                                                       child: const CenteredEmoji('👑', fontSize: 10.5),
                                                     )
@@ -971,7 +978,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                       Container(
                                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                                         decoration: BoxDecoration(
-                                                          color: const Color(0xFF1E293B),
+                                                          color: const Color(0xFF1B1433),
                                                           borderRadius: BorderRadius.circular(6),
                                                         ),
                                                         child: Text(
@@ -979,7 +986,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                           style: GoogleFonts.inter(
                                                             fontSize: 10,
                                                             fontWeight: FontWeight.w600,
-                                                            color: const Color(0xFFFACC15),
+                                                            color: const Color(0xFFCEFF32),
                                                           ),
                                                         ),
                                                       ),
@@ -989,7 +996,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                         style: GoogleFonts.inter(
                                                           fontSize: 11,
                                                           fontWeight: FontWeight.w600,
-                                                          color: const Color(0xFF10B981),
+                                                          color: const Color(0xFF35E08A),
                                                         ),
                                                       ),
                                                       if (friendCode.isNotEmpty) ...[
@@ -1000,7 +1007,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                             overflow: TextOverflow.ellipsis,
                                                             style: GoogleFonts.inter(
                                                               fontSize: 11,
-                                                              color: const Color(0xFF94A3B8),
+                                                              color: const Color(0xFFAAA1C7),
                                                             ),
                                                           ),
                                                         ),
@@ -1015,11 +1022,11 @@ class _ProfileViewState extends State<ProfileView> {
                                       ),
                                     ),
                                     PopupMenuButton<String>(
-                                      icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF94A3B8), size: 20),
-                                      color: const Color(0xFF1E293B),
+                                      icon: const Icon(Icons.more_vert_rounded, color: Color(0xFFAAA1C7), size: 20),
+                                      color: const Color(0xFF1B1433),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
-                                        side: const BorderSide(color: Color(0xFF334155)),
+                                        side: const BorderSide(color: Color(0xFF493B73)),
                                       ),
                                       onSelected: (val) {
                                         if (val == 'segnala') {
@@ -1035,7 +1042,7 @@ class _ProfileViewState extends State<ProfileView> {
                                           value: 'segnala',
                                           child: Row(
                                             children: [
-                                              const Icon(Icons.flag_rounded, color: Color(0xFFF59E0B), size: 18),
+                                              const Icon(Icons.flag_rounded, color: Color(0xFFFFB547), size: 18),
                                               const SizedBox(width: 10),
                                               Text(
                                                 'Segnala Utente',
@@ -1048,11 +1055,11 @@ class _ProfileViewState extends State<ProfileView> {
                                           value: 'blocca',
                                           child: Row(
                                             children: [
-                                              const Icon(Icons.block_rounded, color: Color(0xFFEF4444), size: 18),
+                                              const Icon(Icons.block_rounded, color: Color(0xFFFF5C6C), size: 18),
                                               const SizedBox(width: 10),
                                               Text(
                                                 'Blocca Utente',
-                                                style: GoogleFonts.poppins(color: const Color(0xFFEF4444), fontSize: 13, fontWeight: FontWeight.bold),
+                                                style: GoogleFonts.poppins(color: const Color(0xFFFF5C6C), fontSize: 13, fontWeight: FontWeight.bold),
                                               ),
                                             ],
                                           ),
@@ -1089,7 +1096,7 @@ class _ProfileViewState extends State<ProfileView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -1143,7 +1150,7 @@ class _ProfileViewState extends State<ProfileView> {
                         width: 44,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF64748B),
+                          color: const Color(0xFF8177A8),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -1158,13 +1165,13 @@ class _ProfileViewState extends State<ProfileView> {
                             style: GoogleFonts.poppins(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFF94A3B8),
+                              color: const Color(0xFFAAA1C7),
                             ),
                           ),
                           IconButton(
                             visualDensity: VisualDensity.compact,
                             onPressed: () => Navigator.of(sheetCtx).pop(),
-                            icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                            icon: const Icon(Icons.close_rounded, color: Color(0xFFAAA1C7)),
                           ),
                         ],
                       ),
@@ -1183,7 +1190,7 @@ class _ProfileViewState extends State<ProfileView> {
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(24),
                                     child: Container(
-                                      color: const Color(0xFF0F172A),
+                                      color: const Color(0xFF100B20),
                                       child: InteractiveViewer(
                                         minScale: 1.0,
                                         maxScale: 3.5,
@@ -1214,17 +1221,17 @@ class _ProfileViewState extends State<ProfileView> {
                           fallbackNickname: resolvedNick,
                           fallbackAvatarUrl: effectiveAvatar,
                           radius: 52,
-                          fallbackBorderColor: isVip ? const Color(0xFFFACC15) : const Color(0xFF9333EA),
+                          fallbackBorderColor: isVip ? const Color(0xFFCEFF32) : const Color(0xFF6E10F7),
                           fallbackBorderWidth: 3.5,
                           bottomRightBadge: Container(
                             width: 28,
                             height: 28,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF100B20),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFFFACC15).withValues(alpha: 0.8),
+                                color: const Color(0xFFCEFF32).withValues(alpha: 0.8),
                                 width: 1.2,
                               ),
                             ),
@@ -1255,7 +1262,7 @@ class _ProfileViewState extends State<ProfileView> {
                         style: GoogleFonts.inter(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFFFACC15),
+                          color: const Color(0xFFCEFF32),
                         ),
                       ),
                       const SizedBox(height: 18),
@@ -1265,9 +1272,9 @@ class _ProfileViewState extends State<ProfileView> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
+                          color: const Color(0xFF100B20),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFF334155)),
+                          border: Border.all(color: const Color(0xFF493B73)),
                         ),
                         child: Column(
                           children: [
@@ -1279,16 +1286,16 @@ class _ProfileViewState extends State<ProfileView> {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF9333EA).withValues(alpha: 0.22),
+                                        color: const Color(0xFF6E10F7).withValues(alpha: 0.22),
                                         borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(color: const Color(0xFF9333EA).withValues(alpha: 0.6)),
+                                        border: Border.all(color: const Color(0xFF6E10F7).withValues(alpha: 0.6)),
                                       ),
                                       child: Text(
                                         'LIVELLO $livello',
                                         style: GoogleFonts.poppins(
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold,
-                                          color: const Color(0xFFC084FC),
+                                          color: const Color(0xFFB99AFF),
                                         ),
                                       ),
                                     ),
@@ -1298,7 +1305,7 @@ class _ProfileViewState extends State<ProfileView> {
                                       style: GoogleFonts.inter(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
-                                        color: const Color(0xFF94A3B8),
+                                        color: const Color(0xFFAAA1C7),
                                       ),
                                     ),
                                   ],
@@ -1308,7 +1315,7 @@ class _ProfileViewState extends State<ProfileView> {
                                   style: GoogleFonts.poppins(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: const Color(0xFFFACC15),
+                                    color: const Color(0xFFCEFF32),
                                   ),
                                 ),
                               ],
@@ -1319,8 +1326,8 @@ class _ProfileViewState extends State<ProfileView> {
                               child: LinearProgressIndicator(
                                 value: xpPct,
                                 minHeight: 10,
-                                backgroundColor: const Color(0xFF1E293B),
-                                valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF9333EA)),
+                                backgroundColor: const Color(0xFF1B1433),
+                                valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF6E10F7)),
                               ),
                             ),
                           ],
@@ -1335,9 +1342,9 @@ class _ProfileViewState extends State<ProfileView> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0F172A),
+                                color: const Color(0xFF100B20),
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.3)),
+                                border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.3)),
                               ),
                               child: Column(
                                 children: [
@@ -1346,12 +1353,12 @@ class _ProfileViewState extends State<ProfileView> {
                                     style: GoogleFonts.poppins(
                                       fontSize: 19,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFFFACC15),
+                                      color: const Color(0xFFCEFF32),
                                     ),
                                   ),
                                   Text(
                                     'Punti Fanta',
-                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                                   ),
                                 ],
                               ),
@@ -1362,9 +1369,9 @@ class _ProfileViewState extends State<ProfileView> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0F172A),
+                                color: const Color(0xFF100B20),
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                                border: Border.all(color: const Color(0xFF35E08A).withValues(alpha: 0.3)),
                               ),
                               child: Column(
                                 children: [
@@ -1373,12 +1380,12 @@ class _ProfileViewState extends State<ProfileView> {
                                     style: GoogleFonts.poppins(
                                       fontSize: 19,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFF10B981),
+                                      color: const Color(0xFF35E08A),
                                     ),
                                   ),
                                   Text(
                                     'Vittorie 🏆',
-                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                                   ),
                                 ],
                               ),
@@ -1389,9 +1396,9 @@ class _ProfileViewState extends State<ProfileView> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0F172A),
+                                color: const Color(0xFF100B20),
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: const Color(0xFF9333EA).withValues(alpha: 0.3)),
+                                border: Border.all(color: const Color(0xFF6E10F7).withValues(alpha: 0.3)),
                               ),
                               child: Column(
                                 children: [
@@ -1400,12 +1407,12 @@ class _ProfileViewState extends State<ProfileView> {
                                     style: GoogleFonts.poppins(
                                       fontSize: 19,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFFC084FC),
+                                      color: const Color(0xFFB99AFF),
                                     ),
                                   ),
                                   Text(
                                     'Badge 🎖️',
-                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                                   ),
                                 ],
                               ),
@@ -1432,19 +1439,19 @@ class _ProfileViewState extends State<ProfileView> {
                         children: [
                           Expanded(
                             child: _buildBachecaBadge(
-                              icon: '👑',
+                              assetPath: 'assets/titoli/campione.png',
                               label: 'Campione',
                               count: cCampione,
-                              color: const Color(0xFFFACC15),
+                              color: const Color(0xFFCEFF32),
                             ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: _buildBachecaBadge(
-                              icon: '🤡',
+                              assetPath: 'assets/titoli/re_malus.png',
                               label: 'Re Malus',
                               count: cReMalus,
-                              color: const Color(0xFFEF4444),
+                              color: const Color(0xFFFF5C6C),
                             ),
                           ),
                         ],
@@ -1454,19 +1461,19 @@ class _ProfileViewState extends State<ProfileView> {
                         children: [
                           Expanded(
                             child: _buildBachecaBadge(
-                              icon: '⚖️',
+                              assetPath: 'assets/titoli/avvocato.png',
                               label: 'Avvocato',
                               count: cAvvocato,
-                              color: const Color(0xFF38BDF8),
+                              color: const Color(0xFF55C7FF),
                             ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: _buildBachecaBadge(
-                              icon: '👻',
+                              assetPath: 'assets/titoli/fantasma.png',
                               label: 'Fantasma',
                               count: cFantasma,
-                              color: const Color(0xFF94A3B8),
+                              color: const Color(0xFFAAA1C7),
                             ),
                           ),
                         ],
@@ -1476,19 +1483,19 @@ class _ProfileViewState extends State<ProfileView> {
                         children: [
                           Expanded(
                             child: _buildBachecaBadge(
-                              icon: '🕵️',
+                              assetPath: 'assets/titoli/sbirro.png',
                               label: 'Lo Sbirro',
                               count: cSbirro,
-                              color: const Color(0xFFF97316),
+                              color: const Color(0xFFFF8A3D),
                             ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: _buildBachecaBadge(
-                              icon: '⚡',
+                              assetPath: 'assets/titoli/giustiziere.png',
                               label: 'Giustiziere',
                               count: cGiustiziere,
-                              color: const Color(0xFF10B981),
+                              color: const Color(0xFF35E08A),
                             ),
                           ),
                         ],
@@ -1517,13 +1524,13 @@ class _ProfileViewState extends State<ProfileView> {
                             margin: const EdgeInsets.only(bottom: 8),
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF100B20),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.45)),
+                              border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.45)),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.emoji_events_rounded, color: Color(0xFFFACC15), size: 20),
+                                const Icon(Icons.emoji_events_rounded, color: Color(0xFFCEFF32), size: 20),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
@@ -1542,7 +1549,7 @@ class _ProfileViewState extends State<ProfileView> {
                                   style: GoogleFonts.poppins(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: const Color(0xFFFACC15),
+                                    color: const Color(0xFFCEFF32),
                                   ),
                                 ),
                               ],
@@ -1554,7 +1561,7 @@ class _ProfileViewState extends State<ProfileView> {
                             '+ altre ${vittorie.length - 3} vittorie in bacheca',
                             style: GoogleFonts.inter(
                               fontSize: 11,
-                              color: const Color(0xFF94A3B8),
+                              color: const Color(0xFFAAA1C7),
                               fontStyle: FontStyle.italic,
                             ),
                           ),
@@ -1575,7 +1582,7 @@ class _ProfileViewState extends State<ProfileView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -1597,7 +1604,7 @@ class _ProfileViewState extends State<ProfileView> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF64748B),
+                        color: const Color(0xFF8177A8),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -1622,13 +1629,13 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                        icon: const Icon(Icons.close_rounded, color: Color(0xFFAAA1C7)),
                       ),
                     ],
                   ),
                   Text(
                     'Tutti gli eventi in cui hai conquistato il 1° posto',
-                    style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                    style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                   ),
                   const SizedBox(height: 16),
                   Expanded(
@@ -1639,7 +1646,7 @@ class _ProfileViewState extends State<ProfileView> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.emoji_events_outlined, size: 48, color: Color(0xFF64748B)),
+                                  const Icon(Icons.emoji_events_outlined, size: 48, color: Color(0xFF8177A8)),
                                   const SizedBox(height: 12),
                                   Text(
                                     'Nessun trofeo conquistato al momento',
@@ -1653,7 +1660,7 @@ class _ProfileViewState extends State<ProfileView> {
                                   Text(
                                     'Conquista il primo posto nei tuoi prossimi eventi per arricchire la tua sala trofei!',
                                     textAlign: TextAlign.center,
-                                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                                    style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -1679,14 +1686,14 @@ class _ProfileViewState extends State<ProfileView> {
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
-                                    colors: [Color(0xFFFACC15), Color(0xFFB45309)],
+                                    colors: [Color(0xFFCEFF32), Color(0xFF70410B)],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                   ),
                                   borderRadius: BorderRadius.circular(16),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFFFACC15).withValues(alpha: 0.2),
+                                      color: const Color(0xFFCEFF32).withValues(alpha: 0.2),
                                       blurRadius: 8,
                                       offset: const Offset(0, 3),
                                     ),
@@ -1697,10 +1704,10 @@ class _ProfileViewState extends State<ProfileView> {
                                     Container(
                                       padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF0F172A).withValues(alpha: 0.15),
+                                        color: const Color(0xFF100B20).withValues(alpha: 0.15),
                                         shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(Icons.emoji_events_rounded, color: Color(0xFF0F172A), size: 28),
+                                      child: const Icon(Icons.emoji_events_rounded, color: Color(0xFF100B20), size: 28),
                                     ),
                                     const SizedBox(width: 14),
                                     Expanded(
@@ -1712,7 +1719,7 @@ class _ProfileViewState extends State<ProfileView> {
                                             style: GoogleFonts.poppins(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 14,
-                                              color: const Color(0xFF0F172A),
+                                              color: const Color(0xFF100B20),
                                             ),
                                           ),
                                           const SizedBox(height: 2),
@@ -1724,7 +1731,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                 style: GoogleFonts.inter(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w600,
-                                                  color: const Color(0xFF0F172A).withValues(alpha: 0.9),
+                                                  color: const Color(0xFF100B20).withValues(alpha: 0.9),
                                                 ),
                                               ),
                                               if (dataStr.isNotEmpty)
@@ -1733,7 +1740,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                   style: GoogleFonts.inter(
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w500,
-                                                    color: const Color(0xFF0F172A).withValues(alpha: 0.75),
+                                                    color: const Color(0xFF100B20).withValues(alpha: 0.75),
                                                   ),
                                                 ),
                                             ],
@@ -1761,7 +1768,7 @@ class _ProfileViewState extends State<ProfileView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -1783,7 +1790,7 @@ class _ProfileViewState extends State<ProfileView> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF64748B),
+                        color: const Color(0xFF8177A8),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -1808,13 +1815,13 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                        icon: const Icon(Icons.close_rounded, color: Color(0xFFAAA1C7)),
                       ),
                     ],
                   ),
                   Text(
                     'Tutti i badge e le partecipazioni agli eventi della tua carriera',
-                    style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                    style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                   ),
                   const SizedBox(height: 16),
                   Expanded(
@@ -1825,7 +1832,7 @@ class _ProfileViewState extends State<ProfileView> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.military_tech_outlined, size: 48, color: Color(0xFF64748B)),
+                                  const Icon(Icons.military_tech_outlined, size: 48, color: Color(0xFF8177A8)),
                                   const SizedBox(height: 12),
                                   Text(
                                     'Nessun badge sbloccato',
@@ -1839,7 +1846,7 @@ class _ProfileViewState extends State<ProfileView> {
                                   Text(
                                     'Partecipa ai tuoi primi eventi per sbloccare i tuoi badge ufficiali!',
                                     textAlign: TextAlign.center,
-                                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                                    style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -1854,15 +1861,15 @@ class _ProfileViewState extends State<ProfileView> {
                                 margin: const EdgeInsets.only(bottom: 10),
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0F172A),
+                                  color: const Color(0xFF100B20),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
-                                    color: const Color(0xFFFACC15).withValues(alpha: 0.4),
+                                    color: const Color(0xFFCEFF32).withValues(alpha: 0.4),
                                     width: 1.2,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFFFACC15).withValues(alpha: 0.08),
+                                      color: const Color(0xFFCEFF32).withValues(alpha: 0.08),
                                       blurRadius: 6,
                                       offset: const Offset(0, 2),
                                     ),
@@ -1873,10 +1880,10 @@ class _ProfileViewState extends State<ProfileView> {
                                     Container(
                                       padding: const EdgeInsets.all(8),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                                        color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                                         shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(Icons.stars_rounded, color: Color(0xFFFACC15), size: 24),
+                                      child: const Icon(Icons.stars_rounded, color: Color(0xFFCEFF32), size: 24),
                                     ),
                                     const SizedBox(width: 14),
                                     Expanded(
@@ -1952,7 +1959,7 @@ class _ProfileViewState extends State<ProfileView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -1975,7 +1982,7 @@ class _ProfileViewState extends State<ProfileView> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF475569),
+                    color: const Color(0xFF5D4E89),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1998,13 +2005,13 @@ class _ProfileViewState extends State<ProfileView> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFFACC15), Color(0xFF9333EA)],
+                      colors: [Color(0xFFCEFF32), Color(0xFF6E10F7)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFACC15).withValues(alpha: 0.3),
+                        color: const Color(0xFFCEFF32).withValues(alpha: 0.3),
                         blurRadius: 16,
                         spreadRadius: 2,
                       ),
@@ -2012,7 +2019,7 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                   child: CircleAvatar(
                     radius: 65,
-                    backgroundColor: const Color(0xFF334155),
+                    backgroundColor: const Color(0xFF493B73),
                     backgroundImage: _viewModel.currentAvatarImage,
                   ),
                 ),
@@ -2024,7 +2031,7 @@ class _ProfileViewState extends State<ProfileView> {
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFFE2E8F0),
+                    color: const Color(0xFFE9E5F8),
                   ),
                 ),
               ),
@@ -2033,12 +2040,12 @@ class _ProfileViewState extends State<ProfileView> {
                   'Foto profilo attuale',
                   style: GoogleFonts.inter(
                     fontSize: 12,
-                    color: const Color(0xFF94A3B8),
+                    color: const Color(0xFFAAA1C7),
                   ),
                 ),
               ),
               const SizedBox(height: 20),
-              const Divider(color: Color(0xFF334155), thickness: 1),
+              const Divider(color: Color(0xFF493B73), thickness: 1),
               const SizedBox(height: 12),
 
               Text(
@@ -2058,14 +2065,14 @@ class _ProfileViewState extends State<ProfileView> {
                 Navigator.pop(ctx);
                 _scattaFotoConFotocamera();
               },
-              icon: const Icon(Icons.camera_alt_rounded, color: Color(0xFF0F172A), size: 20),
+              icon: const Icon(Icons.camera_alt_rounded, color: Color(0xFF100B20), size: 20),
               label: Text(
                 'Scatta una foto adesso',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: const Color(0xFF0F172A), fontSize: 13),
+                style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: const Color(0xFF100B20), fontSize: 13),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFACC15),
+                backgroundColor: const Color(0xFFCEFF32),
                 padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
@@ -2085,64 +2092,105 @@ class _ProfileViewState extends State<ProfileView> {
                 style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF9333EA),
+                backgroundColor: const Color(0xFF6E10F7),
                 padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
             ),
             const SizedBox(height: 16),
 
-            // OPZIONE 3: SCEGLI DA AVATAR
+            // OPZIONE 3: SCEGLI UNO DEI 10 PERSONAGGI UFFICIALI FANTAEVENTI
             Text(
-              'Oppure scegli un avatar dalla lista:',
-              style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+              'Oppure scegli uno dei 10 Personaggi FantaEventi:',
+              style: GoogleFonts.poppins(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFFCEFF32),
+              ),
             ),
             const SizedBox(height: 10),
-            SizedBox(
-              height: 64,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _viewModel.avatarsPredefiniti.length,
-                itemBuilder: (context, index) {
-                  final url = _viewModel.avatarsPredefiniti[index];
-                  return GestureDetector(
-                    onTap: () async {
-                      Navigator.pop(ctx);
-                      try {
-                        await _viewModel.impostaAvatarUrl(url);
-                        if (mounted) {
-                          AppToast.showSuccess(
-                            this.context,
-                            'Avatar Aggiornato ✨',
-                            'Foto profilo aggiornata con successo!',
-                          );
-                        }
-                      } catch (e) {
-                        if (mounted) {
-                          AppToast.showError(
-                            this.context,
-                            'Errore Salvataggio Foto',
-                            e.toString().replaceAll('Exception: ', ''),
-                          );
-                        }
-                      }
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.only(right: 10),
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFFACC15), width: 2),
-                      ),
-                      child: CircleAvatar(
-                        radius: 26,
-                        backgroundColor: const Color(0xFF334155),
-                        backgroundImage: getAvatarImageProvider(url),
-                      ),
-                    ),
-                  );
-                },
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: _viewModel.avatarsPredefiniti.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 5,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 8,
+                childAspectRatio: 0.76,
               ),
+              itemBuilder: (context, index) {
+                final url = _viewModel.avatarsPredefiniti[index];
+                final label = index < ProfileViewModel.presetAvatarLabels.length
+                    ? ProfileViewModel.presetAvatarLabels[index]
+                    : 'Avatar ${index + 1}';
+                final bool isSelected = _viewModel.utente.avatarUrl.trim() == url;
+                return GestureDetector(
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    try {
+                      await _viewModel.impostaAvatarUrl(url);
+                      if (mounted) {
+                        AppToast.showSuccess(
+                          this.context,
+                          'Personaggio Selezionato ✨',
+                          'Ora indossi il personaggio "$label"!',
+                        );
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        AppToast.showError(
+                          this.context,
+                          'Errore Salvataggio Foto',
+                          e.toString().replaceAll('Exception: ', ''),
+                        );
+                      }
+                    }
+                  },
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isSelected
+                                ? const Color(0xFFCEFF32)
+                                : const Color(0xFF6E10F7).withValues(alpha: 0.75),
+                            width: isSelected ? 2.5 : 1.6,
+                          ),
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: const Color(0xFFCEFF32).withValues(alpha: 0.35),
+                                    blurRadius: 10,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: CircleAvatar(
+                          radius: 23,
+                          backgroundColor: const Color(0xFF1B1433),
+                          backgroundImage: getAvatarImageProvider(url),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(
+                          fontSize: 9.5,
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected ? const Color(0xFFCEFF32) : const Color(0xFFD8D2EE),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 16),
 
@@ -2152,10 +2200,10 @@ class _ProfileViewState extends State<ProfileView> {
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Oppure incolla URL foto...',
-                hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
-                prefixIcon: const Icon(Icons.link, color: Color(0xFF9333EA)),
+                hintStyle: const TextStyle(color: Color(0xFF8177A8), fontSize: 12),
+                prefixIcon: const Icon(Icons.link, color: Color(0xFF6E10F7)),
                 filled: true,
-                fillColor: const Color(0xFF0F172A),
+                fillColor: const Color(0xFF100B20),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -2190,7 +2238,7 @@ class _ProfileViewState extends State<ProfileView> {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF334155),
+                backgroundColor: const Color(0xFF493B73),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               child: Text(
@@ -2218,10 +2266,10 @@ class _ProfileViewState extends State<ProfileView> {
         return PopScope(
           canPop: !isTutorialStep10,
           child: Scaffold(
-            backgroundColor: const Color(0xFF0F172A),
+            backgroundColor: const Color(0xFF100B20),
             appBar: AppBar(
               automaticallyImplyLeading: !isTutorialStep10,
-              backgroundColor: const Color(0xFF1E293B),
+              backgroundColor: const Color(0xFF1B1433),
               title: Text(
                 'Profilo Giocatore',
                 style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white),
@@ -2229,7 +2277,7 @@ class _ProfileViewState extends State<ProfileView> {
               iconTheme: const IconThemeData(color: Colors.white),
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFFACC15), size: 24),
+                  icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFCEFF32), size: 24),
                   tooltip: 'Guida Profilo',
                   onPressed: () => ContextInfoModal.mostra(context, tipo: ContextInfoType.profilo),
                 ),
@@ -2237,11 +2285,11 @@ class _ProfileViewState extends State<ProfileView> {
                   icon: Container(
                     padding: const EdgeInsets.all(5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                      color: const Color(0xFF8B6CFF).withValues(alpha: 0.2),
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFF818CF8), width: 1.2),
+                      border: Border.all(color: const Color(0xFFB99AFF), width: 1.2),
                     ),
-                    child: const Icon(Icons.manage_accounts_rounded, color: Color(0xFFA5B4FC), size: 20),
+                    child: const Icon(Icons.manage_accounts_rounded, color: Color(0xFFC9B8FF), size: 20),
                   ),
                   tooltip: 'Area Riservata & Dati Account',
                   onPressed: _mostraModalGestioneAccount,
@@ -2280,12 +2328,12 @@ class _ProfileViewState extends State<ProfileView> {
                         style: GoogleFonts.poppins(fontWeight: FontWeight.w900, fontSize: 12.5),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _viewModel.haGiaRiscattatoPremio ? const Color(0xFF334155) : const Color(0xFFFACC15),
-                        foregroundColor: _viewModel.haGiaRiscattatoPremio ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
+                        backgroundColor: _viewModel.haGiaRiscattatoPremio ? const Color(0xFF493B73) : const Color(0xFFCEFF32),
+                        foregroundColor: _viewModel.haGiaRiscattatoPremio ? const Color(0xFFF7F5FF) : const Color(0xFF100B20),
                         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
-                          side: _viewModel.haGiaRiscattatoPremio ? const BorderSide(color: Color(0xFF64748B), width: 1.2) : BorderSide.none,
+                          side: _viewModel.haGiaRiscattatoPremio ? const BorderSide(color: Color(0xFF8177A8), width: 1.2) : BorderSide.none,
                         ),
                         elevation: 6,
                       ),
@@ -2300,15 +2348,15 @@ class _ProfileViewState extends State<ProfileView> {
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
+                    colors: [Color(0xFF1B1433), Color(0xFF100B20)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: const Color(0xFF493B73)),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF9333EA).withValues(alpha: 0.15),
+                      color: const Color(0xFF6E10F7).withValues(alpha: 0.15),
                       blurRadius: 15,
                       spreadRadius: 2,
                     ),
@@ -2325,18 +2373,18 @@ class _ProfileViewState extends State<ProfileView> {
                         overrideImageProvider: avatarImage,
                         accessorioId: utente.accessorioEquipaggiato,
                         corniceId: utente.corniceEquipaggiata,
-                        fallbackBorderColor: const Color(0xFFFACC15),
+                        fallbackBorderColor: const Color(0xFFCEFF32),
                         fallbackBorderWidth: 3.5,
                         bottomRightBadge: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: const BoxDecoration(
-                            color: Color(0xFFFACC15),
+                            color: Color(0xFFCEFF32),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.camera_alt_rounded,
                             size: 16,
-                            color: Color(0xFF0F172A),
+                            color: Color(0xFF100B20),
                           ),
                         ),
                       ),
@@ -2344,7 +2392,7 @@ class _ProfileViewState extends State<ProfileView> {
                     const SizedBox(height: 12),
                     Text(
                       'Scatta una foto o scegli dalla galleria',
-                      style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFFACC15), fontWeight: FontWeight.w600),
+                      style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFCEFF32), fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 16),
 
@@ -2387,7 +2435,7 @@ class _ProfileViewState extends State<ProfileView> {
                       style: GoogleFonts.inter(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFFFACC15),
+                        color: const Color(0xFFCEFF32),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -2395,7 +2443,7 @@ class _ProfileViewState extends State<ProfileView> {
                       utente.email,
                       style: GoogleFonts.inter(
                         fontSize: 12,
-                        color: const Color(0xFF94A3B8),
+                        color: const Color(0xFFAAA1C7),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -2406,9 +2454,9 @@ class _ProfileViewState extends State<ProfileView> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: const Color(0xFF100B20),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.5)),
+                        border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.5)),
                       ),
                       child: Column(
                         children: [
@@ -2420,11 +2468,11 @@ class _ProfileViewState extends State<ProfileView> {
                                 children: [
                                   Text(
                                     'Il tuo Codice Amico:',
-                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                                   ),
                                   SelectableText(
                                     utente.codiceAmico,
-                                    style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: const Color(0xFFFACC15)),
+                                    style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.bold, color: const Color(0xFFCEFF32)),
                                   ),
                                 ],
                               ),
@@ -2438,11 +2486,11 @@ class _ProfileViewState extends State<ProfileView> {
                                     'Codice Amico ${utente.codiceAmico} copiato negli appunti!',
                                   );
                                 },
-                                icon: const Icon(Icons.copy_rounded, size: 16, color: Color(0xFF0F172A)),
+                                icon: const Icon(Icons.copy_rounded, size: 16, color: Color(0xFF100B20)),
                                 label: const Text('COPIA'),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFFACC15),
-                                  foregroundColor: const Color(0xFF0F172A),
+                                  backgroundColor: const Color(0xFFCEFF32),
+                                  foregroundColor: const Color(0xFF100B20),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 ),
@@ -2458,9 +2506,9 @@ class _ProfileViewState extends State<ProfileView> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: const Color(0xFF100B20),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: const Color(0xFF493B73)),
                       ),
                       child: Column(
                         children: [
@@ -2472,7 +2520,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 style: GoogleFonts.poppins(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF94A3B8),
+                                  color: const Color(0xFFAAA1C7),
                                 ),
                               ),
                               Text(
@@ -2480,7 +2528,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 style: GoogleFonts.poppins(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFFFACC15),
+                                  color: const Color(0xFFCEFF32),
                                 ),
                               ),
                             ],
@@ -2491,8 +2539,8 @@ class _ProfileViewState extends State<ProfileView> {
                             child: LinearProgressIndicator(
                               value: xpPercent,
                               minHeight: 12,
-                              backgroundColor: const Color(0xFF1E293B),
-                              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF9333EA)),
+                              backgroundColor: const Color(0xFF1B1433),
+                              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF6E10F7)),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -2501,7 +2549,7 @@ class _ProfileViewState extends State<ProfileView> {
                             textAlign: TextAlign.center,
                             style: GoogleFonts.inter(
                               fontSize: 11,
-                              color: const Color(0xFF94A3B8),
+                              color: const Color(0xFFAAA1C7),
                             ),
                           ),
                         ],
@@ -2519,10 +2567,10 @@ class _ProfileViewState extends State<ProfileView> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF1E293B),
+                                color: const Color(0xFF1B1433),
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: const Color(0xFFFACC15).withValues(alpha: 0.35),
+                                  color: const Color(0xFFCEFF32).withValues(alpha: 0.35),
                                 ),
                               ),
                               child: Column(
@@ -2532,14 +2580,14 @@ class _ProfileViewState extends State<ProfileView> {
                                     style: GoogleFonts.poppins(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFFFACC15),
+                                      color: const Color(0xFFCEFF32),
                                     ),
                                   ),
                                   Text(
                                     'Punti Fanta 🪙',
                                     style: GoogleFonts.inter(
                                       fontSize: 11,
-                                      color: const Color(0xFFFACC15),
+                                      color: const Color(0xFFCEFF32),
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -2556,9 +2604,9 @@ class _ProfileViewState extends State<ProfileView> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF1E293B),
+                                color: const Color(0xFF1B1433),
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                                border: Border.all(color: const Color(0xFF35E08A).withValues(alpha: 0.3)),
                               ),
                               child: Column(
                                 children: [
@@ -2567,12 +2615,12 @@ class _ProfileViewState extends State<ProfileView> {
                                     style: GoogleFonts.poppins(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFF10B981),
+                                      color: const Color(0xFF35E08A),
                                     ),
                                   ),
                                   Text(
                                     'Amici 👥',
-                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                                   ),
                                 ],
                               ),
@@ -2587,9 +2635,9 @@ class _ProfileViewState extends State<ProfileView> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF1E293B),
+                                color: const Color(0xFF1B1433),
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: const Color(0xFF9333EA).withValues(alpha: 0.3)),
+                                border: Border.all(color: const Color(0xFF6E10F7).withValues(alpha: 0.3)),
                               ),
                               child: Column(
                                 children: [
@@ -2598,12 +2646,12 @@ class _ProfileViewState extends State<ProfileView> {
                                     style: GoogleFonts.poppins(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFF9333EA),
+                                      color: const Color(0xFF6E10F7),
                                     ),
                                   ),
                                   Text(
                                     'Vittorie 🏆',
-                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                                   ),
                                 ],
                               ),
@@ -2631,16 +2679,16 @@ class _ProfileViewState extends State<ProfileView> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: utente.isNoAds
-                          ? [const Color(0xFF064E3B), const Color(0xFF1E293B)]
-                          : [const Color(0xFF1E293B), const Color(0xFF2E1065)],
+                          ? [const Color(0xFF063B2B), const Color(0xFF1B1433)]
+                          : [const Color(0xFF1B1433), const Color(0xFF211044)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: utente.isNoAds
-                          ? const Color(0xFF10B981).withValues(alpha: 0.7)
-                          : const Color(0xFFFACC15).withValues(alpha: 0.6),
+                          ? const Color(0xFF35E08A).withValues(alpha: 0.7)
+                          : const Color(0xFFCEFF32).withValues(alpha: 0.6),
                       width: 1.3,
                     ),
                   ),
@@ -2651,7 +2699,7 @@ class _ProfileViewState extends State<ProfileView> {
                         height: 42,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: (utente.isNoAds ? const Color(0xFF10B981) : const Color(0xFFFACC15))
+                          color: (utente.isNoAds ? const Color(0xFF35E08A) : const Color(0xFFCEFF32))
                               .withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
@@ -2676,13 +2724,13 @@ class _ProfileViewState extends State<ProfileView> {
                                   : 'Zero pubblicità + 250 FantaSpicci ogni mese + Set VIP (2,49 €/mese)',
                               style: GoogleFonts.inter(
                                 fontSize: 11.5,
-                                color: const Color(0xFFCBD5E1),
+                                color: const Color(0xFFD8D2EE),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFFACC15), size: 15),
+                      const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFCEFF32), size: 15),
                     ],
                   ),
                 ),
@@ -2700,10 +2748,10 @@ class _ProfileViewState extends State<ProfileView> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: const Color(0xFF1B1433),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: const Color(0xFFFACC15).withValues(alpha: 0.35),
+                      color: const Color(0xFFCEFF32).withValues(alpha: 0.35),
                       width: 1.2,
                     ),
                     boxShadow: [
@@ -2719,10 +2767,10 @@ class _ProfileViewState extends State<ProfileView> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                          color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.emoji_events_rounded, color: Color(0xFFFACC15), size: 24),
+                        child: const Icon(Icons.emoji_events_rounded, color: Color(0xFFCEFF32), size: 24),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -2743,7 +2791,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFACC15).withValues(alpha: 0.2),
+                                    color: const Color(0xFFCEFF32).withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
@@ -2751,7 +2799,7 @@ class _ProfileViewState extends State<ProfileView> {
                                     style: GoogleFonts.poppins(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFFFACC15),
+                                      color: const Color(0xFFCEFF32),
                                     ),
                                   ),
                                 ),
@@ -2760,12 +2808,12 @@ class _ProfileViewState extends State<ProfileView> {
                             const SizedBox(height: 2),
                             Text(
                               'Tocca per ammirare la sala trofei nei dettagli',
-                              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFFACC15), size: 16),
+                      const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFCEFF32), size: 16),
                     ],
                   ),
                 ),
@@ -2779,10 +2827,10 @@ class _ProfileViewState extends State<ProfileView> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: const Color(0xFF1B1433),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: const Color(0xFF9333EA).withValues(alpha: 0.4),
+                      color: const Color(0xFF6E10F7).withValues(alpha: 0.4),
                       width: 1.2,
                     ),
                     boxShadow: [
@@ -2798,7 +2846,7 @@ class _ProfileViewState extends State<ProfileView> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF9333EA).withValues(alpha: 0.15),
+                          color: const Color(0xFF6E10F7).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Text('🎖️', style: TextStyle(fontSize: 22)),
@@ -2822,7 +2870,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF9333EA).withValues(alpha: 0.25),
+                                    color: const Color(0xFF6E10F7).withValues(alpha: 0.25),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
@@ -2830,7 +2878,7 @@ class _ProfileViewState extends State<ProfileView> {
                                     style: GoogleFonts.poppins(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFFC084FC),
+                                      color: const Color(0xFFB99AFF),
                                     ),
                                   ),
                                 ),
@@ -2839,12 +2887,12 @@ class _ProfileViewState extends State<ProfileView> {
                             const SizedBox(height: 2),
                             Text(
                               'Tocca per visualizzare la lista dei tuoi badge ed eventi',
-                              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFC084FC), size: 16),
+                      const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFB99AFF), size: 16),
                     ],
                   ),
                 ),
@@ -2855,16 +2903,16 @@ class _ProfileViewState extends State<ProfileView> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: const Color(0xFF1B1433),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: const Color(0xFF493B73)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.person_add_alt_1_rounded, color: Color(0xFFFACC15), size: 22),
+                        const Icon(Icons.person_add_alt_1_rounded, color: Color(0xFFCEFF32), size: 22),
                         const SizedBox(width: 8),
                         Text(
                           'Aggiungi Amico per Codice',
@@ -2881,13 +2929,13 @@ class _ProfileViewState extends State<ProfileView> {
                             style: const TextStyle(color: Colors.white),
                             decoration: InputDecoration(
                               hintText: 'Es. FE-7391...',
-                              hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                              hintStyle: const TextStyle(color: Color(0xFF8177A8), fontSize: 13),
                               filled: true,
-                              fillColor: const Color(0xFF0F172A),
+                              fillColor: const Color(0xFF100B20),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                               suffixIcon: IconButton(
-                                icon: const Icon(Icons.paste_rounded, color: Color(0xFFFACC15), size: 20),
+                                icon: const Icon(Icons.paste_rounded, color: Color(0xFFCEFF32), size: 20),
                                 tooltip: 'Incolla dagli appunti',
                                 onPressed: () async {
                                   final data = await Clipboard.getData(Clipboard.kTextPlain);
@@ -2911,7 +2959,7 @@ class _ProfileViewState extends State<ProfileView> {
                         ElevatedButton(
                           onPressed: _inviaRichiestaAmicizia,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF9333EA),
+                            backgroundColor: const Color(0xFF6E10F7),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           ),
@@ -2946,10 +2994,10 @@ class _ProfileViewState extends State<ProfileView> {
                     FilterChip(
                       selected: _viewModel.filtroGiorniStorico == 1,
                       label: const Text('Ultime 24 ore'),
-                      selectedColor: const Color(0xFF9333EA),
-                      backgroundColor: const Color(0xFF1E293B),
+                      selectedColor: const Color(0xFF6E10F7),
+                      backgroundColor: const Color(0xFF1B1433),
                       labelStyle: TextStyle(
-                        color: _viewModel.filtroGiorniStorico == 1 ? Colors.white : const Color(0xFF94A3B8),
+                        color: _viewModel.filtroGiorniStorico == 1 ? Colors.white : const Color(0xFFAAA1C7),
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),
@@ -2959,10 +3007,10 @@ class _ProfileViewState extends State<ProfileView> {
                     FilterChip(
                       selected: _viewModel.filtroGiorniStorico == 3,
                       label: const Text('Ultimi 3 giorni'),
-                      selectedColor: const Color(0xFF9333EA),
-                      backgroundColor: const Color(0xFF1E293B),
+                      selectedColor: const Color(0xFF6E10F7),
+                      backgroundColor: const Color(0xFF1B1433),
                       labelStyle: TextStyle(
-                        color: _viewModel.filtroGiorniStorico == 3 ? Colors.white : const Color(0xFF94A3B8),
+                        color: _viewModel.filtroGiorniStorico == 3 ? Colors.white : const Color(0xFFAAA1C7),
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),
@@ -2972,10 +3020,10 @@ class _ProfileViewState extends State<ProfileView> {
                     FilterChip(
                       selected: _viewModel.filtroGiorniStorico == 7,
                       label: const Text('Ultimi 7 giorni'),
-                      selectedColor: const Color(0xFF9333EA),
-                      backgroundColor: const Color(0xFF1E293B),
+                      selectedColor: const Color(0xFF6E10F7),
+                      backgroundColor: const Color(0xFF1B1433),
                       labelStyle: TextStyle(
-                        color: _viewModel.filtroGiorniStorico == 7 ? Colors.white : const Color(0xFF94A3B8),
+                        color: _viewModel.filtroGiorniStorico == 7 ? Colors.white : const Color(0xFFAAA1C7),
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),
@@ -2991,7 +3039,7 @@ class _ProfileViewState extends State<ProfileView> {
                   if (storicoFiltrato.isEmpty) {
                     return Text(
                       'Nessuna attività registrata nel periodo selezionato.',
-                      style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 13),
+                      style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 13),
                     );
                   }
                   return ListView.builder(
@@ -3004,13 +3052,13 @@ class _ProfileViewState extends State<ProfileView> {
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: const Color(0xFF1B1433),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: const Color(0xFF493B73)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.history_toggle_off, color: Color(0xFF9333EA), size: 18),
+                          const Icon(Icons.history_toggle_off, color: Color(0xFF6E10F7), size: 18),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -3043,7 +3091,7 @@ class _ProfileViewState extends State<ProfileView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFF100B20),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -3065,7 +3113,7 @@ class _ProfileViewState extends State<ProfileView> {
                       width: 44,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF475569),
+                        color: const Color(0xFF5D4E89),
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -3078,10 +3126,10 @@ class _ProfileViewState extends State<ProfileView> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6366F1).withValues(alpha: 0.2),
+                          color: const Color(0xFF8B6CFF).withValues(alpha: 0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.manage_accounts_rounded, color: Color(0xFF818CF8), size: 24),
+                        child: const Icon(Icons.manage_accounts_rounded, color: Color(0xFFB99AFF), size: 24),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -3100,7 +3148,7 @@ class _ProfileViewState extends State<ProfileView> {
                               'Informazioni personali e gestione account',
                               style: GoogleFonts.inter(
                                 fontSize: 11,
-                                color: const Color(0xFF94A3B8),
+                                color: const Color(0xFFAAA1C7),
                               ),
                             ),
                           ],
@@ -3121,16 +3169,16 @@ class _ProfileViewState extends State<ProfileView> {
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.2,
-                      color: const Color(0xFF818CF8),
+                      color: const Color(0xFFB99AFF),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF1B1433),
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: const Color(0xFF493B73)),
                     ),
                     child: Column(
                       children: [
@@ -3140,33 +3188,33 @@ class _ProfileViewState extends State<ProfileView> {
                           value: utente.nome,
                         ),
                         if (utente.cognome.isNotEmpty) ...[
-                          const Divider(color: Color(0xFF334155), height: 20),
+                          const Divider(color: Color(0xFF493B73), height: 20),
                           _buildInfoRow(
                             icon: Icons.badge_outlined,
                             label: 'Cognome',
                             value: utente.cognome,
                           ),
                         ],
-                        const Divider(color: Color(0xFF334155), height: 20),
+                        const Divider(color: Color(0xFF493B73), height: 20),
                         _buildInfoRow(
                           icon: Icons.sports_esports_rounded,
                           label: 'Nickname in Gioco',
                           value: '@${utente.nickname}',
-                          valueColor: const Color(0xFFFACC15),
+                          valueColor: const Color(0xFFCEFF32),
                         ),
-                        const Divider(color: Color(0xFF334155), height: 20),
+                        const Divider(color: Color(0xFF493B73), height: 20),
                         _buildInfoRow(
                           icon: Icons.alternate_email_rounded,
                           label: 'Email',
                           value: utente.email,
                         ),
-                        const Divider(color: Color(0xFF334155), height: 20),
+                        const Divider(color: Color(0xFF493B73), height: 20),
                         _buildInfoRow(
                           icon: Icons.key_rounded,
                           label: 'Codice Amico',
                           value: utente.codiceAmico,
                           trailing: IconButton(
-                            icon: const Icon(Icons.copy_rounded, color: Color(0xFFFACC15), size: 18),
+                            icon: const Icon(Icons.copy_rounded, color: Color(0xFFCEFF32), size: 18),
                             tooltip: 'Copia codice',
                             onPressed: () {
                               Clipboard.setData(ClipboardData(text: utente.codiceAmico));
@@ -3174,18 +3222,18 @@ class _ProfileViewState extends State<ProfileView> {
                             },
                           ),
                         ),
-                        const Divider(color: Color(0xFF334155), height: 20),
+                        const Divider(color: Color(0xFF493B73), height: 20),
                         _buildInfoRow(
                           icon: Icons.calendar_today_rounded,
                           label: 'Data di Iscrizione',
                           value: utente.dataRegistrazione,
                         ),
-                        const Divider(color: Color(0xFF334155), height: 20),
+                        const Divider(color: Color(0xFF493B73), height: 20),
                         _buildInfoRow(
                           icon: Icons.verified_user_outlined,
                           label: 'Stato Profilo',
                           value: 'Attivo & Verificato',
-                          valueColor: const Color(0xFF10B981),
+                          valueColor: const Color(0xFF35E08A),
                         ),
                       ],
                     ),
@@ -3200,7 +3248,7 @@ class _ProfileViewState extends State<ProfileView> {
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.2,
-                        color: const Color(0xFFF59E0B),
+                        color: const Color(0xFFFFB547),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -3208,21 +3256,21 @@ class _ProfileViewState extends State<ProfileView> {
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            const Color(0xFFF59E0B).withValues(alpha: 0.12),
-                            const Color(0xFF1E293B),
+                            const Color(0xFFFFB547).withValues(alpha: 0.12),
+                            const Color(0xFF1B1433),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4), width: 1.5),
+                        border: Border.all(color: const Color(0xFFFFB547).withValues(alpha: 0.4), width: 1.5),
                       ),
                       child: ListTile(
                         leading: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
+                            color: const Color(0xFFFFB547).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(Icons.shield_rounded, color: Color(0xFFF59E0B), size: 22),
+                          child: const Icon(Icons.shield_rounded, color: Color(0xFFFFB547), size: 22),
                         ),
                         title: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -3238,23 +3286,23 @@ class _ProfileViewState extends State<ProfileView> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF59E0B).withValues(alpha: 0.3),
+                                color: const Color(0xFFFFB547).withValues(alpha: 0.3),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
                                 'ADMIN',
-                                style: GoogleFonts.poppins(fontSize: 9, fontWeight: FontWeight.bold, color: const Color(0xFFFDE68A)),
+                                style: GoogleFonts.poppins(fontSize: 9, fontWeight: FontWeight.bold, color: const Color(0xFFE5FF8A)),
                               ),
                             ),
                           ],
                         ),
                         subtitle: Text(
                           'Esamina segnalazioni, ammonisci o banna',
-                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFCBD5E1)),
+                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFD8D2EE)),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFF59E0B), size: 14),
+                        trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFFFB547), size: 14),
                         onTap: () {
                           Navigator.of(ctx).pop();
                           _mostraModalCentroModerazione();
@@ -3271,25 +3319,25 @@ class _ProfileViewState extends State<ProfileView> {
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.2,
-                      color: const Color(0xFFFACC15),
+                      color: const Color(0xFFCEFF32),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF1B1433),
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.3)),
+                      border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.3)),
                     ),
                     child: ListTile(
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                          color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.music_note_rounded, color: Color(0xFFFACC15), size: 22),
+                        child: const Icon(Icons.music_note_rounded, color: Color(0xFFCEFF32), size: 22),
                       ),
                       title: Row(
                         children: [
@@ -3301,21 +3349,21 @@ class _ProfileViewState extends State<ProfileView> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                              color: const Color(0xFF35E08A).withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               'PERSONALIZZABILI',
-                              style: GoogleFonts.poppins(fontSize: 8, fontWeight: FontWeight.w700, color: const Color(0xFF34D399)),
+                              style: GoogleFonts.poppins(fontSize: 8, fontWeight: FontWeight.w700, color: const Color(0xFF6AF0AA)),
                             ),
                           ),
                         ],
                       ),
                       subtitle: Text(
                         'Personalizza il suono per Bonus, Malus, F.E.A.R., Regole ed Inviti',
-                        style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                        style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                       ),
-                      trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF64748B), size: 14),
+                      trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF8177A8), size: 14),
                       onTap: () {
                         Navigator.of(ctx).pop();
                         _mostraModalPersonalizzazioneSuoni();
@@ -3331,15 +3379,15 @@ class _ProfileViewState extends State<ProfileView> {
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.2,
-                      color: const Color(0xFF10B981),
+                      color: const Color(0xFF35E08A),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF1B1433),
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: const Color(0xFF493B73)),
                     ),
                     child: Column(
                       children: [
@@ -3347,10 +3395,10 @@ class _ProfileViewState extends State<ProfileView> {
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                              color: const Color(0xFFFF5C6C).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.block_rounded, color: Color(0xFFF87171), size: 20),
+                            child: const Icon(Icons.block_rounded, color: Color(0xFFFF8A96), size: 20),
                           ),
                           title: Row(
                             children: [
@@ -3362,35 +3410,35 @@ class _ProfileViewState extends State<ProfileView> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEF4444).withValues(alpha: 0.2),
+                                  color: const Color(0xFFFF5C6C).withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
                                   '${utente.utentiBloccati.length}',
-                                  style: GoogleFonts.poppins(fontSize: 9, fontWeight: FontWeight.w700, color: const Color(0xFFFCA5A5)),
+                                  style: GoogleFonts.poppins(fontSize: 9, fontWeight: FontWeight.w700, color: const Color(0xFFFFB3BA)),
                                 ),
                               ),
                             ],
                           ),
                           subtitle: Text(
                             'Gestisci e sblocca gli utenti che hai bloccato',
-                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                           ),
-                          trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF64748B), size: 14),
+                          trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF8177A8), size: 14),
                           onTap: () {
                             Navigator.of(ctx).pop();
                             _mostraModalUtentiBloccati();
                           },
                         ),
-                        const Divider(color: Color(0xFF334155), height: 1),
+                        const Divider(color: Color(0xFF493B73), height: 1),
                         ListTile(
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                              color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.tune_rounded, color: Color(0xFFFACC15), size: 20),
+                            child: const Icon(Icons.tune_rounded, color: Color(0xFFCEFF32), size: 20),
                           ),
                           title: Text(
                             'Preferenze Privacy Annunci (GDPR)',
@@ -3398,23 +3446,23 @@ class _ProfileViewState extends State<ProfileView> {
                           ),
                           subtitle: Text(
                             'Gestisci o revoca il consenso per gli annunci personalizzati',
-                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                           ),
-                          trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF64748B), size: 14),
+                          trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF8177A8), size: 14),
                           onTap: () {
                             Navigator.of(ctx).pop();
                             AdMobService.instance.showPrivacyOptionsForm(context);
                           },
                         ),
-                        const Divider(color: Color(0xFF334155), height: 1),
+                        const Divider(color: Color(0xFF493B73), height: 1),
                         ListTile(
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                              color: const Color(0xFF35E08A).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.privacy_tip_outlined, color: Color(0xFF34D399), size: 20),
+                            child: const Icon(Icons.privacy_tip_outlined, color: Color(0xFF6AF0AA), size: 20),
                           ),
                           title: Text(
                             'Privacy Policy & Termini',
@@ -3422,9 +3470,9 @@ class _ProfileViewState extends State<ProfileView> {
                           ),
                           subtitle: Text(
                             'Consulta l\'informativa GDPR e i Termini di Servizio',
-                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                           ),
-                          trailing: const Icon(Icons.open_in_new_rounded, color: Color(0xFF64748B), size: 14),
+                          trailing: const Icon(Icons.open_in_new_rounded, color: Color(0xFF8177A8), size: 14),
                           onTap: () async {
                             final uri = Uri.parse('https://fantaeventi-backend-2-0.onrender.com/privacy');
                             try {
@@ -3444,15 +3492,15 @@ class _ProfileViewState extends State<ProfileView> {
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.2,
-                      color: const Color(0xFF94A3B8),
+                      color: const Color(0xFFAAA1C7),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF1B1433),
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: const Color(0xFF493B73)),
                     ),
                     child: Column(
                       children: [
@@ -3460,10 +3508,10 @@ class _ProfileViewState extends State<ProfileView> {
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                              color: const Color(0xFF4D8DFF).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.lock_reset_rounded, color: Color(0xFF60A5FA), size: 20),
+                            child: const Icon(Icons.lock_reset_rounded, color: Color(0xFF83B5FF), size: 20),
                           ),
                           title: Text(
                             'Reimposta Password',
@@ -3471,23 +3519,23 @@ class _ProfileViewState extends State<ProfileView> {
                           ),
                           subtitle: Text(
                             'Invia codice di verifica per cambiare password',
-                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                           ),
-                          trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF64748B), size: 14),
+                          trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF8177A8), size: 14),
                           onTap: () {
                             Navigator.of(ctx).pop();
                             _mostraDialogReimpostaPassword();
                           },
                         ),
-                        const Divider(color: Color(0xFF334155), height: 1),
+                        const Divider(color: Color(0xFF493B73), height: 1),
                         ListTile(
                           leading: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                              color: const Color(0xFFFF5C6C).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.logout_rounded, color: Color(0xFFF87171), size: 20),
+                            child: const Icon(Icons.logout_rounded, color: Color(0xFFFF8A96), size: 20),
                           ),
                           title: Text(
                             'Disconnetti (Logout)',
@@ -3495,9 +3543,9 @@ class _ProfileViewState extends State<ProfileView> {
                           ),
                           subtitle: Text(
                             'Termina la sessione su questo dispositivo',
-                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                           ),
-                          trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF64748B), size: 14),
+                          trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF8177A8), size: 14),
                           onTap: () => _eseguiLogout(ctx),
                         ),
                       ],
@@ -3512,16 +3560,16 @@ class _ProfileViewState extends State<ProfileView> {
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.2,
-                      color: const Color(0xFFEF4444),
+                      color: const Color(0xFFFF5C6C),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF1B1433),
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
+                      border: Border.all(color: const Color(0xFFFF5C6C).withValues(alpha: 0.4)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -3531,7 +3579,7 @@ class _ProfileViewState extends State<ProfileView> {
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFFFCA5A5),
+                            color: const Color(0xFFFFB3BA),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -3539,7 +3587,7 @@ class _ProfileViewState extends State<ProfileView> {
                           'Questa operazione rimuoverà irreversibilmente il tuo profilo, i punteggi, i badge e la cronologia delle votazioni conforme alle policy di privacy.',
                           style: GoogleFonts.inter(
                             fontSize: 11.5,
-                            color: const Color(0xFF94A3B8),
+                            color: const Color(0xFFAAA1C7),
                             height: 1.4,
                           ),
                         ),
@@ -3547,17 +3595,17 @@ class _ProfileViewState extends State<ProfileView> {
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton.icon(
-                            icon: const Icon(Icons.delete_forever_rounded, color: Color(0xFFEF4444), size: 18),
+                            icon: const Icon(Icons.delete_forever_rounded, color: Color(0xFFFF5C6C), size: 18),
                             label: Text(
                               'Elimina Definitivamente Account',
                               style: GoogleFonts.poppins(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFFEF4444),
+                                color: const Color(0xFFFF5C6C),
                               ),
                             ),
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
+                              side: const BorderSide(color: Color(0xFFFF5C6C), width: 1.5),
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
@@ -3589,7 +3637,7 @@ class _ProfileViewState extends State<ProfileView> {
   }) {
     return Row(
       children: [
-        Icon(icon, color: const Color(0xFF64748B), size: 18),
+        Icon(icon, color: const Color(0xFF8177A8), size: 18),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -3597,7 +3645,7 @@ class _ProfileViewState extends State<ProfileView> {
             children: [
               Text(
                 label,
-                style: GoogleFonts.inter(fontSize: 10.5, color: const Color(0xFF94A3B8), fontWeight: FontWeight.w500),
+                style: GoogleFonts.inter(fontSize: 10.5, color: const Color(0xFFAAA1C7), fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: 2),
               Text(
@@ -3622,14 +3670,14 @@ class _ProfileViewState extends State<ProfileView> {
       context: context,
       builder: (dialogCtx) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: const Color(0xFF1B1433),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
+            side: const BorderSide(color: Color(0xFFFF5C6C), width: 1.5),
           ),
           title: Row(
             children: [
-              const Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444), size: 28),
+              const Icon(Icons.warning_amber_rounded, color: Color(0xFFFF5C6C), size: 28),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -3645,12 +3693,12 @@ class _ProfileViewState extends State<ProfileView> {
             children: [
               Text(
                 'Attenzione: questa azione è irreversibile.',
-                style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.bold, color: const Color(0xFFFCA5A5)),
+                style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.bold, color: const Color(0xFFFFB3BA)),
               ),
               const SizedBox(height: 10),
               Text(
                 'Tutti i dati dell\'utente "${utente.nome}", inclusi ${utente.puntiTotali} punti totali, ${utente.badgeList.length} badge e lo storico completo delle votazioni, verranno eliminati per sempre dal database.',
-                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8), height: 1.4),
+                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7), height: 1.4),
               ),
             ],
           ),
@@ -3659,12 +3707,12 @@ class _ProfileViewState extends State<ProfileView> {
               onPressed: () => Navigator.of(dialogCtx).pop(),
               child: Text(
                 'Annulla',
-                style: GoogleFonts.poppins(color: const Color(0xFF94A3B8), fontWeight: FontWeight.w600),
+                style: GoogleFonts.poppins(color: const Color(0xFFAAA1C7), fontWeight: FontWeight.w600),
               ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEF4444),
+                backgroundColor: const Color(0xFFFF5C6C),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
@@ -3691,14 +3739,14 @@ class _ProfileViewState extends State<ProfileView> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E293B),
+            color: const Color(0xFF1B1433),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF334155)),
+            border: Border.all(color: const Color(0xFF493B73)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const CircularProgressIndicator(color: Color(0xFFEF4444)),
+              const CircularProgressIndicator(color: Color(0xFFFF5C6C)),
               const SizedBox(height: 16),
               Text(
                 'Eliminazione account in corso...',
@@ -3732,11 +3780,11 @@ class _ProfileViewState extends State<ProfileView> {
       context: context,
       builder: (dCtx) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: const Color(0xFF1B1433),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: Row(
             children: [
-              const Icon(Icons.lock_reset_rounded, color: Color(0xFF60A5FA), size: 24),
+              const Icon(Icons.lock_reset_rounded, color: Color(0xFF83B5FF), size: 24),
               const SizedBox(width: 10),
               Text(
                 'Reimposta Password',
@@ -3746,16 +3794,16 @@ class _ProfileViewState extends State<ProfileView> {
           ),
           content: Text(
             'Vuoi richiedere un codice di verifica alla tua email (${utente.email}) per reimpostare la tua password?',
-            style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFF94A3B8), height: 1.4),
+            style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFFAAA1C7), height: 1.4),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dCtx).pop(),
-              child: Text('Chiudi', style: GoogleFonts.poppins(color: const Color(0xFF94A3B8))),
+              child: Text('Chiudi', style: GoogleFonts.poppins(color: const Color(0xFFAAA1C7))),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF3B82F6),
+                backgroundColor: const Color(0xFF4D8DFF),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
@@ -3784,10 +3832,10 @@ class _ProfileViewState extends State<ProfileView> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: const Color(0xFF1B1433),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFFACC15).withValues(alpha: 0.3),
+          color: const Color(0xFFCEFF32).withValues(alpha: 0.3),
           width: 1.2,
         ),
         boxShadow: [
@@ -3820,26 +3868,26 @@ class _ProfileViewState extends State<ProfileView> {
           const SizedBox(height: 6),
           Text(
             'Titoli conquistati negli eventi conclusi a cui hai partecipato.',
-            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+            style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
           ),
           const SizedBox(height: 14),
           Row(
               children: [
                 Expanded(
                   child: _buildBachecaBadge(
-                    icon: '👑',
+                    assetPath: 'assets/titoli/campione.png',
                     label: 'Campione',
                     count: _viewModel.countCampione,
-                    color: const Color(0xFFFACC15),
+                    color: const Color(0xFFCEFF32),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _buildBachecaBadge(
-                    icon: '🤡',
+                    assetPath: 'assets/titoli/re_malus.png',
                     label: 'Re Malus',
                     count: _viewModel.countReMalus,
-                    color: const Color(0xFFEF4444),
+                    color: const Color(0xFFFF5C6C),
                   ),
                 ),
               ],
@@ -3849,19 +3897,19 @@ class _ProfileViewState extends State<ProfileView> {
               children: [
                 Expanded(
                   child: _buildBachecaBadge(
-                    icon: '⚖️',
+                    assetPath: 'assets/titoli/avvocato.png',
                     label: 'Avvocato',
                     count: _viewModel.countAvvocato,
-                    color: const Color(0xFF38BDF8),
+                    color: const Color(0xFF55C7FF),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _buildBachecaBadge(
-                    icon: '👻',
+                    assetPath: 'assets/titoli/fantasma.png',
                     label: 'Fantasma',
                     count: _viewModel.countFantasma,
-                    color: const Color(0xFF94A3B8),
+                    color: const Color(0xFFAAA1C7),
                   ),
                 ),
               ],
@@ -3871,19 +3919,19 @@ class _ProfileViewState extends State<ProfileView> {
               children: [
                 Expanded(
                   child: _buildBachecaBadge(
-                    icon: '🕵️',
+                    assetPath: 'assets/titoli/sbirro.png',
                     label: 'Lo Sbirro',
                     count: _viewModel.countSbirro,
-                    color: const Color(0xFFF97316),
+                    color: const Color(0xFFFF8A3D),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _buildBachecaBadge(
-                    icon: '⚡',
+                    assetPath: 'assets/titoli/giustiziere.png',
                     label: 'Giustiziere',
                     count: _viewModel.countGiustiziere,
-                    color: const Color(0xFF10B981),
+                    color: const Color(0xFF35E08A),
                   ),
                 ),
               ],
@@ -3894,7 +3942,7 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   Widget _buildBachecaBadge({
-    required String icon,
+    required String assetPath,
     required String label,
     required int count,
     required Color color,
@@ -3903,16 +3951,25 @@ class _ProfileViewState extends State<ProfileView> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: const Color(0xFF100B20),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: hasTitle ? color.withValues(alpha: 0.4) : const Color(0xFF334155),
+          color: hasTitle ? color.withValues(alpha: 0.4) : const Color(0xFF493B73),
           width: 1,
         ),
       ),
       child: Row(
         children: [
-          Text(icon, style: const TextStyle(fontSize: 18)),
+          Opacity(
+            opacity: hasTitle ? 1.0 : 0.42,
+            child: Image.asset(
+              assetPath,
+              width: 28,
+              height: 28,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -3926,7 +3983,7 @@ class _ProfileViewState extends State<ProfileView> {
                   style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: hasTitle ? Colors.white : const Color(0xFF64748B),
+                    color: hasTitle ? Colors.white : const Color(0xFF8177A8),
                   ),
                 ),
                 Text(
@@ -3936,7 +3993,7 @@ class _ProfileViewState extends State<ProfileView> {
                   style: GoogleFonts.inter(
                     fontSize: 10,
                     fontWeight: hasTitle ? FontWeight.w600 : FontWeight.normal,
-                    color: hasTitle ? color : const Color(0xFF64748B),
+                    color: hasTitle ? color : const Color(0xFF8177A8),
                   ),
                 ),
               ],
@@ -3951,7 +4008,7 @@ class _ProfileViewState extends State<ProfileView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFF100B20),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -3975,7 +4032,7 @@ class _ProfileViewState extends State<ProfileView> {
                       width: 44,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF475569),
+                        color: const Color(0xFF5D4E89),
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -3988,10 +4045,10 @@ class _ProfileViewState extends State<ProfileView> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                          color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.music_note_rounded, color: Color(0xFFFACC15), size: 26),
+                        child: const Icon(Icons.music_note_rounded, color: Color(0xFFCEFF32), size: 26),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -4010,7 +4067,7 @@ class _ProfileViewState extends State<ProfileView> {
                               'Personalizza suonerie ed effetti per ogni evento',
                               style: GoogleFonts.inter(
                                 fontSize: 11,
-                                color: const Color(0xFF94A3B8),
+                                color: const Color(0xFFAAA1C7),
                               ),
                             ),
                           ],
@@ -4028,21 +4085,21 @@ class _ProfileViewState extends State<ProfileView> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF1B1433),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF6366F1).withValues(alpha: 0.4)),
+                      border: Border.all(color: const Color(0xFF8B6CFF).withValues(alpha: 0.4)),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.info_outline_rounded, color: Color(0xFF818CF8), size: 20),
+                        const Icon(Icons.info_outline_rounded, color: Color(0xFFB99AFF), size: 20),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             'Ogni tipo di notifica possiede un canale dedicato. Con "Scegli Suono" puoi impostare qualsiasi suoneria del tuo smartphone, una traccia audio o una registrazione vocale!',
                             style: GoogleFonts.inter(
                               fontSize: 11.5,
-                              color: const Color(0xFFCBD5E1),
+                              color: const Color(0xFFD8D2EE),
                               height: 1.35,
                             ),
                           ),
@@ -4056,10 +4113,10 @@ class _ProfileViewState extends State<ProfileView> {
                   _buildSoundChannelCard(
                     title: 'Assegnazione Bonus',
                     badge: 'BONUS',
-                    badgeColor: const Color(0xFF10B981),
+                    badgeColor: const Color(0xFF35E08A),
                     subtitle: 'Ricezione di un bonus o guadagno di punti',
                     icon: Icons.emoji_events_rounded,
-                    iconColor: const Color(0xFFFACC15),
+                    iconColor: const Color(0xFFCEFF32),
                     channelId: 'fantaeventi_bonus',
                     testTitle: '🏆 Bonus Assegnato! (+50 PT)',
                     testBody: 'Hai ricevuto un nuovo bonus per l\'evento di stasera!',
@@ -4071,10 +4128,10 @@ class _ProfileViewState extends State<ProfileView> {
                   _buildSoundChannelCard(
                     title: 'Assegnazione Malus',
                     badge: 'MALUS',
-                    badgeColor: const Color(0xFFEF4444),
+                    badgeColor: const Color(0xFFFF5C6C),
                     subtitle: 'Subito un malus o penalità di punteggio',
                     icon: Icons.dangerous_rounded,
-                    iconColor: const Color(0xFFEF4444),
+                    iconColor: const Color(0xFFFF5C6C),
                     channelId: 'fantaeventi_malus',
                     testTitle: '💀 Malus Assegnato! (-30 PT)',
                     testBody: 'Ti è stata inflitta una penalità durante la festa!',
@@ -4086,10 +4143,10 @@ class _ProfileViewState extends State<ProfileView> {
                   _buildSoundChannelCard(
                     title: 'F.E.A.R. & Sentenze Giudice',
                     badge: 'F.E.A.R. LIVE',
-                    badgeColor: const Color(0xFF38BDF8),
+                    badgeColor: const Color(0xFF55C7FF),
                     subtitle: 'Nomina a Giudice, testimonianza o esito contestazione',
                     icon: Icons.gavel_rounded,
-                    iconColor: const Color(0xFF38BDF8),
+                    iconColor: const Color(0xFF55C7FF),
                     channelId: 'fantaeventi_var',
                     testTitle: '📺 Chiamata al F.E.A.R.!',
                     testBody: 'Sei stato nominato Giudice per una contestazione!',
@@ -4101,10 +4158,10 @@ class _ProfileViewState extends State<ProfileView> {
                   _buildSoundChannelCard(
                     title: 'Nuove Regole Approvate',
                     badge: 'REGOLA',
-                    badgeColor: const Color(0xFF10B981),
+                    badgeColor: const Color(0xFF35E08A),
                     subtitle: 'Quando una proposta supera il quorum ed entra nel catalogo',
                     icon: Icons.verified_rounded,
-                    iconColor: const Color(0xFF10B981),
+                    iconColor: const Color(0xFF35E08A),
                     channelId: 'fantaeventi_rules',
                     testTitle: '🎉 Nuova Regola Approvata!',
                     testBody: 'La regola proposta ha raggiunto il quorum ed è ora attiva nel catalogo!',
@@ -4116,10 +4173,10 @@ class _ProfileViewState extends State<ProfileView> {
                   _buildSoundChannelCard(
                     title: 'Nuove Proposte da Votare',
                     badge: 'VOTI',
-                    badgeColor: const Color(0xFFF59E0B),
+                    badgeColor: const Color(0xFFFFB547),
                     subtitle: 'Quando un partecipante propone un nuovo Bonus/Malus',
                     icon: Icons.how_to_vote_rounded,
-                    iconColor: const Color(0xFFF59E0B),
+                    iconColor: const Color(0xFFFFB547),
                     channelId: 'fantaeventi_channel',
                     testTitle: '⚡ Nuova Proposta da Votare!',
                     testBody: 'Cloud ha proposto un nuovo Bonus da votare nella tua lega!',
@@ -4131,10 +4188,10 @@ class _ProfileViewState extends State<ProfileView> {
                   _buildSoundChannelCard(
                     title: 'Inviti & Richieste Amicizia',
                     badge: 'SOCIAL',
-                    badgeColor: const Color(0xFFA855F7),
+                    badgeColor: const Color(0xFF9A45FF),
                     subtitle: 'Nuovi inviti ad eventi o conferme di amicizia',
                     icon: Icons.celebration_rounded,
-                    iconColor: const Color(0xFFA855F7),
+                    iconColor: const Color(0xFF9A45FF),
                     channelId: 'fantaeventi_invites',
                     testTitle: '🎉 Nuovo Invito ad Evento!',
                     testBody: 'Cloud ti ha invitato ad una nuova sfida FantaEventi!',
@@ -4146,10 +4203,10 @@ class _ProfileViewState extends State<ProfileView> {
                   _buildSoundChannelCard(
                     title: 'Generali',
                     badge: 'GENERALI',
-                    badgeColor: const Color(0xFF0EA5E9),
+                    badgeColor: const Color(0xFF24A9E8),
                     subtitle: 'Tutti gli altri tipi di notifiche',
                     icon: Icons.notifications_active_rounded,
-                    iconColor: const Color(0xFF38BDF8),
+                    iconColor: const Color(0xFF55C7FF),
                     channelId: 'fantaeventi_general',
                     testTitle: '⏳ Ultimi 10 Minuti di Evento!',
                     testBody: 'Affrettati a fare più bonus possibili ed evita i malus per scalare la classifica!',
@@ -4161,17 +4218,17 @@ class _ProfileViewState extends State<ProfileView> {
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
-                      icon: const Icon(Icons.settings_outlined, color: Color(0xFF94A3B8), size: 18),
+                      icon: const Icon(Icons.settings_outlined, color: Color(0xFFAAA1C7), size: 18),
                       label: Text(
                         'Tutte le Impostazioni Notifiche App',
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFFCBD5E1),
+                          color: const Color(0xFFD8D2EE),
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF334155), width: 1.2),
+                        side: const BorderSide(color: Color(0xFF493B73), width: 1.2),
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
@@ -4200,7 +4257,7 @@ class _ProfileViewState extends State<ProfileView> {
     final currentLabel = PushNotificationService.instance.getCustomIosSoundLabel(channelId);
     await showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -4217,14 +4274,14 @@ class _ProfileViewState extends State<ProfileView> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF64748B),
+                    color: const Color(0xFF8177A8),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               Row(
                 children: [
-                  const Icon(Icons.music_note_rounded, color: Color(0xFFFACC15), size: 22),
+                  const Icon(Icons.music_note_rounded, color: Color(0xFFCEFF32), size: 22),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -4243,23 +4300,23 @@ class _ProfileViewState extends State<ProfileView> {
                 currentLabel != null && currentLabel.isNotEmpty
                     ? 'Attivo ora: 🎵 $currentLabel'
                     : 'Attivo ora: 🔔 Suono predefinito iPhone',
-                style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12),
               ),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  icon: const Icon(Icons.library_music_rounded, color: Color(0xFF0F172A), size: 18),
+                  icon: const Icon(Icons.library_music_rounded, color: Color(0xFF100B20), size: 18),
                   label: Text(
                     'Scegli file audio dal tuo iPhone',
                     style: GoogleFonts.poppins(
-                      color: const Color(0xFF0F172A),
+                      color: const Color(0xFF100B20),
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFACC15),
+                    backgroundColor: const Color(0xFFCEFF32),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -4294,17 +4351,17 @@ class _ProfileViewState extends State<ProfileView> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    icon: const Icon(Icons.restore_rounded, color: Color(0xFFCBD5E1), size: 18),
+                    icon: const Icon(Icons.restore_rounded, color: Color(0xFFD8D2EE), size: 18),
                     label: Text(
                       'Ripristina suono predefinito iPhone',
                       style: GoogleFonts.poppins(
-                        color: const Color(0xFFCBD5E1),
+                        color: const Color(0xFFD8D2EE),
                         fontWeight: FontWeight.w600,
                         fontSize: 12.5,
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF475569)),
+                      side: const BorderSide(color: Color(0xFF5D4E89)),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -4348,9 +4405,9 @@ class _ProfileViewState extends State<ProfileView> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: const Color(0xFF1B1433),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: const Color(0xFF493B73)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4405,7 +4462,7 @@ class _ProfileViewState extends State<ProfileView> {
                       subtitle,
                       style: GoogleFonts.inter(
                         fontSize: 11,
-                        color: const Color(0xFF94A3B8),
+                        color: const Color(0xFFAAA1C7),
                       ),
                     ),
                     if (Platform.isIOS) ...[
@@ -4420,8 +4477,8 @@ class _ProfileViewState extends State<ProfileView> {
                           fontSize: 10.5,
                           fontWeight: FontWeight.w600,
                           color: (iosSoundLabel != null && iosSoundLabel.isNotEmpty)
-                              ? const Color(0xFF10B981)
-                              : const Color(0xFF64748B),
+                              ? const Color(0xFF35E08A)
+                              : const Color(0xFF8177A8),
                         ),
                       ),
                     ],
@@ -4435,17 +4492,17 @@ class _ProfileViewState extends State<ProfileView> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  icon: const Icon(Icons.tune_rounded, size: 15, color: Color(0xFFFACC15)),
+                  icon: const Icon(Icons.tune_rounded, size: 15, color: Color(0xFFCEFF32)),
                   label: Text(
                     'Scegli Suono',
                     style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFFFACC15),
+                      color: const Color(0xFFCEFF32),
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: const Color(0xFFFACC15).withValues(alpha: 0.5), width: 1),
+                    side: BorderSide(color: const Color(0xFFCEFF32).withValues(alpha: 0.5), width: 1),
                     padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -4475,7 +4532,7 @@ class _ProfileViewState extends State<ProfileView> {
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6366F1),
+                    backgroundColor: const Color(0xFF8B6CFF),
                     padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -4505,14 +4562,14 @@ class _ProfileViewState extends State<ProfileView> {
     showDialog(
       context: context,
       builder: (dCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: const Color(0xFF1B1433),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: Color(0xFFFACC15), width: 1.4),
+          side: const BorderSide(color: Color(0xFFCEFF32), width: 1.4),
         ),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Color(0xFFFACC15), size: 24),
+            const Icon(Icons.warning_amber_rounded, color: Color(0xFFCEFF32), size: 24),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -4524,15 +4581,15 @@ class _ProfileViewState extends State<ProfileView> {
         ),
         content: Text(
           'Al momento siete entrambi nello stesso evento ("$eventoTitolo"), quindi non puoi bloccarlo.\n\nUna volta concluso l\'evento potrai bloccarlo.',
-          style: GoogleFonts.inter(color: const Color(0xFFCBD5E1), fontSize: 13, height: 1.45),
+          style: GoogleFonts.inter(color: const Color(0xFFD8D2EE), fontSize: 13, height: 1.45),
         ),
         actions: [
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFACC15),
-                foregroundColor: const Color(0xFF0F172A),
+                backgroundColor: const Color(0xFFCEFF32),
+                foregroundColor: const Color(0xFF100B20),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
@@ -4558,11 +4615,11 @@ class _ProfileViewState extends State<ProfileView> {
       context: rootCtx,
       builder: (ctx) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: const Color(0xFF1B1433),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Row(
             children: [
-              const Icon(Icons.block_rounded, color: Color(0xFFEF4444), size: 24),
+              const Icon(Icons.block_rounded, color: Color(0xFFFF5C6C), size: 24),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -4585,24 +4642,24 @@ class _ProfileViewState extends State<ProfileView> {
                 '• Verrà rimosso permanentemente dalla tua lista amici.\n'
                 '• Non potrete più invitarvi a vicenda ad eventi né interagire nel gioco.\n'
                 '• Riceverà una notifica che lo informa del blocco.',
-                style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12, height: 1.5),
+                style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12, height: 1.5),
               ),
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                  color: const Color(0xFF35E08A).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                  border: Border.all(color: const Color(0xFF35E08A).withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, color: Color(0xFF10B981), size: 18),
+                    const Icon(Icons.info_outline_rounded, color: Color(0xFF35E08A), size: 18),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Potrai sbloccarlo in qualsiasi momento dalla tua Area Riservata nella sezione "Utenti Bloccati".',
-                        style: GoogleFonts.inter(color: const Color(0xFF6EE7B7), fontSize: 11, fontWeight: FontWeight.w500),
+                        style: GoogleFonts.inter(color: const Color(0xFFA0F7C8), fontSize: 11, fontWeight: FontWeight.w500),
                       ),
                     ),
                   ],
@@ -4613,11 +4670,11 @@ class _ProfileViewState extends State<ProfileView> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('ANNULLA', style: GoogleFonts.poppins(color: const Color(0xFF94A3B8), fontWeight: FontWeight.w600)),
+              child: Text('ANNULLA', style: GoogleFonts.poppins(color: const Color(0xFFAAA1C7), fontWeight: FontWeight.w600)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEF4444),
+                backgroundColor: const Color(0xFFFF5C6C),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () async {
@@ -4655,11 +4712,11 @@ class _ProfileViewState extends State<ProfileView> {
       context: rootCtx,
       builder: (ctx) => StatefulBuilder(
         builder: (dlgCtx, setDlgState) => AlertDialog(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: const Color(0xFF1B1433),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Row(
             children: [
-              const Icon(Icons.flag_rounded, color: Color(0xFFF59E0B), size: 24),
+              const Icon(Icons.flag_rounded, color: Color(0xFFFFB547), size: 24),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -4676,7 +4733,7 @@ class _ProfileViewState extends State<ProfileView> {
               children: [
                 Text(
                   'Seleziona il motivo della segnalazione:',
-                  style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                  style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12),
                 ),
                 const SizedBox(height: 10),
                 ...['Profilo o foto offensiva', 'Comportamento scorretto nel gioco', 'Spam o messaggi indesiderati', 'Altro'].map((m) {
@@ -4689,7 +4746,7 @@ class _ProfileViewState extends State<ProfileView> {
                         children: [
                           Icon(
                             isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-                            color: isSelected ? const Color(0xFFF59E0B) : const Color(0xFF64748B),
+                            color: isSelected ? const Color(0xFFFFB547) : const Color(0xFF8177A8),
                             size: 18,
                           ),
                           const SizedBox(width: 8),
@@ -4697,7 +4754,7 @@ class _ProfileViewState extends State<ProfileView> {
                             child: Text(
                               m,
                               style: GoogleFonts.inter(
-                                color: isSelected ? Colors.white : const Color(0xFFCBD5E1),
+                                color: isSelected ? Colors.white : const Color(0xFFD8D2EE),
                                 fontSize: 13,
                                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                               ),
@@ -4715,9 +4772,9 @@ class _ProfileViewState extends State<ProfileView> {
                   style: GoogleFonts.inter(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
                     hintText: 'Dettagli aggiuntivi (facoltativo)...',
-                    hintStyle: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 12),
+                    hintStyle: GoogleFonts.inter(color: const Color(0xFF8177A8), fontSize: 12),
                     filled: true,
-                    fillColor: const Color(0xFF0F172A),
+                    fillColor: const Color(0xFF100B20),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                   ),
                 ),
@@ -4727,11 +4784,11 @@ class _ProfileViewState extends State<ProfileView> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text('ANNULLA', style: GoogleFonts.poppins(color: const Color(0xFF94A3B8), fontWeight: FontWeight.w600)),
+              child: Text('ANNULLA', style: GoogleFonts.poppins(color: const Color(0xFFAAA1C7), fontWeight: FontWeight.w600)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF59E0B),
+                backgroundColor: const Color(0xFFFFB547),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () async {
@@ -4754,7 +4811,7 @@ class _ProfileViewState extends State<ProfileView> {
                   }
                 }
               },
-              child: Text('INVIA', style: GoogleFonts.poppins(color: const Color(0xFF0F172A), fontWeight: FontWeight.bold)),
+              child: Text('INVIA', style: GoogleFonts.poppins(color: const Color(0xFF100B20), fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -4767,7 +4824,7 @@ class _ProfileViewState extends State<ProfileView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -4797,7 +4854,7 @@ class _ProfileViewState extends State<ProfileView> {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      const Icon(Icons.block_rounded, color: Color(0xFFEF4444), size: 24),
+                      const Icon(Icons.block_rounded, color: Color(0xFFFF5C6C), size: 24),
                       const SizedBox(width: 10),
                       Text(
                         'Utenti Bloccati',
@@ -4812,7 +4869,7 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                   Text(
                     'Gli utenti in questa lista non possono interagire con te. Puoi sbloccarli in qualsiasi momento.',
-                    style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                    style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                   ),
                   const SizedBox(height: 16),
                   Expanded(
@@ -4821,7 +4878,7 @@ class _ProfileViewState extends State<ProfileView> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF10B981), size: 48),
+                                const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF35E08A), size: 48),
                                 const SizedBox(height: 12),
                                 Text(
                                   'Nessun utente bloccato',
@@ -4830,7 +4887,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 const SizedBox(height: 4),
                                 Text(
                                   'Non hai bloccato alcun giocatore.',
-                                  style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                                  style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12),
                                 ),
                               ],
                             ),
@@ -4845,15 +4902,15 @@ class _ProfileViewState extends State<ProfileView> {
                                 margin: const EdgeInsets.only(bottom: 10),
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0F172A),
+                                  color: const Color(0xFF100B20),
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: const Color(0xFF334155)),
+                                  border: Border.all(color: const Color(0xFF493B73)),
                                 ),
                                 child: Row(
                                   children: [
                                     CircleAvatar(
                                       radius: 20,
-                                      backgroundColor: const Color(0xFF334155),
+                                      backgroundColor: const Color(0xFF493B73),
                                       child: Text(
                                         nick.isNotEmpty ? nick[0].toUpperCase() : '?',
                                         style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white),
@@ -4879,7 +4936,7 @@ class _ProfileViewState extends State<ProfileView> {
                                         style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                                       ),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF10B981),
+                                        backgroundColor: const Color(0xFF35E08A),
                                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                       ),
@@ -4922,7 +4979,7 @@ class _ProfileViewState extends State<ProfileView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -4956,10 +5013,10 @@ class _ProfileViewState extends State<ProfileView> {
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
+                            color: const Color(0xFFFFB547).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(Icons.shield_rounded, color: Color(0xFFF59E0B), size: 22),
+                          child: const Icon(Icons.shield_rounded, color: Color(0xFFFFB547), size: 22),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -4972,7 +5029,7 @@ class _ProfileViewState extends State<ProfileView> {
                               ),
                               Text(
                                 'Gestione segnalazioni community (Apple Guideline 1.2)',
-                                style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                                style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                               ),
                             ],
                           ),
@@ -4985,18 +5042,18 @@ class _ProfileViewState extends State<ProfileView> {
                     ),
                     const SizedBox(height: 16),
                     if (isLoading)
-                      const Expanded(child: Center(child: CircularProgressIndicator(color: Color(0xFFF59E0B))))
+                      const Expanded(child: Center(child: CircularProgressIndicator(color: Color(0xFFFFB547))))
                     else if (segnalazioni.isEmpty)
                       Expanded(
                         child: Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.verified_user_rounded, color: Color(0xFF10B981), size: 48),
+                              const Icon(Icons.verified_user_rounded, color: Color(0xFF35E08A), size: 48),
                               const SizedBox(height: 12),
                               Text('Nessuna segnalazione', style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                               const SizedBox(height: 4),
-                              Text('Tutti gli utenti stanno rispettando le regole!', style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12)),
+                              Text('Tutti gli utenti stanno rispettando le regole!', style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12)),
                             ],
                           ),
                         ),
@@ -5015,10 +5072,10 @@ class _ProfileViewState extends State<ProfileView> {
                             final dettagli = s['dettagli'] ?? '';
                             final stato = (s['stato'] ?? 'in_attesa').toString();
 
-                            Color statoColor = const Color(0xFFF59E0B);
-                            if (stato == 'ammonito') statoColor = const Color(0xFF38BDF8);
-                            if (stato == 'bannato') statoColor = const Color(0xFFEF4444);
-                            if (stato == 'archiviata' || stato == 'riabilitato') statoColor = const Color(0xFF10B981);
+                            Color statoColor = const Color(0xFFFFB547);
+                            if (stato == 'ammonito') statoColor = const Color(0xFF55C7FF);
+                            if (stato == 'bannato') statoColor = const Color(0xFFFF5C6C);
+                            if (stato == 'archiviata' || stato == 'riabilitato') statoColor = const Color(0xFF35E08A);
 
                             final bool isGiaAmmonito = ApiService().haAmmonizioneAttiva(
                               segnalato,
@@ -5113,9 +5170,9 @@ class _ProfileViewState extends State<ProfileView> {
                               margin: const EdgeInsets.only(bottom: 12),
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0F172A),
+                                color: const Color(0xFF100B20),
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: const Color(0xFF334155)),
+                                border: Border.all(color: const Color(0xFF493B73)),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -5124,20 +5181,20 @@ class _ProfileViewState extends State<ProfileView> {
                                     children: [
                                       Text(
                                         '@$segnalato',
-                                        style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: const Color(0xFFFCA5A5), fontSize: 15),
+                                        style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: const Color(0xFFFFB3BA), fontSize: 15),
                                       ),
                                       if (stato == 'in_attesa' && isGiaAmmonito) ...[
                                         const SizedBox(width: 6),
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
+                                            color: const Color(0xFFFFB547).withValues(alpha: 0.2),
                                             borderRadius: BorderRadius.circular(5),
-                                            border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.5)),
+                                            border: Border.all(color: const Color(0xFFFFB547).withValues(alpha: 0.5)),
                                           ),
                                           child: Text(
                                             '🟨 GIÀ AMMONITO (1/2)',
-                                            style: GoogleFonts.poppins(fontSize: 9, fontWeight: FontWeight.bold, color: const Color(0xFFFBBF24)),
+                                            style: GoogleFonts.poppins(fontSize: 9, fontWeight: FontWeight.bold, color: const Color(0xFFD9FF5A)),
                                           ),
                                         ),
                                       ],
@@ -5157,21 +5214,21 @@ class _ProfileViewState extends State<ProfileView> {
                                       const SizedBox(width: 4),
                                       PopupMenuButton<String>(
                                         tooltip: 'Rimuovi pratica dall\'elenco',
-                                        color: const Color(0xFF1E293B),
+                                        color: const Color(0xFF1B1433),
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(12),
-                                          side: const BorderSide(color: Color(0xFF334155)),
+                                          side: const BorderSide(color: Color(0xFF493B73)),
                                         ),
-                                        icon: const Icon(Icons.more_vert_rounded, color: Color(0xFFCBD5E1), size: 20),
+                                        icon: const Icon(Icons.more_vert_rounded, color: Color(0xFFD8D2EE), size: 20),
                                         onSelected: (val) => eseguiConConferma(val),
                                         itemBuilder: (_) => [
                                           PopupMenuItem(
                                             value: 'elimina',
                                             child: Row(
                                               children: [
-                                                const Icon(Icons.delete_outline_rounded, color: Color(0xFFF87171), size: 18),
+                                                const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF8A96), size: 18),
                                                 const SizedBox(width: 10),
-                                                Text('Rimuovi segnalazione', style: GoogleFonts.inter(color: const Color(0xFFF87171), fontSize: 13)),
+                                                Text('Rimuovi segnalazione', style: GoogleFonts.inter(color: const Color(0xFFFF8A96), fontSize: 13)),
                                               ],
                                             ),
                                           ),
@@ -5188,7 +5245,7 @@ class _ProfileViewState extends State<ProfileView> {
                                     const SizedBox(height: 4),
                                     Text(
                                       '"$dettagli"',
-                                      style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8), fontStyle: FontStyle.italic),
+                                      style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7), fontStyle: FontStyle.italic),
                                     ),
                                   ],
                                   const SizedBox(height: 12),
@@ -5197,10 +5254,10 @@ class _ProfileViewState extends State<ProfileView> {
                                       children: [
                                         Expanded(
                                           child: OutlinedButton.icon(
-                                            icon: const Icon(Icons.warning_amber_rounded, size: 14, color: Color(0xFF38BDF8)),
-                                            label: Text('Ammonisci', style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF38BDF8))),
+                                            icon: const Icon(Icons.warning_amber_rounded, size: 14, color: Color(0xFF55C7FF)),
+                                            label: Text('Ammonisci', style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF55C7FF))),
                                             style: OutlinedButton.styleFrom(
-                                              side: const BorderSide(color: Color(0xFF38BDF8)),
+                                              side: const BorderSide(color: Color(0xFF55C7FF)),
                                               padding: const EdgeInsets.symmetric(vertical: 8),
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                             ),
@@ -5210,10 +5267,10 @@ class _ProfileViewState extends State<ProfileView> {
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: OutlinedButton.icon(
-                                            icon: const Icon(Icons.gavel_rounded, size: 14, color: Color(0xFFEF4444)),
-                                            label: Text('Banna', style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFFEF4444))),
+                                            icon: const Icon(Icons.gavel_rounded, size: 14, color: Color(0xFFFF5C6C)),
+                                            label: Text('Banna', style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFFFF5C6C))),
                                             style: OutlinedButton.styleFrom(
-                                              side: const BorderSide(color: Color(0xFFEF4444)),
+                                              side: const BorderSide(color: Color(0xFFFF5C6C)),
                                               padding: const EdgeInsets.symmetric(vertical: 8),
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                             ),
@@ -5222,10 +5279,10 @@ class _ProfileViewState extends State<ProfileView> {
                                         ),
                                         const SizedBox(width: 8),
                                         OutlinedButton.icon(
-                                          icon: const Icon(Icons.archive_outlined, color: Color(0xFF94A3B8), size: 15),
-                                          label: Text('Archivia', style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFFCBD5E1))),
+                                          icon: const Icon(Icons.archive_outlined, color: Color(0xFFAAA1C7), size: 15),
+                                          label: Text('Archivia', style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFFD8D2EE))),
                                           style: OutlinedButton.styleFrom(
-                                            side: const BorderSide(color: Color(0xFF475569)),
+                                            side: const BorderSide(color: Color(0xFF5D4E89)),
                                             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
                                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                           ),
@@ -5237,13 +5294,13 @@ class _ProfileViewState extends State<ProfileView> {
                                     SizedBox(
                                       width: double.infinity,
                                       child: OutlinedButton.icon(
-                                        icon: const Icon(Icons.lock_open_rounded, size: 15, color: Color(0xFF10B981)),
+                                        icon: const Icon(Icons.lock_open_rounded, size: 15, color: Color(0xFF35E08A)),
                                         label: Text(
                                           'Rimuovi Ban / Riabilita @$segnalato',
-                                          style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.bold, color: const Color(0xFF10B981)),
+                                          style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.bold, color: const Color(0xFF35E08A)),
                                         ),
                                         style: OutlinedButton.styleFrom(
-                                          side: const BorderSide(color: Color(0xFF10B981)),
+                                          side: const BorderSide(color: Color(0xFF35E08A)),
                                           padding: const EdgeInsets.symmetric(vertical: 9),
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                         ),
@@ -5266,7 +5323,7 @@ class _ProfileViewState extends State<ProfileView> {
                                           Expanded(
                                             child: Text(
                                               'Decisione definitiva (${stato.toUpperCase()}) • Usa ⋮ per rimuovere dall\'elenco',
-                                              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                                              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                                             ),
                                           ),
                                         ],
@@ -5296,7 +5353,7 @@ class _ProfileViewState extends State<ProfileView> {
     String titolo = '';
     String sottotitolo = '';
     List<String> conseguenze = [];
-    Color accentColor = const Color(0xFFF59E0B);
+    Color accentColor = const Color(0xFFFFB547);
     IconData iconData = Icons.shield_rounded;
     String confirmLabel = 'CONFERMA';
 
@@ -5308,7 +5365,7 @@ class _ProfileViewState extends State<ProfileView> {
         'La pratica verrà chiusa definitivamente con lo stato "AMMONITO".',
         'L\'account di @$segnalato resterà attivo (1ª ammonizione su 2), ma alla prossima ammonizione scatterà automaticamente il BAN.',
       ];
-      accentColor = const Color(0xFF38BDF8);
+      accentColor = const Color(0xFF55C7FF);
       iconData = Icons.warning_amber_rounded;
       confirmLabel = 'SÌ, AMMONISCI (1/2)';
     } else if (azione == 'banna_seconda_ammonizione') {
@@ -5320,7 +5377,7 @@ class _ProfileViewState extends State<ProfileView> {
         'Riceverà una notifica Push e In-App di sospensione dell\'account per seconda ammonizione.',
         'La decisione su questa pratica sarà definitiva.',
       ];
-      accentColor = const Color(0xFFEF4444);
+      accentColor = const Color(0xFFFF5C6C);
       iconData = Icons.gavel_rounded;
       confirmLabel = 'SÌ, AMMONISCI E BANNA';
     } else if (azione == 'banna') {
@@ -5332,7 +5389,7 @@ class _ProfileViewState extends State<ProfileView> {
         'Non potrà più accedere a FantaEventi finché non deciderai di riabilitarlo.',
         'Riceverà una notifica Push e In-App di sospensione dell\'account.',
       ];
-      accentColor = const Color(0xFFEF4444);
+      accentColor = const Color(0xFFFF5C6C);
       iconData = Icons.gavel_rounded;
       confirmLabel = 'SÌ, BANNA ACCOUNT';
     } else if (azione == 'sbanna') {
@@ -5343,7 +5400,7 @@ class _ProfileViewState extends State<ProfileView> {
         '@$segnalato potrà tornare ad effettuare il login e partecipare agli eventi.',
         'Riceverà una notifica Push e In-App di riabilitazione del profilo.',
       ];
-      accentColor = const Color(0xFF10B981);
+      accentColor = const Color(0xFF35E08A);
       iconData = Icons.lock_open_rounded;
       confirmLabel = 'SÌ, RIABILITA';
     } else if (azione == 'archivia') {
@@ -5354,7 +5411,7 @@ class _ProfileViewState extends State<ProfileView> {
         'Non verrà applicata alcuna sanzione o ammonizione a @$segnalato.',
         'Una volta archiviata non sarà più possibile modificare la decisione (potrai solo rimuovere la pratica dall\'elenco tramite il menù ⋮).',
       ];
-      accentColor = const Color(0xFF10B981);
+      accentColor = const Color(0xFF35E08A);
       iconData = Icons.archive_outlined;
       confirmLabel = 'SÌ, ARCHIVIA';
     } else if (azione == 'elimina') {
@@ -5364,7 +5421,7 @@ class _ProfileViewState extends State<ProfileView> {
         'La pratica verrà rimossa dall\'elenco per mantenere ordinato il Centro Moderazione.',
         'Lo stato dell\'account e le eventuali ammonizioni attive di @$segnalato rimarranno invariate.',
       ];
-      accentColor = const Color(0xFFF87171);
+      accentColor = const Color(0xFFFF8A96);
       iconData = Icons.delete_outline_rounded;
       confirmLabel = 'SÌ, RIMUOVI';
     }
@@ -5372,7 +5429,7 @@ class _ProfileViewState extends State<ProfileView> {
     return showDialog<bool>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: const Color(0xFF1B1433),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: accentColor.withValues(alpha: 0.6), width: 1.5),
@@ -5408,7 +5465,7 @@ class _ProfileViewState extends State<ProfileView> {
             Text(
               sottotitolo,
               style: GoogleFonts.inter(
-                color: const Color(0xFF94A3B8),
+                color: const Color(0xFFAAA1C7),
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -5424,7 +5481,7 @@ class _ProfileViewState extends State<ProfileView> {
                     Expanded(
                       child: Text(
                         c,
-                        style: GoogleFonts.inter(color: const Color(0xFFE2E8F0), fontSize: 12.5, height: 1.35),
+                        style: GoogleFonts.inter(color: const Color(0xFFE9E5F8), fontSize: 12.5, height: 1.35),
                       ),
                     ),
                   ],
@@ -5438,7 +5495,7 @@ class _ProfileViewState extends State<ProfileView> {
             onPressed: () => Navigator.of(dialogCtx).pop(false),
             child: Text(
               'ANNULLA',
-              style: GoogleFonts.poppins(color: const Color(0xFF94A3B8), fontWeight: FontWeight.w600, fontSize: 12.5),
+              style: GoogleFonts.poppins(color: const Color(0xFFAAA1C7), fontWeight: FontWeight.w600, fontSize: 12.5),
             ),
           ),
           ElevatedButton(

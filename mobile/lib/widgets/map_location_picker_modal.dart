@@ -416,7 +416,7 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
     return Container(
       height: height,
       decoration: const BoxDecoration(
-        color: Color(0xFF0F172A),
+        color: Color(0xFF100B20),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: ClipRRect(
@@ -429,7 +429,7 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
               width: 48,
               height: 5,
               decoration: BoxDecoration(
-                color: const Color(0xFF334155),
+                color: const Color(0xFF493B73),
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
@@ -442,10 +442,10 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                      color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.map_rounded, color: Color(0xFFFACC15), size: 22),
+                    child: const Icon(Icons.map_rounded, color: Color(0xFFCEFF32), size: 22),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -463,7 +463,7 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                         Text(
                           'Cerca o tocca un punto qualsiasi per posizionare il pin',
                           style: GoogleFonts.inter(
-                            color: const Color(0xFF94A3B8),
+                            color: const Color(0xFFAAA1C7),
                             fontSize: 12,
                           ),
                         ),
@@ -491,9 +491,9 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                 onChanged: _onSearchChanged,
                 decoration: InputDecoration(
                   hintText: 'Cerca via, piazza, locale, pub o città...',
-                  hintStyle: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 13),
+                  hintStyle: GoogleFonts.inter(color: const Color(0xFF8177A8), fontSize: 13),
                   prefixIcon: IconButton(
-                    icon: const Icon(Icons.search_rounded, color: Color(0xFFFACC15)),
+                    icon: const Icon(Icons.search_rounded, color: Color(0xFFCEFF32)),
                     onPressed: () {
                       _debounceTimer?.cancel();
                       _eseguiRicerca(_searchController.text);
@@ -505,12 +505,12 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                           child: SizedBox(
                             width: 16,
                             height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFFACC15)),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFCEFF32)),
                           ),
                         )
                       : _searchController.text.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.clear_rounded, color: Color(0xFF94A3B8), size: 18),
+                              icon: const Icon(Icons.clear_rounded, color: Color(0xFFAAA1C7), size: 18),
                               onPressed: () {
                                 _debounceTimer?.cancel();
                                 _searchController.clear();
@@ -519,15 +519,15 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                             )
                           : null,
                   filled: true,
-                  fillColor: const Color(0xFF1E293B),
+                  fillColor: const Color(0xFF1B1433),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFF334155)),
+                    borderSide: const BorderSide(color: Color(0xFF493B73)),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Color(0xFFFACC15), width: 1.5),
+                    borderSide: const BorderSide(color: Color(0xFFCEFF32), width: 1.5),
                   ),
                 ),
               ),
@@ -561,7 +561,7 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                             alignment: Alignment.topCenter,
                             child: const Icon(
                               Icons.location_on_rounded,
-                              color: Color(0xFFDC2626),
+                              color: Color(0xFFD9364A),
                               size: 46,
                               shadows: [
                                 Shadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 3)),
@@ -582,19 +582,19 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                       child: Material(
                         elevation: 10,
                         borderRadius: BorderRadius.circular(14),
-                        color: const Color(0xFF1E293B),
+                        color: const Color(0xFF1B1433),
                         child: Container(
                           constraints: const BoxConstraints(maxHeight: 250),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1E293B),
+                            color: const Color(0xFF1B1433),
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.5)),
+                            border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.5)),
                           ),
                           child: ListView.separated(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             shrinkWrap: true,
                             itemCount: _searchResults.length,
-                            separatorBuilder: (_, i) => const Divider(color: Color(0xFF334155), height: 1),
+                            separatorBuilder: (_, i) => const Divider(color: Color(0xFF493B73), height: 1),
                             itemBuilder: (ctx, i) {
                               final item = _searchResults[i];
                               final title = (item['title'] ?? '').toString();
@@ -602,7 +602,7 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
 
                               return ListTile(
                                 visualDensity: VisualDensity.compact,
-                                leading: const Icon(Icons.place_rounded, color: Color(0xFFFACC15), size: 20),
+                                leading: const Icon(Icons.place_rounded, color: Color(0xFFCEFF32), size: 20),
                                 title: Text(
                                   title,
                                   style: GoogleFonts.poppins(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
@@ -611,7 +611,7 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                                 ),
                                 subtitle: Text(
                                   sub,
-                                  style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 11),
+                                  style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 11),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -633,23 +633,23 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                         // Pulsante GPS: La mia posizione in tempo reale
                         FloatingActionButton.small(
                           heroTag: 'my_gps_location_btn',
-                          backgroundColor: const Color(0xFF0F172A).withValues(alpha: 0.95),
-                          foregroundColor: const Color(0xFFFACC15),
+                          backgroundColor: const Color(0xFF100B20).withValues(alpha: 0.95),
+                          foregroundColor: const Color(0xFFCEFF32),
                           tooltip: 'La mia posizione GPS',
                           onPressed: _isLocating ? null : _vaiAllaMiaPosizione,
                           child: _isLocating
                               ? const SizedBox(
                                   width: 18,
                                   height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFFACC15)),
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFCEFF32)),
                                 )
                               : const Icon(Icons.my_location_rounded, size: 20),
                         ),
                         const SizedBox(height: 10),
                         FloatingActionButton.small(
                           heroTag: 'zoom_in_map',
-                          backgroundColor: const Color(0xFF0F172A).withValues(alpha: 0.85),
-                          foregroundColor: const Color(0xFFFACC15),
+                          backgroundColor: const Color(0xFF100B20).withValues(alpha: 0.85),
+                          foregroundColor: const Color(0xFFCEFF32),
                           onPressed: () {
                             final cur = _mapController.camera.zoom;
                             _mapController.move(_selectedLocation, (cur + 1).clamp(4, 18.5));
@@ -659,8 +659,8 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                         const SizedBox(height: 8),
                         FloatingActionButton.small(
                           heroTag: 'zoom_out_map',
-                          backgroundColor: const Color(0xFF0F172A).withValues(alpha: 0.85),
-                          foregroundColor: const Color(0xFFFACC15),
+                          backgroundColor: const Color(0xFF100B20).withValues(alpha: 0.85),
+                          foregroundColor: const Color(0xFFCEFF32),
                           onPressed: () {
                             final cur = _mapController.camera.zoom;
                             _mapController.move(_selectedLocation, (cur - 1).clamp(4, 18.5));
@@ -678,7 +678,7 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
+                color: const Color(0xFF1B1433),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.4),
@@ -699,16 +699,16 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                            color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: _isReverseGeocoding
                               ? const SizedBox(
                                   width: 20,
                                   height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFFACC15)),
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFCEFF32)),
                                 )
-                              : const Icon(Icons.place_rounded, color: Color(0xFFFACC15), size: 24),
+                              : const Icon(Icons.place_rounded, color: Color(0xFFCEFF32), size: 24),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -731,7 +731,7 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                                     ? _currentAddress
                                     : 'Lat: ${_selectedLocation.latitude.toStringAsFixed(4)}, Lon: ${_selectedLocation.longitude.toStringAsFixed(4)}',
                                 style: GoogleFonts.inter(
-                                  color: const Color(0xFF94A3B8),
+                                  color: const Color(0xFFAAA1C7),
                                   fontSize: 12,
                                 ),
                                 maxLines: 2,
@@ -748,17 +748,17 @@ class _MapLocationPickerModalState extends State<MapLocationPickerModal> {
                       height: 48,
                       child: ElevatedButton.icon(
                         onPressed: _conferma,
-                        icon: const Icon(Icons.check_circle_rounded, color: Color(0xFF0F172A)),
+                        icon: const Icon(Icons.check_circle_rounded, color: Color(0xFF100B20)),
                         label: Text(
                           'CONFERMA QUESTO LUOGO',
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w800,
                             fontSize: 14,
-                            color: const Color(0xFF0F172A),
+                            color: const Color(0xFF100B20),
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFACC15),
+                          backgroundColor: const Color(0xFFCEFF32),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),

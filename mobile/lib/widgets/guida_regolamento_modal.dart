@@ -72,7 +72,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
     return Container(
       height: screenHeight * 0.88,
       decoration: const BoxDecoration(
-        color: Color(0xFF1E293B),
+        color: Color(0xFF1B1433),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
@@ -90,7 +90,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
             height: 4,
             margin: const EdgeInsets.only(top: 12, bottom: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF475569),
+              color: const Color(0xFF5D4E89),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -112,8 +112,8 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                       height: 8,
                       decoration: BoxDecoration(
                         color: isCurrent
-                            ? const Color(0xFFFACC15)
-                            : const Color(0xFF475569),
+                            ? const Color(0xFFCEFF32)
+                            : const Color(0xFF5D4E89),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     );
@@ -133,7 +133,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                       style: GoogleFonts.inter(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF94A3B8),
+                        color: const Color(0xFFAAA1C7),
                       ),
                     ),
                   ),
@@ -141,7 +141,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
             ),
           ),
 
-          const Divider(color: Color(0xFF334155), height: 1),
+          const Divider(color: Color(0xFF493B73), height: 1),
 
           // Contenuto PageView
           Expanded(
@@ -163,7 +163,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
             ),
           ),
 
-          const Divider(color: Color(0xFF334155), height: 1),
+          const Divider(color: Color(0xFF493B73), height: 1),
 
           // Barra di navigazione inferiore
           Padding(
@@ -180,8 +180,8 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                     child: ElevatedButton(
                       onPressed: () => _chiudiGuida(startTutorial: widget.isFirstAccess),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFACC15),
-                        foregroundColor: const Color(0xFF0F172A),
+                        backgroundColor: const Color(0xFFCEFF32),
+                        foregroundColor: const Color(0xFF100B20),
                         elevation: 4,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -212,8 +212,8 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                         OutlinedButton(
                           onPressed: _paginaPrecedente,
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF94A3B8),
-                            side: const BorderSide(color: Color(0xFF475569)),
+                            foregroundColor: const Color(0xFFAAA1C7),
+                            side: const BorderSide(color: Color(0xFF5D4E89)),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -232,7 +232,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                           child: ElevatedButton(
                             onPressed: _prossimaPagina,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF9333EA),
+                              backgroundColor: const Color(0xFF6E10F7),
                               foregroundColor: Colors.white,
                               elevation: 2,
                               shape: RoundedRectangleBorder(
@@ -477,7 +477,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
           icon: '🏪',
           title: 'Negozio & Sblocco a Livelli',
           description:
-              'Tocca il pulsante oro con il Carrello in basso a sinistra nella Home e apri il "🏪 Negozio": trovi oltre 45 oggetti tra Accessori sopra la foto (corone, fiocchi, aureola, corna...), Cornici luminose e Targhette sotto il nome. Gli oggetti più rari si sbloccano salendo di Livello XP!',
+              'Tocca il pulsante lime con il Carrello in basso a sinistra nella Home e apri il "🏪 Negozio": trovi oltre 45 oggetti tra Accessori sopra la foto (corone, fiocchi, aureola, corna...), Cornici luminose e Targhette sotto il nome. Gli oggetti più rari si sbloccano salendo di Livello XP!',
         ),
         _buildInfoItem(
           icon: '🎒',
@@ -509,14 +509,14 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF100B20),
                   border: Border.all(
-                    color: const Color(0xFFFACC15).withValues(alpha: 0.5),
+                    color: const Color(0xFFCEFF32).withValues(alpha: 0.5),
                     width: 2,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFACC15).withValues(alpha: 0.2),
+                      color: const Color(0xFFCEFF32).withValues(alpha: 0.2),
                       blurRadius: 12,
                     ),
                   ],
@@ -531,16 +531,16 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF9333EA).withValues(alpha: 0.25),
+                        color: const Color(0xFF6E10F7).withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFF9333EA).withValues(alpha: 0.6)),
+                        border: Border.all(color: const Color(0xFF6E10F7).withValues(alpha: 0.6)),
                       ),
                       child: Text(
                         badge,
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFFC084FC),
+                          color: const Color(0xFFB99AFF),
                           letterSpacing: 1,
                         ),
                       ),
@@ -564,7 +564,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
             subtitle,
             style: GoogleFonts.inter(
               fontSize: 13,
-              color: const Color(0xFF94A3B8),
+              color: const Color(0xFFAAA1C7),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -586,9 +586,9 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: const Color(0xFF100B20),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: const Color(0xFF493B73)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -604,7 +604,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                   style: GoogleFonts.poppins(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFFFACC15),
+                    color: const Color(0xFFCEFF32),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -613,7 +613,7 @@ class _GuidaRegolamentoModalState extends State<GuidaRegolamentoModal> {
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     height: 1.45,
-                    color: const Color(0xFFE2E8F0),
+                    color: const Color(0xFFE9E5F8),
                   ),
                 ),
               ],

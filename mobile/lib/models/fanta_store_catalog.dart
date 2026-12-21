@@ -83,12 +83,12 @@ class FantaStoreItem {
   }
 
   Color get rarColor {
-    if (founderOnly) return const Color(0xFFC084FC);
-    if (vipOnly) return const Color(0xFFFACC15);
-    if (livelloRichiesto >= 8) return const Color(0xFFF43F5E);
-    if (livelloRichiesto >= 5) return const Color(0xFFA855F7);
-    if (livelloRichiesto >= 2) return const Color(0xFF38BDF8);
-    return const Color(0xFF10B981);
+    if (founderOnly) return const Color(0xFFB99AFF);
+    if (vipOnly) return const Color(0xFFCEFF32);
+    if (livelloRichiesto >= 8) return const Color(0xFFFF4FB3);
+    if (livelloRichiesto >= 5) return const Color(0xFF9A45FF);
+    if (livelloRichiesto >= 2) return const Color(0xFF55C7FF);
+    return const Color(0xFF35E08A);
   }
 }
 
@@ -110,7 +110,7 @@ class FantaStoreCatalog {
       descrizione: 'Fiocco rosa brillante appoggiato sopra il cerchio della tua foto.',
       prezzo: 25,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFFEC4899),
+      primaryColor: Color(0xFFFF4FB3),
       secondaryColor: Color(0xFFF9A8D4),
       emojiPreview: '🎀',
     ),
@@ -121,7 +121,7 @@ class FantaStoreCatalog {
       descrizione: 'Fiocco blu elettrico sportivo sopra la tua foto profilo.',
       prezzo: 50,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFF3B82F6),
+      primaryColor: Color(0xFF4D8DFF),
       secondaryColor: Color(0xFF93C5FD),
       emojiPreview: '🎀',
     ),
@@ -132,8 +132,8 @@ class FantaStoreCatalog {
       descrizione: 'Stile dark da gala con profili argento sopra il cerchio avatar.',
       prezzo: 75,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFF1E293B),
-      secondaryColor: Color(0xFFCBD5E1),
+      primaryColor: Color(0xFF1B1433),
+      secondaryColor: Color(0xFFD8D2EE),
       emojiPreview: '🖤',
     ),
     FantaStoreItem(
@@ -143,8 +143,8 @@ class FantaStoreCatalog {
       descrizione: 'Cono party colorato con pon-pon per chi accende ogni serata.',
       prezzo: 100,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFFF59E0B),
-      secondaryColor: Color(0xFFEC4899),
+      primaryColor: Color(0xFFFFB547),
+      secondaryColor: Color(0xFFFF4FB3),
       emojiPreview: '🎉',
     ),
     FantaStoreItem(
@@ -154,8 +154,8 @@ class FantaStoreCatalog {
       descrizione: 'Stella luminosa dorata in cima al tuo profilo.',
       prezzo: 125,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFFFACC15),
-      secondaryColor: Color(0xFFFEF08A),
+      primaryColor: Color(0xFFCEFF32),
+      secondaryColor: Color(0xFFE5FF8A),
       emojiPreview: '⭐',
     ),
     FantaStoreItem(
@@ -165,8 +165,8 @@ class FantaStoreCatalog {
       descrizione: 'Anello celestiale dorato per chi giura di non meritare mai un malus!',
       prezzo: 125,
       livelloRichiesto: 2,
-      primaryColor: Color(0xFFFDE047),
-      secondaryColor: Color(0xFF38BDF8),
+      primaryColor: Color(0xFFE5FF8A),
+      secondaryColor: Color(0xFF55C7FF),
       emojiPreview: '😇',
     ),
     FantaStoreItem(
@@ -176,7 +176,7 @@ class FantaStoreCatalog {
       descrizione: 'Corna rosse fiammanti per chi scatena il caos e manda tutti al F.E.A.R.!',
       prezzo: 155,
       livelloRichiesto: 2,
-      primaryColor: Color(0xFFEF4444),
+      primaryColor: Color(0xFFFF5C6C),
       secondaryColor: Color(0xFF991B1B),
       emojiPreview: '😈',
     ),
@@ -187,8 +187,8 @@ class FantaStoreCatalog {
       descrizione: 'Orecchie cyber-neon viola e fucsia sul bordo superiore della foto.',
       prezzo: 185,
       livelloRichiesto: 2,
-      primaryColor: Color(0xFFA855F7),
-      secondaryColor: Color(0xFFEC4899),
+      primaryColor: Color(0xFF9A45FF),
+      secondaryColor: Color(0xFFFF4FB3),
       emojiPreview: '🐱',
     ),
     FantaStoreItem(
@@ -198,8 +198,8 @@ class FantaStoreCatalog {
       descrizione: 'Occhiali pixel stile Boss appoggiati con classe sul tuo cerchio.',
       prezzo: 185,
       livelloRichiesto: 3,
-      primaryColor: Color(0xFF0F172A),
-      secondaryColor: Color(0xFFFACC15),
+      primaryColor: Color(0xFF100B20),
+      secondaryColor: Color(0xFFCEFF32),
       emojiPreview: '🕶️',
     ),
     FantaStoreItem(
@@ -209,8 +209,8 @@ class FantaStoreCatalog {
       descrizione: 'Emblema arbitrale dorato per i veri giudici inflessibili del F.E.A.R.',
       prezzo: 220,
       livelloRichiesto: 3,
-      primaryColor: Color(0xFFFACC15),
-      secondaryColor: Color(0xFFF97316),
+      primaryColor: Color(0xFFCEFF32),
+      secondaryColor: Color(0xFFFF8A3D),
       emojiPreview: '📺',
     ),
     FantaStoreItem(
@@ -221,7 +221,7 @@ class FantaStoreCatalog {
       prezzo: 220,
       livelloRichiesto: 4,
       primaryColor: Color(0xFF1E1B4B),
-      secondaryColor: Color(0xFFA855F7),
+      secondaryColor: Color(0xFF9A45FF),
       emojiPreview: '🎩',
     ),
     FantaStoreItem(
@@ -232,7 +232,7 @@ class FantaStoreCatalog {
       prezzo: 260,
       livelloRichiesto: 4,
       primaryColor: Color(0xFF06B6D4),
-      secondaryColor: Color(0xFF9333EA),
+      secondaryColor: Color(0xFF6E10F7),
       emojiPreview: '🎧',
     ),
     FantaStoreItem(
@@ -242,8 +242,8 @@ class FantaStoreCatalog {
       descrizione: 'Corona nobile in argento lucido con gemme azzurre.',
       prezzo: 260,
       livelloRichiesto: 5,
-      primaryColor: Color(0xFFE2E8F0),
-      secondaryColor: Color(0xFF38BDF8),
+      primaryColor: Color(0xFFE9E5F8),
+      secondaryColor: Color(0xFF55C7FF),
       emojiPreview: '👑',
     ),
     FantaStoreItem(
@@ -253,8 +253,8 @@ class FantaStoreCatalog {
       descrizione: 'La classica corona d\'oro massiccio dei sovrani di FantaEventi.',
       prezzo: 305,
       livelloRichiesto: 5,
-      primaryColor: Color(0xFFFACC15),
-      secondaryColor: Color(0xFFEF4444),
+      primaryColor: Color(0xFFCEFF32),
+      secondaryColor: Color(0xFFFF5C6C),
       emojiPreview: '👑',
     ),
     FantaStoreItem(
@@ -264,8 +264,8 @@ class FantaStoreCatalog {
       descrizione: 'Cresta di fuoco ardente per chi è in striscia positiva inarrestabile.',
       prezzo: 355,
       livelloRichiesto: 6,
-      primaryColor: Color(0xFFF97316),
-      secondaryColor: Color(0xFFFACC15),
+      primaryColor: Color(0xFFFF8A3D),
+      secondaryColor: Color(0xFFCEFF32),
       emojiPreview: '🔥',
     ),
     FantaStoreItem(
@@ -275,8 +275,8 @@ class FantaStoreCatalog {
       descrizione: 'Corona d\'alloro dorata da imperatore assoluto della classifica.',
       prezzo: 410,
       livelloRichiesto: 7,
-      primaryColor: Color(0xFFEAB308),
-      secondaryColor: Color(0xFFFEF08A),
+      primaryColor: Color(0xFF8EBC12),
+      secondaryColor: Color(0xFFE5FF8A),
       emojiPreview: '🏛️',
     ),
     FantaStoreItem(
@@ -286,8 +286,8 @@ class FantaStoreCatalog {
       descrizione: 'Doppio fulmine elettrico celeste e oro degno dell\'Olimpo.',
       prezzo: 470,
       livelloRichiesto: 8,
-      primaryColor: Color(0xFF38BDF8),
-      secondaryColor: Color(0xFFFACC15),
+      primaryColor: Color(0xFF55C7FF),
+      secondaryColor: Color(0xFFCEFF32),
       emojiPreview: '⚡',
     ),
     FantaStoreItem(
@@ -298,7 +298,7 @@ class FantaStoreCatalog {
       prezzo: 540,
       livelloRichiesto: 10,
       primaryColor: Color(0xFF67E8F9),
-      secondaryColor: Color(0xFFF43F5E),
+      secondaryColor: Color(0xFFFF4FB3),
       emojiPreview: '💎',
     ),
 
@@ -315,8 +315,8 @@ class FantaStoreCatalog {
       descrizione: 'Cerchio verde smeraldo brillante attorno alla tua foto.',
       prezzo: 25,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFF10B981),
-      secondaryColor: Color(0xFF6EE7B7),
+      primaryColor: Color(0xFF35E08A),
+      secondaryColor: Color(0xFFA0F7C8),
       emojiPreview: '🟢',
     ),
     FantaStoreItem(
@@ -326,7 +326,7 @@ class FantaStoreCatalog {
       descrizione: 'Bagliore rosa shocking in perfetto stile nightlife.',
       prezzo: 50,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFFEC4899),
+      primaryColor: Color(0xFFFF4FB3),
       secondaryColor: Color(0xFFF472B6),
       emojiPreview: '🩷',
     ),
@@ -348,8 +348,8 @@ class FantaStoreCatalog {
       descrizione: 'Elegante doppia ghiera metallica argentata.',
       prezzo: 100,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFFCBD5E1),
-      secondaryColor: Color(0xFF64748B),
+      primaryColor: Color(0xFFD8D2EE),
+      secondaryColor: Color(0xFF8177A8),
       emojiPreview: '⚪',
     ),
     FantaStoreItem(
@@ -359,8 +359,8 @@ class FantaStoreCatalog {
       descrizione: 'Gradiente neon viola e fucsia ispirato alle sale giochi.',
       prezzo: 100,
       livelloRichiesto: 2,
-      primaryColor: Color(0xFF9333EA),
-      secondaryColor: Color(0xFFEC4899),
+      primaryColor: Color(0xFF6E10F7),
+      secondaryColor: Color(0xFFFF4FB3),
       emojiPreview: '🟣',
     ),
     FantaStoreItem(
@@ -370,8 +370,8 @@ class FantaStoreCatalog {
       descrizione: 'Anello glaciale bianco-azzurro per chi mantiene sangue freddo.',
       prezzo: 130,
       livelloRichiesto: 2,
-      primaryColor: Color(0xFF38BDF8),
-      secondaryColor: Color(0xFFE0F2FE),
+      primaryColor: Color(0xFF55C7FF),
+      secondaryColor: Color(0xFFD9F4FF),
       emojiPreview: '❄️',
     ),
     FantaStoreItem(
@@ -381,8 +381,8 @@ class FantaStoreCatalog {
       descrizione: 'Bordo a tacche giallo-nere stile zona calda del Tribunale F.E.A.R.!',
       prezzo: 165,
       livelloRichiesto: 3,
-      primaryColor: Color(0xFFFACC15),
-      secondaryColor: Color(0xFF0F172A),
+      primaryColor: Color(0xFFCEFF32),
+      secondaryColor: Color(0xFF100B20),
       emojiPreview: '🚧',
     ),
     FantaStoreItem(
@@ -392,8 +392,8 @@ class FantaStoreCatalog {
       descrizione: 'Cerchio dorato lucido da vero campione del podio.',
       prezzo: 205,
       livelloRichiesto: 4,
-      primaryColor: Color(0xFFFACC15),
-      secondaryColor: Color(0xFFB45309),
+      primaryColor: Color(0xFFCEFF32),
+      secondaryColor: Color(0xFF70410B),
       emojiPreview: '🟡',
     ),
     FantaStoreItem(
@@ -403,8 +403,8 @@ class FantaStoreCatalog {
       descrizione: 'Anello incandescente rosso-arancio-oro ad altissimo impatto.',
       prezzo: 250,
       livelloRichiesto: 5,
-      primaryColor: Color(0xFFEF4444),
-      secondaryColor: Color(0xFFFACC15),
+      primaryColor: Color(0xFFFF5C6C),
+      secondaryColor: Color(0xFFCEFF32),
       emojiPreview: '🔥',
     ),
     FantaStoreItem(
@@ -414,7 +414,7 @@ class FantaStoreCatalog {
       descrizione: 'Spettro olografico completo a 360 gradi attorno al tuo avatar.',
       prezzo: 300,
       livelloRichiesto: 6,
-      primaryColor: Color(0xFFEC4899),
+      primaryColor: Color(0xFFFF4FB3),
       secondaryColor: Color(0xFF06B6D4),
       emojiPreview: '🌈',
     ),
@@ -436,8 +436,8 @@ class FantaStoreCatalog {
       descrizione: 'Tripla aura cremisi, oro reale e diamante riservata al Livello 10.',
       prezzo: 430,
       livelloRichiesto: 10,
-      primaryColor: Color(0xFFF43F5E),
-      secondaryColor: Color(0xFFFACC15),
+      primaryColor: Color(0xFFFF4FB3),
+      secondaryColor: Color(0xFFCEFF32),
       emojiPreview: '🏆',
     ),
     FantaStoreItem(
@@ -448,8 +448,8 @@ class FantaStoreCatalog {
       prezzo: 0,
       livelloRichiesto: 1,
       vipOnly: true,
-      primaryColor: Color(0xFFFACC15),
-      secondaryColor: Color(0xFFFEF08A),
+      primaryColor: Color(0xFFCEFF32),
+      secondaryColor: Color(0xFFE5FF8A),
       emojiPreview: '👑',
     ),
 
@@ -469,8 +469,8 @@ class FantaStoreCatalog {
       descrizione: 'Targhetta festosa sotto il tuo nome per chi trascina il gruppo.',
       prezzo: 25,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFFF59E0B),
-      secondaryColor: Color(0xFFEC4899),
+      primaryColor: Color(0xFFFFB547),
+      secondaryColor: Color(0xFFFF4FB3),
       emojiPreview: '🎉',
     ),
     FantaStoreItem(
@@ -480,8 +480,8 @@ class FantaStoreCatalog {
       descrizione: 'Non salti una serata neanche con la febbre a quaranta.',
       prezzo: 50,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFF10B981),
-      secondaryColor: Color(0xFF059669),
+      primaryColor: Color(0xFF35E08A),
+      secondaryColor: Color(0xFF087A50),
       emojiPreview: '🍕',
     ),
     FantaStoreItem(
@@ -491,8 +491,8 @@ class FantaStoreCatalog {
       descrizione: 'Ogni scusa è buona per alzare i calici e fare punti bonus.',
       prezzo: 75,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFFFACC15),
-      secondaryColor: Color(0xFFD97706),
+      primaryColor: Color(0xFFCEFF32),
+      secondaryColor: Color(0xFFB36B16),
       emojiPreview: '🥂',
     ),
     FantaStoreItem(
@@ -502,8 +502,8 @@ class FantaStoreCatalog {
       descrizione: 'Per chi rischia le giocate più folli pur di ribaltare la classifica.',
       prezzo: 100,
       livelloRichiesto: 1,
-      primaryColor: Color(0xFF6366F1),
-      secondaryColor: Color(0xFF38BDF8),
+      primaryColor: Color(0xFF8B6CFF),
+      secondaryColor: Color(0xFF55C7FF),
       emojiPreview: '🎲',
     ),
     FantaStoreItem(
@@ -513,8 +513,8 @@ class FantaStoreCatalog {
       descrizione: 'Targhetta celeste per chi si dichiara sempre innocente ai voti.',
       prezzo: 100,
       livelloRichiesto: 2,
-      primaryColor: Color(0xFF38BDF8),
-      secondaryColor: Color(0xFFFDE047),
+      primaryColor: Color(0xFF55C7FF),
+      secondaryColor: Color(0xFFE5FF8A),
       emojiPreview: '😇',
     ),
     FantaStoreItem(
@@ -524,8 +524,8 @@ class FantaStoreCatalog {
       descrizione: 'Dove passi tu piovono proposte malus e risate.',
       prezzo: 130,
       livelloRichiesto: 2,
-      primaryColor: Color(0xFFEF4444),
-      secondaryColor: Color(0xFF9333EA),
+      primaryColor: Color(0xFFFF5C6C),
+      secondaryColor: Color(0xFF6E10F7),
       emojiPreview: '😈',
     ),
     FantaStoreItem(
@@ -535,8 +535,8 @@ class FantaStoreCatalog {
       descrizione: 'Hai sempre il telefono pronto a immortalare ogni passo falso per il F.E.A.R.!',
       prezzo: 130,
       livelloRichiesto: 3,
-      primaryColor: Color(0xFFF97316),
-      secondaryColor: Color(0xFFFACC15),
+      primaryColor: Color(0xFFFF8A3D),
+      secondaryColor: Color(0xFFCEFF32),
       emojiPreview: '📺',
     ),
     FantaStoreItem(
@@ -546,8 +546,8 @@ class FantaStoreCatalog {
       descrizione: 'Imprevedibile dal primo minuto fino ai titoli di coda.',
       prezzo: 165,
       livelloRichiesto: 3,
-      primaryColor: Color(0xFFF43F5E),
-      secondaryColor: Color(0xFFFB923C),
+      primaryColor: Color(0xFFFF4FB3),
+      secondaryColor: Color(0xFFFFAA70),
       emojiPreview: '💣',
     ),
     FantaStoreItem(
@@ -557,7 +557,7 @@ class FantaStoreCatalog {
       descrizione: 'Nessun malus sfugge al tuo radar durante l\'evento.',
       prezzo: 200,
       livelloRichiesto: 3,
-      primaryColor: Color(0xFF3B82F6),
+      primaryColor: Color(0xFF4D8DFF),
       secondaryColor: Color(0xFF1D4ED8),
       emojiPreview: '🕵️',
     ),
@@ -568,8 +568,8 @@ class FantaStoreCatalog {
       descrizione: 'Talento puro da podio fisso in ogni serata tra amici.',
       prezzo: 240,
       livelloRichiesto: 4,
-      primaryColor: Color(0xFFF97316),
-      secondaryColor: Color(0xFFEF4444),
+      primaryColor: Color(0xFFFF8A3D),
+      secondaryColor: Color(0xFFFF5C6C),
       emojiPreview: '🔥',
     ),
     FantaStoreItem(
@@ -579,8 +579,8 @@ class FantaStoreCatalog {
       descrizione: 'Neanche il Tribunale del F.E.A.R. riesce mai a incastrarti.',
       prezzo: 240,
       livelloRichiesto: 5,
-      primaryColor: Color(0xFFA855F7),
-      secondaryColor: Color(0xFF6366F1),
+      primaryColor: Color(0xFF9A45FF),
+      secondaryColor: Color(0xFF8B6CFF),
       emojiPreview: '⚖️',
     ),
     FantaStoreItem(
@@ -590,8 +590,8 @@ class FantaStoreCatalog {
       descrizione: 'Collezioni punti positivi con precisione chirurgica.',
       prezzo: 285,
       livelloRichiesto: 5,
-      primaryColor: Color(0xFF10B981),
-      secondaryColor: Color(0xFFFACC15),
+      primaryColor: Color(0xFF35E08A),
+      secondaryColor: Color(0xFFCEFF32),
       emojiPreview: '🎯',
     ),
     FantaStoreItem(
@@ -601,8 +601,8 @@ class FantaStoreCatalog {
       descrizione: 'Quando entri nell\'evento la classifica trema.',
       prezzo: 335,
       livelloRichiesto: 6,
-      primaryColor: Color(0xFFFACC15),
-      secondaryColor: Color(0xFF9333EA),
+      primaryColor: Color(0xFFCEFF32),
+      secondaryColor: Color(0xFF6E10F7),
       emojiPreview: '👑',
     ),
     FantaStoreItem(
@@ -613,7 +613,7 @@ class FantaStoreCatalog {
       prezzo: 395,
       livelloRichiesto: 8,
       primaryColor: Color(0xFF06B6D4),
-      secondaryColor: Color(0xFFFACC15),
+      secondaryColor: Color(0xFFCEFF32),
       emojiPreview: '⚡',
     ),
     FantaStoreItem(
@@ -623,8 +623,8 @@ class FantaStoreCatalog {
       descrizione: 'La targhetta definitiva di Livello 10 per le leggende assolute.',
       prezzo: 465,
       livelloRichiesto: 10,
-      primaryColor: Color(0xFFF43F5E),
-      secondaryColor: Color(0xFFFACC15),
+      primaryColor: Color(0xFFFF4FB3),
+      secondaryColor: Color(0xFFCEFF32),
       emojiPreview: '🏆',
     ),
     FantaStoreItem(
@@ -635,8 +635,8 @@ class FantaStoreCatalog {
       prezzo: 0,
       livelloRichiesto: 1,
       vipOnly: true,
-      primaryColor: Color(0xFFFACC15),
-      secondaryColor: Color(0xFFD97706),
+      primaryColor: Color(0xFFCEFF32),
+      secondaryColor: Color(0xFFB36B16),
       emojiPreview: '⭐',
     ),
     FantaStoreItem(
@@ -647,8 +647,8 @@ class FantaStoreCatalog {
       prezzo: 0,
       livelloRichiesto: 1,
       founderOnly: true,
-      primaryColor: Color(0xFFFACC15),
-      secondaryColor: Color(0xFF9333EA),
+      primaryColor: Color(0xFFCEFF32),
+      secondaryColor: Color(0xFF6E10F7),
       emojiPreview: '👑',
     ),
     FantaStoreItem(
@@ -659,8 +659,8 @@ class FantaStoreCatalog {
       prezzo: 0,
       livelloRichiesto: 1,
       founderOnly: true,
-      primaryColor: Color(0xFFFB923C),
-      secondaryColor: Color(0xFFCA8A04),
+      primaryColor: Color(0xFFFFAA70),
+      secondaryColor: Color(0xFF9B7415),
       emojiPreview: '🛡️',
     ),
     FantaStoreItem(
@@ -671,8 +671,8 @@ class FantaStoreCatalog {
       prezzo: 0,
       livelloRichiesto: 1,
       founderOnly: true,
-      primaryColor: Color(0xFF38BDF8),
-      secondaryColor: Color(0xFF4338CA),
+      primaryColor: Color(0xFF55C7FF),
+      secondaryColor: Color(0xFF4720B8),
       emojiPreview: '🚀',
     ),
   ];

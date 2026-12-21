@@ -144,11 +144,11 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
       return Container(
         padding: const EdgeInsets.all(40),
         decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
+          color: Color(0xFF1B1433),
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: const Center(
-          child: CircularProgressIndicator(color: Color(0xFFFACC15)),
+          child: CircularProgressIndicator(color: Color(0xFFCEFF32)),
         ),
       );
     }
@@ -157,13 +157,13 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
       return Container(
         padding: const EdgeInsets.all(30),
         decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
+          color: Color(0xFF1B1433),
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: Color(0xFFEF4444)),
+            const Icon(Icons.error_outline, size: 48, color: Color(0xFFFF5C6C)),
             const SizedBox(height: 12),
             Text(
               'Richiesta F.E.A.R. non trovata o rimossa.',
@@ -176,7 +176,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
 
     final req = richiesta;
     final isBonus = req.isBonus;
-    final colorAccent = isBonus ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+    final colorAccent = isBonus ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C);
 
     return PopScope(
       canPop: !isProcessing,
@@ -190,7 +190,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
               bottom: MediaQuery.of(context).viewInsets.bottom + 24,
             ),
             decoration: const BoxDecoration(
-              color: Color(0xFF1E293B),
+              color: Color(0xFF1B1433),
               borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
             child: SingleChildScrollView(
@@ -205,7 +205,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                      colors: [Color(0xFF8B6CFF), Color(0xFF8C5CFF)],
                     ),
                     shape: BoxShape.circle,
                   ),
@@ -226,7 +226,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                       ),
                       Text(
                         'Fanta Eventi Assistant Referee • ${req.eventoTitolo}',
-                        style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFF94A3B8)),
+                        style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFFAAA1C7)),
                       ),
                     ],
                   ),
@@ -243,7 +243,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: colorAccent.withValues(alpha: 0.4)),
               ),
@@ -289,24 +289,24 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Divider(color: Color(0xFF334155), height: 1),
+                  const Divider(color: Color(0xFF493B73), height: 1),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      Text('Richiesto da: ', style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8))),
+                      Text('Richiesto da: ', style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7))),
                       Text(
                         req.richiedente,
                         style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                       ),
                       if (!isBonus) ...[
                         const SizedBox(width: 14),
-                        Text('Denunciato: ', style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8))),
+                        Text('Denunciato: ', style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7))),
                         Text(
                           req.bersaglio,
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFFEF4444),
+                            color: const Color(0xFFFF5C6C),
                           ),
                         ),
                       ],
@@ -321,16 +321,16 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: const Color(0xFF493B73)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Dichiarazione dell\'accaduto:',
-                    style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF94A3B8)),
+                    style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFFAAA1C7)),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -356,7 +356,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                   height: 180,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF6366F1), width: 1.5),
+                    border: Border.all(color: const Color(0xFF8B6CFF), width: 1.5),
                     image: DecorationImage(
                       image: MemoryImage(cachedPhotoBytes),
                       fit: BoxFit.cover,
@@ -388,9 +388,9 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: const Color(0xFF493B73)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,24 +408,24 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.2),
+                          color: const Color(0xFF35E08A).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           '${req.numeroConferme} ✅',
-                          style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF10B981)),
+                          style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF35E08A)),
                         ),
                       ),
                       const SizedBox(width: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444).withValues(alpha: 0.2),
+                          color: const Color(0xFFFF5C6C).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           '${req.numeroDinieghi} ❌',
-                          style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFFEF4444)),
+                          style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFFFF5C6C)),
                         ),
                       ),
                     ],
@@ -434,7 +434,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                   if (req.testimoni.isEmpty)
                     Text(
                       'Nessun testimone indicato dal richiedente.',
-                      style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8), fontStyle: FontStyle.italic),
+                      style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7), fontStyle: FontStyle.italic),
                     )
                   else
                     ...req.testimoni.map((t) {
@@ -451,17 +451,17 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                             if (!hasVoted)
                               Text(
                                 '⏳ In attesa di risposta',
-                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFFACC15), fontWeight: FontWeight.w600),
+                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFCEFF32), fontWeight: FontWeight.w600),
                               )
                             else if (vote == true)
                               Text(
                                 '✅ Ha confermato l\'accaduto',
-                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF10B981), fontWeight: FontWeight.bold),
+                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF35E08A), fontWeight: FontWeight.bold),
                               )
                             else
                               Text(
                                 '❌ Ha negato l\'accaduto',
-                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFEF4444), fontWeight: FontWeight.bold),
+                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFFF5C6C), fontWeight: FontWeight.bold),
                               ),
                           ],
                         ),
@@ -478,11 +478,11 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: req.isApprovata
-                      ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                      : const Color(0xFFEF4444).withValues(alpha: 0.2),
+                      ? const Color(0xFF35E08A).withValues(alpha: 0.2)
+                      : const Color(0xFFFF5C6C).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: req.isApprovata ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                    color: req.isApprovata ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                   ),
                 ),
                 child: Row(
@@ -490,7 +490,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                   children: [
                     Icon(
                       req.isApprovata ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                      color: req.isApprovata ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                      color: req.isApprovata ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                     ),
                     const SizedBox(width: 8),
                     Text(
@@ -498,7 +498,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: req.isApprovata ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                        color: req.isApprovata ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                       ),
                     ),
                   ],
@@ -510,15 +510,15 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: const Color(0xFF100B20),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+                    border: Border.all(color: const Color(0xFFFF5C6C).withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
                       Checkbox(
                         value: sanzionaFalsaTestimonianza,
-                        activeColor: const Color(0xFFEF4444),
+                        activeColor: const Color(0xFFFF5C6C),
                         onChanged: (val) {
                           _viewModel.setSanzionaFalsaTestimonianza(val ?? true);
                         },
@@ -555,9 +555,9 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                         style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF10B981),
+                        backgroundColor: const Color(0xFF35E08A),
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: const Color(0xFF059669),
+                        disabledBackgroundColor: const Color(0xFF087A50),
                         disabledForegroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -582,9 +582,9 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                         style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFEF4444),
+                        backgroundColor: const Color(0xFFFF5C6C),
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: const Color(0xFFDC2626),
+                        disabledBackgroundColor: const Color(0xFFD9364A),
                         disabledForegroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -612,12 +612,12 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
               margin: const EdgeInsets.symmetric(horizontal: 24),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF6366F1), width: 1.5),
+                border: Border.all(color: const Color(0xFF8B6CFF), width: 1.5),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+                    color: const Color(0xFF8B6CFF).withValues(alpha: 0.3),
                     blurRadius: 18,
                     spreadRadius: 2,
                   ),
@@ -631,7 +631,7 @@ class _VarDecisionModalState extends State<VarDecisionModal> {
                     height: 38,
                     child: CircularProgressIndicator(
                       strokeWidth: 3,
-                      color: Color(0xFFFACC15),
+                      color: Color(0xFFCEFF32),
                     ),
                   ),
                   const SizedBox(height: 16),

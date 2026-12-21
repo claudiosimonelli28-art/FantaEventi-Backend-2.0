@@ -159,7 +159,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     final bool? confermato = await showDialog<bool>(
       context: context,
       builder: (dCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: const Color(0xFF1B1433),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
           side: BorderSide(color: item.primaryColor.withValues(alpha: 0.7), width: 1.5),
@@ -186,9 +186,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: const Color(0xFF493B73)),
               ),
               child: Column(
                 children: [
@@ -207,7 +207,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                   Text(
                     item.descrizione,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                    style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12),
                   ),
                 ],
               ),
@@ -216,11 +216,11 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Prezzo:', style: GoogleFonts.inter(color: const Color(0xFFCBD5E1), fontSize: 13)),
+                Text('Prezzo:', style: GoogleFonts.inter(color: const Color(0xFFD8D2EE), fontSize: 13)),
                 Text(
                   '🪙 ${item.prezzo} FantaSpicci',
                   style: GoogleFonts.poppins(
-                    color: const Color(0xFFFACC15),
+                    color: const Color(0xFFCEFF32),
                     fontWeight: FontWeight.w800,
                     fontSize: 13.5,
                   ),
@@ -231,11 +231,11 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Saldo dopo l\'acquisto:', style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12)),
+                Text('Saldo dopo l\'acquisto:', style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12)),
                 Text(
                   '🪙 $saldoDopo FS',
                   style: GoogleFonts.poppins(
-                    color: const Color(0xFF10B981),
+                    color: const Color(0xFF35E08A),
                     fontWeight: FontWeight.w700,
                     fontSize: 12.5,
                   ),
@@ -246,15 +246,15 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                color: const Color(0xFFFFB547).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
+                border: Border.all(color: const Color(0xFFFFB547).withValues(alpha: 0.4)),
               ),
               child: Text(
                 '⚠️ L\'acquisto è definitivo e non può essere annullato. Dopo la conferma troverai "${item.nome}" nel tuo Armadietto per indossarlo quando vuoi!',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
-                  color: const Color(0xFFFDE68A),
+                  color: const Color(0xFFE5FF8A),
                   fontSize: 11.5,
                   height: 1.35,
                 ),
@@ -267,14 +267,14 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             onPressed: () => Navigator.pop(dCtx, false),
             child: Text(
               'ANNULLA',
-              style: GoogleFonts.poppins(color: const Color(0xFF94A3B8), fontWeight: FontWeight.w600),
+              style: GoogleFonts.poppins(color: const Color(0xFFAAA1C7), fontWeight: FontWeight.w600),
             ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dCtx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFACC15),
-              foregroundColor: const Color(0xFF0F172A),
+              backgroundColor: const Color(0xFFCEFF32),
+              foregroundColor: const Color(0xFF100B20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: Text(
@@ -443,9 +443,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.91,
       decoration: const BoxDecoration(
-        color: Color(0xFF0F172A),
+        color: Color(0xFF100B20),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border(top: BorderSide(color: Color(0xFFFACC15), width: 1.6)),
+        border: Border(top: BorderSide(color: Color(0xFFCEFF32), width: 1.6)),
       ),
       child: Column(
         children: [
@@ -454,7 +454,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             width: 44,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFF475569),
+              color: const Color(0xFF5D4E89),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -482,16 +482,16 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
+                          color: const Color(0xFF1B1433),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFF334155)),
+                          border: Border.all(color: const Color(0xFF493B73)),
                         ),
                         child: Text(
                           'Liv. ${u.livello}',
                           style: GoogleFonts.poppins(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF38BDF8),
+                            color: const Color(0xFF55C7FF),
                           ),
                         ),
                       ),
@@ -516,7 +516,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                  icon: const Icon(Icons.close_rounded, color: Color(0xFFAAA1C7)),
                 ),
               ],
             ),
@@ -528,15 +528,15 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF1E293B), Color(0xFF172033)],
+                colors: [Color(0xFF1B1433), Color(0xFF100B20)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: previewItem != null
-                    ? const Color(0xFFFACC15).withValues(alpha: 0.7)
-                    : const Color(0xFF334155),
+                    ? const Color(0xFFCEFF32).withValues(alpha: 0.7)
+                    : const Color(0xFF493B73),
               ),
             ),
             child: Row(
@@ -571,7 +571,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                           _isNegozio
                               ? 'Tocca un oggetto del negozio per provarlo in anteprima!'
                               : 'Nessuna targhetta indossata — scegline una sotto!',
-                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                         ),
                       ],
                       if (previewItem != null) ...[
@@ -585,7 +585,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                                 style: GoogleFonts.inter(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFFFACC15),
+                                  color: const Color(0xFFCEFF32),
                                 ),
                               ),
                             ),
@@ -597,7 +597,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                                 style: GoogleFonts.inter(
                                   fontSize: 11,
                                   decoration: TextDecoration.underline,
-                                  color: const Color(0xFF94A3B8),
+                                  color: const Color(0xFFAAA1C7),
                                 ),
                               ),
                             ),
@@ -617,12 +617,12 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF2E1065).withValues(alpha: 0.68),
+                color: const Color(0xFF211044).withValues(alpha: 0.68),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: u.isStoreTesterActive
-                      ? const Color(0xFFFACC15).withValues(alpha: 0.8)
-                      : const Color(0xFFA855F7).withValues(alpha: 0.6),
+                      ? const Color(0xFFCEFF32).withValues(alpha: 0.8)
+                      : const Color(0xFF9A45FF).withValues(alpha: 0.6),
                 ),
               ),
               child: Column(
@@ -630,7 +630,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.science_rounded, color: Color(0xFFC084FC), size: 19),
+                      const Icon(Icons.science_rounded, color: Color(0xFFB99AFF), size: 19),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
@@ -641,7 +641,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                               style: GoogleFonts.poppins(
                                 fontSize: 11.2,
                                 fontWeight: FontWeight.w800,
-                                color: const Color(0xFFE9D5FF),
+                                color: const Color(0xFFD7C6FF),
                               ),
                             ),
                             Text(
@@ -651,8 +651,8 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                               style: GoogleFonts.inter(
                                 fontSize: 10.2,
                                 color: u.isStoreTesterActive
-                                    ? const Color(0xFFFDE68A)
-                                    : const Color(0xFFCBD5E1),
+                                    ? const Color(0xFFE5FF8A)
+                                    : const Color(0xFFD8D2EE),
                               ),
                             ),
                           ],
@@ -662,7 +662,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                         height: 32,
                         child: Switch(
                           value: u.isStoreTesterActive,
-                          activeThumbColor: const Color(0xFFFACC15),
+                          activeThumbColor: const Color(0xFFCEFF32),
                           onChanged: _isBusy ? null : _toggleModalitaTester,
                         ),
                       ),
@@ -676,7 +676,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                       children: [
                         _buildTesterChip(
                           label: '🔓 Sblocca Tutto',
-                          color: const Color(0xFF10B981),
+                          color: const Color(0xFF35E08A),
                           onTap: () => _eseguiComandoTester(
                             'sblocca_tutto',
                             'Tutti gli oggetti di test sono ora disponibili nel tuo Armadietto!',
@@ -684,7 +684,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                         ),
                         _buildTesterChip(
                           label: '🪙 +500 FS',
-                          color: const Color(0xFFFACC15),
+                          color: const Color(0xFFCEFF32),
                           textDark: true,
                           onTap: () => _eseguiComandoTester(
                             'ricarica_spicci',
@@ -693,7 +693,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                         ),
                         _buildTesterChip(
                           label: '🔄 Reset Test',
-                          color: const Color(0xFF64748B),
+                          color: const Color(0xFF8177A8),
                           onTap: () => _eseguiComandoTester(
                             'reset_tester',
                             'Inventario di test azzerato e saldo test riportato a 500 FS.',
@@ -786,7 +786,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           style: GoogleFonts.poppins(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
-            color: textDark ? const Color(0xFF0F172A) : Colors.white,
+            color: textDark ? const Color(0xFF100B20) : Colors.white,
           ),
         ),
       ),
@@ -801,10 +801,10 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF9333EA).withValues(alpha: 0.3) : const Color(0xFF1E293B),
+          color: selected ? const Color(0xFF6E10F7).withValues(alpha: 0.3) : const Color(0xFF1B1433),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: selected ? const Color(0xFFC084FC) : const Color(0xFF334155),
+            color: selected ? const Color(0xFFB99AFF) : const Color(0xFF493B73),
             width: selected ? 1.4 : 1.0,
           ),
         ),
@@ -814,7 +814,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           style: GoogleFonts.poppins(
             fontSize: 11.5,
             fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-            color: selected ? Colors.white : const Color(0xFF94A3B8),
+            color: selected ? Colors.white : const Color(0xFFAAA1C7),
           ),
         ),
       ),
@@ -828,19 +828,19 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF1E293B),
-            const Color(0xFF9333EA).withValues(alpha: 0.22),
+            const Color(0xFF1B1433),
+            const Color(0xFF6E10F7).withValues(alpha: 0.22),
           ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.45)),
+        border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.45)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const CenteredEmoji('🪙', fontSize: 18),
+              const FantaCoinIcon(size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -857,7 +857,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 style: GoogleFonts.inter(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFFFACC15),
+                  color: const Color(0xFFCEFF32),
                 ),
               ),
             ],
@@ -886,13 +886,13 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: u.dailyFreeFsClaimedToday
-                  ? const Color(0xFF0F172A)
-                  : const Color(0xFF10B981),
+                  ? const Color(0xFF100B20)
+                  : const Color(0xFF35E08A),
               foregroundColor: Colors.white,
               side: BorderSide(
                 color: u.dailyFreeFsClaimedToday
-                    ? const Color(0xFFFACC15).withValues(alpha: 0.65)
-                    : const Color(0xFF34D399),
+                    ? const Color(0xFFCEFF32).withValues(alpha: 0.65)
+                    : const Color(0xFF6AF0AA),
               ),
               padding: const EdgeInsets.symmetric(vertical: 11),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -905,7 +905,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0F172A)),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF100B20)),
                   )
                 : Text(videoDone ? '✅' : '🎬', style: const TextStyle(fontSize: 16)),
             label: Text(
@@ -915,10 +915,10 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFACC15),
-              foregroundColor: const Color(0xFF0F172A),
-              disabledBackgroundColor: const Color(0xFF334155),
-              disabledForegroundColor: const Color(0xFF94A3B8),
+              backgroundColor: const Color(0xFFCEFF32),
+              foregroundColor: const Color(0xFF100B20),
+              disabledBackgroundColor: const Color(0xFF493B73),
+              disabledForegroundColor: const Color(0xFFAAA1C7),
               padding: const EdgeInsets.symmetric(vertical: 11),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -936,9 +936,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.4)),
+                border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.4)),
               ),
               child: Row(
                 children: [
@@ -952,11 +952,11 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                       style: GoogleFonts.inter(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFFFDE68A),
+                        color: const Color(0xFFE5FF8A),
                       ),
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: Color(0xFFFACC15), size: 18),
+                  const Icon(Icons.chevron_right_rounded, color: Color(0xFFCEFF32), size: 18),
                 ],
               ),
             ),
@@ -978,7 +978,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           children: [
             Text(
               '$slotTitle: ',
-              style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFF94A3B8)),
+              style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFFAAA1C7)),
             ),
             Expanded(
               child: Text(
@@ -987,7 +987,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                 style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: item != null ? Colors.white : const Color(0xFF64748B),
+                  color: item != null ? Colors.white : const Color(0xFF8177A8),
                 ),
               ),
             ),
@@ -1004,7 +1004,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                   style: GoogleFonts.poppins(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFFF87171),
+                    color: const Color(0xFFFF8A96),
                   ),
                 ),
               ),
@@ -1016,9 +1016,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: const Color(0xFF1B1433),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: const Color(0xFF493B73)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1028,7 +1028,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             style: GoogleFonts.poppins(
               fontSize: 11.5,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFFFACC15),
+              color: const Color(0xFFCEFF32),
             ),
           ),
           const SizedBox(height: 4),
@@ -1045,9 +1045,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: const Color(0xFF1B1433),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: const Color(0xFF493B73)),
       ),
       child: Column(
         children: [
@@ -1065,7 +1065,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
           Text(
             'Non hai ancora sbloccato oggetti qui. Apri il "🏪 Negozio" per acquistarli con i tuoi FantaSpicci!',
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFF94A3B8)),
+            style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFFAAA1C7)),
           ),
           const SizedBox(height: 14),
           ElevatedButton.icon(
@@ -1089,8 +1089,8 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12.5),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFACC15),
-              foregroundColor: const Color(0xFF0F172A),
+              backgroundColor: const Color(0xFFCEFF32),
+              foregroundColor: const Color(0xFF100B20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
@@ -1116,13 +1116,13 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E293B),
+          color: const Color(0xFF1B1433),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: (!_isNegozio && equipaggiato)
-                ? const Color(0xFF10B981)
+                ? const Color(0xFF35E08A)
                 : (isPreviewing
-                    ? const Color(0xFFFACC15)
+                    ? const Color(0xFFCEFF32)
                     : item.primaryColor.withValues(alpha: 0.35)),
             width: ((!_isNegozio && equipaggiato) || isPreviewing) ? 1.6 : 1.0,
           ),
@@ -1134,9 +1134,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               height: 62,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: const Color(0xFF493B73)),
               ),
               child: item.categoria == FantaStoreCategory.targhetta
                   ? CenteredEmoji(item.emojiPreview, fontSize: 26)
@@ -1185,7 +1185,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                     item.descrizione,
                     style: GoogleFonts.inter(
                       fontSize: 11.2,
-                      color: const Color(0xFF94A3B8),
+                      color: const Color(0xFFAAA1C7),
                       height: 1.3,
                     ),
                   ),
@@ -1220,9 +1220,9 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
         constraints: const BoxConstraints(minWidth: 86),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
         decoration: BoxDecoration(
-          color: const Color(0xFF065F46).withValues(alpha: 0.35),
+          color: const Color(0xFF064532).withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.7)),
+          border: Border.all(color: const Color(0xFF35E08A).withValues(alpha: 0.7)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1232,7 +1232,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               style: GoogleFonts.poppins(
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
-                color: const Color(0xFF34D399),
+                color: const Color(0xFF6AF0AA),
               ),
             ),
             Text(
@@ -1240,7 +1240,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               style: GoogleFonts.poppins(
                 fontSize: 9.8,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF94A3B8),
+                color: const Color(0xFFAAA1C7),
               ),
             ),
           ],
@@ -1252,8 +1252,8 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
       return OutlinedButton(
         onPressed: () => _confermaEdAcquista(item),
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFF475569)),
-          backgroundColor: const Color(0xFF0F172A),
+          side: const BorderSide(color: Color(0xFF5D4E89)),
+          backgroundColor: const Color(0xFF100B20),
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
           minimumSize: const Size(86, 38),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
@@ -1266,7 +1266,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               style: GoogleFonts.poppins(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w800,
-                color: const Color(0xFF94A3B8),
+                color: const Color(0xFFAAA1C7),
               ),
             ),
             Text(
@@ -1274,7 +1274,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
               style: GoogleFonts.poppins(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFFFACC15),
+                color: const Color(0xFFCEFF32),
               ),
             ),
           ],
@@ -1285,8 +1285,8 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     return ElevatedButton(
       onPressed: _isBusy ? null : () => _confermaEdAcquista(item),
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFFFACC15),
-        foregroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFFCEFF32),
+        foregroundColor: const Color(0xFF100B20),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
         minimumSize: const Size(86, 38),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
@@ -1315,14 +1315,14 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
     return ElevatedButton(
       onPressed: _isBusy ? null : () => _equipaggiaORimuovi(item, rimuovi: equipaggiato),
       style: ElevatedButton.styleFrom(
-        backgroundColor: equipaggiato ? const Color(0xFF065F46) : const Color(0xFF10B981),
+        backgroundColor: equipaggiato ? const Color(0xFF064532) : const Color(0xFF35E08A),
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         minimumSize: const Size(86, 36),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(11),
           side: equipaggiato
-              ? const BorderSide(color: Color(0xFF34D399))
+              ? const BorderSide(color: Color(0xFF6AF0AA))
               : BorderSide.none,
         ),
       ),

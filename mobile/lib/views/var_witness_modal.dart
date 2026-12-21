@@ -130,11 +130,11 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
       return Container(
         padding: const EdgeInsets.all(40),
         decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
+          color: Color(0xFF1B1433),
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: const Center(
-          child: CircularProgressIndicator(color: Color(0xFFFACC15)),
+          child: CircularProgressIndicator(color: Color(0xFFCEFF32)),
         ),
       );
     }
@@ -143,13 +143,13 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
       return Container(
         padding: const EdgeInsets.all(30),
         decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
+          color: Color(0xFF1B1433),
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: Color(0xFFEF4444)),
+            const Icon(Icons.error_outline, size: 48, color: Color(0xFFFF5C6C)),
             const SizedBox(height: 12),
             Text(
               'Richiesta F.E.A.R. non disponibile.',
@@ -174,7 +174,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E293B),
+        color: Color(0xFF1B1433),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
@@ -189,7 +189,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                      colors: [Color(0xFF8B6CFF), Color(0xFF8C5CFF)],
                     ),
                     shape: BoxShape.circle,
                   ),
@@ -210,7 +210,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                       ),
                       Text(
                         'Sei stato indicato come testimone oculare',
-                        style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                        style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                       ),
                     ],
                   ),
@@ -227,9 +227,9 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: const Color(0xFF493B73)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,7 +238,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                     children: [
                       Text(
                         'Evento: ${req.eventoTitolo}',
-                        style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                        style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                       ),
                       const Spacer(),
                       Text(
@@ -246,7 +246,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                         style: GoogleFonts.poppins(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: req.isBonus ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                          color: req.isBonus ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                         ),
                       ),
                     ],
@@ -265,7 +265,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                     req.isBonus
                         ? '👤 Richiedente: ${req.richiedente}'
                         : '🚨 Denuncia di ${req.richiedente} contro ${req.bersaglio}',
-                    style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFFACC15), fontWeight: FontWeight.w600),
+                    style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFCEFF32), fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -276,16 +276,16 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: const Color(0xFF493B73)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Dichiarazione:',
-                    style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF94A3B8)),
+                    style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFFAAA1C7)),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -311,7 +311,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                   height: 160,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF6366F1), width: 1.5),
+                    border: Border.all(color: const Color(0xFF8B6CFF), width: 1.5),
                     image: DecorationImage(
                       image: MemoryImage(cachedPhotoBytes),
                       fit: BoxFit.cover,
@@ -337,13 +337,13 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF334155).withValues(alpha: 0.5),
+                  color: const Color(0xFF493B73).withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF64748B)),
+                  border: Border.all(color: const Color(0xFF8177A8)),
                 ),
                 child: Column(
                   children: [
-                    const Icon(Icons.info_outline, color: Color(0xFF94A3B8), size: 28),
+                    const Icon(Icons.info_outline, color: Color(0xFFAAA1C7), size: 28),
                     const SizedBox(height: 8),
                     Text(
                       'Decisione già presa dal Giudice (${req.isApprovata ? "Convalidata ✅" : "Respinta ❌"}).\nIl tuo voto non è più necessario.',
@@ -358,11 +358,11 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: myVote == true
-                      ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                      : const Color(0xFFEF4444).withValues(alpha: 0.2),
+                      ? const Color(0xFF35E08A).withValues(alpha: 0.2)
+                      : const Color(0xFFFF5C6C).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: myVote == true ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                    color: myVote == true ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                   ),
                 ),
                 child: Row(
@@ -370,7 +370,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                   children: [
                     Icon(
                       myVote == true ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                      color: myVote == true ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                      color: myVote == true ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                     ),
                     const SizedBox(width: 8),
                     Text(
@@ -378,7 +378,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: myVote == true ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                        color: myVote == true ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                       ),
                     ),
                   ],
@@ -392,7 +392,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                 style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFFFACC15),
+                  color: const Color(0xFFCEFF32),
                 ),
               ),
               const SizedBox(height: 16),
@@ -408,7 +408,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                         style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF10B981),
+                        backgroundColor: const Color(0xFF35E08A),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -425,7 +425,7 @@ class _VarWitnessModalState extends State<VarWitnessModal> {
                         style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFEF4444),
+                        backgroundColor: const Color(0xFFFF5C6C),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

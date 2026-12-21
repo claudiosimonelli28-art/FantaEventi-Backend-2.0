@@ -52,28 +52,28 @@ class EventCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: const Color(0xFF1B1433),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isAnnullato
-              ? const Color(0xFFEF4444).withValues(alpha: 0.4)
+              ? const Color(0xFFFF5C6C).withValues(alpha: 0.4)
               : isConcluso
-                  ? const Color(0xFFEF4444).withValues(alpha: 0.5)
+                  ? const Color(0xFFFF5C6C).withValues(alpha: 0.5)
                   : isInCorso
-                      ? const Color(0xFF10B981).withValues(alpha: 0.8)
+                      ? const Color(0xFF35E08A).withValues(alpha: 0.8)
                       : isCreatore
-                          ? const Color(0xFF8B5CF6).withValues(alpha: 0.7)
+                          ? const Color(0xFF8C5CFF).withValues(alpha: 0.7)
                           : isPartecipante
-                              ? const Color(0xFF10B981).withValues(alpha: 0.4)
+                              ? const Color(0xFF35E08A).withValues(alpha: 0.4)
                               : isInvitato
-                                  ? const Color(0xFFFACC15).withValues(alpha: 0.5)
+                                  ? const Color(0xFFCEFF32).withValues(alpha: 0.5)
                                   : Colors.white.withValues(alpha: 0.08),
           width: (isCreatore || isPartecipante || isInvitato || isConcluso || isInCorso || isAnnullato) ? 1.5 : 1.0,
         ),
         boxShadow: isInCorso
             ? [
                 BoxShadow(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.14),
+                  color: const Color(0xFF35E08A).withValues(alpha: 0.14),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
@@ -81,7 +81,7 @@ class EventCard extends StatelessWidget {
             : isCreatore
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.16),
+                      color: const Color(0xFF8C5CFF).withValues(alpha: 0.16),
                       blurRadius: 14,
                       offset: const Offset(0, 4),
                     ),
@@ -118,31 +118,31 @@ class EventCard extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEF4444).withValues(alpha: 0.2),
+                                  color: const Color(0xFFFF5C6C).withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
+                                  border: Border.all(color: const Color(0xFFFF5C6C).withValues(alpha: 0.5)),
                                 ),
                                 child: Text(
                                   '❌ ANNULLATO',
                                   style: GoogleFonts.poppins(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: const Color(0xFFF87171),
+                                    color: const Color(0xFFFF8A96),
                                   ),
                                 ),
                               )
                             else if (isInCorso)
                               const LivePulseBadge(
                                 text: 'IN CORSO',
-                                color: Color(0xFF10B981),
+                                color: Color(0xFF35E08A),
                               )
                             else
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: isConcluso
-                                      ? const Color(0xFFEF4444).withValues(alpha: 0.2)
-                                      : const Color(0xFF9333EA).withValues(alpha: 0.2),
+                                      ? const Color(0xFFFF5C6C).withValues(alpha: 0.2)
+                                      : const Color(0xFF6E10F7).withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
@@ -151,8 +151,8 @@ class EventCard extends StatelessWidget {
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                     color: isConcluso
-                                        ? const Color(0xFFF87171)
-                                        : const Color(0xFFC084FC),
+                                        ? const Color(0xFFFF8A96)
+                                        : const Color(0xFFB99AFF),
                                   ),
                                 ),
                               ),
@@ -161,16 +161,16 @@ class EventCard extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
-                                    colors: [Color(0xFF8B5CF6), Color(0xFF6366F1)],
+                                    colors: [Color(0xFF8C5CFF), Color(0xFF8B6CFF)],
                                   ),
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
-                                    color: const Color(0xFFFACC15).withValues(alpha: 0.6),
+                                    color: const Color(0xFFCEFF32).withValues(alpha: 0.6),
                                     width: 1,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.35),
+                                      color: const Color(0xFF8C5CFF).withValues(alpha: 0.35),
                                       blurRadius: 6,
                                       offset: const Offset(0, 2),
                                     ),
@@ -179,7 +179,7 @@ class EventCard extends StatelessWidget {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.stars_rounded, size: 13, color: Color(0xFFFACC15)),
+                                    const Icon(Icons.stars_rounded, size: 13, color: Color(0xFFCEFF32)),
                                     const SizedBox(width: 4),
                                     Text(
                                       'ORGANIZZATO DA TE',
@@ -207,14 +207,14 @@ class EventCard extends StatelessWidget {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.person_pin_circle_rounded, size: 12, color: const Color(0xFF94A3B8)),
+                                    Icon(Icons.person_pin_circle_rounded, size: 12, color: const Color(0xFFAAA1C7)),
                                     const SizedBox(width: 4),
                                     Text(
                                       'di @${evento.creatore}',
                                       style: GoogleFonts.poppins(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
-                                        color: const Color(0xFFCBD5E1),
+                                        color: const Color(0xFFD8D2EE),
                                       ),
                                     ),
                                   ],
@@ -236,7 +236,7 @@ class EventCard extends StatelessWidget {
                   ),
                   if (isCreatore)
                     IconButton(
-                      icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 22),
+                      icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF5C6C), size: 22),
                       tooltip: 'Elimina evento',
                       onPressed: onElimina,
                     ),
@@ -249,31 +249,31 @@ class EventCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.inter(
                   fontSize: 13,
-                  color: const Color(0xFF94A3B8),
+                  color: const Color(0xFFAAA1C7),
                 ),
               ),
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Icon(Icons.calendar_today_rounded, size: 14, color: Color(0xFFFACC15)),
+                  const Icon(Icons.calendar_today_rounded, size: 14, color: Color(0xFFCEFF32)),
                   const SizedBox(width: 6),
                   Text(
                     '${evento.data.day}/${evento.data.month}/${evento.data.year}',
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFFCBD5E1),
+                      color: const Color(0xFFD8D2EE),
                     ),
                   ),
                   const Spacer(),
-                  const Icon(Icons.people_alt_rounded, size: 14, color: Color(0xFFFACC15)),
+                  const Icon(Icons.people_alt_rounded, size: 14, color: Color(0xFFCEFF32)),
                   const SizedBox(width: 6),
                   Text(
                     '${evento.partecipanti.length} Partecipanti',
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFFCBD5E1),
+                      color: const Color(0xFFD8D2EE),
                     ),
                   ),
                 ],
@@ -316,12 +316,12 @@ class EventCard extends StatelessWidget {
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: isIscrizioniChiuse
-                        ? const Color(0xFF334155)
+                        ? const Color(0xFF493B73)
                         : isPartecipante
-                            ? const Color(0xFF10B981)
+                            ? const Color(0xFF35E08A)
                             : isInvitato
-                                ? const Color(0xFFEAB308)
-                                : const Color(0xFF9333EA),
+                                ? const Color(0xFF8EBC12)
+                                : const Color(0xFF6E10F7),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(

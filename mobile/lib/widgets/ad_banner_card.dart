@@ -116,9 +116,9 @@ class _AdBannerCardState extends State<AdBannerCard> {
       margin: const EdgeInsets.only(top: 2, bottom: 14),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: const Color(0xFF1B1433),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF334155)),
+        border: Border.all(color: const Color(0xFF493B73)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -128,7 +128,7 @@ class _AdBannerCardState extends State<AdBannerCard> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.campaign_outlined, size: 14, color: Color(0xFF64748B)),
+                  const Icon(Icons.campaign_outlined, size: 14, color: Color(0xFF8177A8)),
                   const SizedBox(width: 5),
                   Text(
                     'ANNUNCIO SPONSORIZZATO',
@@ -136,7 +136,7 @@ class _AdBannerCardState extends State<AdBannerCard> {
                       fontSize: 9.5,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.6,
-                      color: const Color(0xFF64748B),
+                      color: const Color(0xFF8177A8),
                     ),
                   ),
                 ],
@@ -147,16 +147,16 @@ class _AdBannerCardState extends State<AdBannerCard> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFACC15).withValues(alpha: 0.14),
+                    color: const Color(0xFFCEFF32).withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.45)),
+                    border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.45)),
                   ),
                   child: Text(
                     '🚫 No Ads',
                     style: GoogleFonts.poppins(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFFFACC15),
+                      color: const Color(0xFFCEFF32),
                     ),
                   ),
                 ),

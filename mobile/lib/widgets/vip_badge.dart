@@ -49,7 +49,7 @@ class _VipBadgeState extends State<VipBadge> with SingleTickerProviderStateMixin
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFACC15).withValues(alpha: 0.22 + (pulse * 0.25)),
+                  color: const Color(0xFFCEFF32).withValues(alpha: 0.22 + (pulse * 0.25)),
                   blurRadius: 8 + (pulse * 6),
                   spreadRadius: 0.5 + pulse,
                 ),
@@ -63,13 +63,13 @@ class _VipBadgeState extends State<VipBadge> with SingleTickerProviderStateMixin
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFB45309), Color(0xFFCA8A04), Color(0xFFD97706)],
+                        colors: [Color(0xFF70410B), Color(0xFF9B7415), Color(0xFFB36B16)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: Color.lerp(const Color(0xFFFACC15), Colors.white, pulse * 0.45)!,
+                        color: Color.lerp(const Color(0xFFCEFF32), Colors.white, pulse * 0.45)!,
                         width: 1.3,
                       ),
                     ),
@@ -84,7 +84,7 @@ class _VipBadgeState extends State<VipBadge> with SingleTickerProviderStateMixin
                             fontSize: 10.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.7,
-                            color: const Color(0xFFFEF9C3),
+                            color: const Color(0xFFF7FFD1),
                           ),
                         ),
                       ],
@@ -122,7 +122,7 @@ class _VipBadgeState extends State<VipBadge> with SingleTickerProviderStateMixin
             borderRadius: BorderRadius.circular(8),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFACC15).withValues(alpha: 0.20 + (pulse * 0.22)),
+                color: const Color(0xFFCEFF32).withValues(alpha: 0.20 + (pulse * 0.22)),
                 blurRadius: 4 + (pulse * 3),
               ),
             ],
@@ -135,13 +135,13 @@ class _VipBadgeState extends State<VipBadge> with SingleTickerProviderStateMixin
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFB45309), Color(0xFFEAB308)],
+                      colors: [Color(0xFF70410B), Color(0xFF8EBC12)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: const Color(0xFFFEF08A),
+                      color: const Color(0xFFE5FF8A),
                       width: 1,
                     ),
                   ),
@@ -156,7 +156,7 @@ class _VipBadgeState extends State<VipBadge> with SingleTickerProviderStateMixin
                           fontSize: 9,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.5,
-                          color: const Color(0xFFFEFCE8),
+                          color: const Color(0xFFFBFFE9),
                         ),
                       ),
                     ],

@@ -41,10 +41,10 @@ class FounderBadge extends StatefulWidget {
         title: 'FONDATORE • MASTERMIND',
         subtitle: 'Ideatore & Creatore di FantaEventi',
         emoji: '👑',
-        gradientColors: [Color(0xFF6B21A8), Color(0xFFB45309)],
-        borderColor: Color(0xFFFACC15),
-        textColor: Color(0xFFFEF08A),
-        shadowColor: Color(0xFFFACC15),
+        gradientColors: [Color(0xFF2A075C), Color(0xFF70410B)],
+        borderColor: Color(0xFFCEFF32),
+        textColor: Color(0xFFE5FF8A),
+        shadowColor: Color(0xFFCEFF32),
       );
     }
 
@@ -54,10 +54,10 @@ class FounderBadge extends StatefulWidget {
         title: 'CO-FONDATORE • PILASTRO',
         subtitle: 'Colonna Portante & Stratega',
         emoji: '🛡️',
-        gradientColors: [Color(0xFFC2410C), Color(0xFFCA8A04)],
-        borderColor: Color(0xFFFB923C),
-        textColor: Color(0xFFFFEDD5),
-        shadowColor: Color(0xFFFB923C),
+        gradientColors: [Color(0xFFA94B18), Color(0xFF9B7415)],
+        borderColor: Color(0xFFFFAA70),
+        textColor: Color(0xFFFFE5D0),
+        shadowColor: Color(0xFFFFAA70),
       );
     }
 
@@ -67,10 +67,10 @@ class FounderBadge extends StatefulWidget {
         title: 'CO-FONDATORE • PIONIERE',
         subtitle: 'Pioniere & Game Master Storico',
         emoji: '🚀',
-        gradientColors: [Color(0xFF0369A1), Color(0xFF4338CA)],
-        borderColor: Color(0xFF38BDF8),
-        textColor: Color(0xFFE0F2FE),
-        shadowColor: Color(0xFF38BDF8),
+        gradientColors: [Color(0xFF12618E), Color(0xFF4720B8)],
+        borderColor: Color(0xFF55C7FF),
+        textColor: Color(0xFFD9F4FF),
+        shadowColor: Color(0xFF55C7FF),
       );
     }
 

@@ -35,8 +35,8 @@ class AnimatedPointsCounter extends StatelessWidget {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: currentInt >= 0
-                      ? const Color(0xFFFACC15)
-                      : const Color(0xFFEF4444),
+                      ? const Color(0xFFCEFF32)
+                      : const Color(0xFFFF5C6C),
                 ),
           ),
         );

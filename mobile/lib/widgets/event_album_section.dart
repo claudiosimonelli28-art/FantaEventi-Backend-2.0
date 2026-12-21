@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -283,10 +284,10 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
       context: context,
       barrierDismissible: false,
       builder: (dCtx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: const Color(0xFF1B1433),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: const BorderSide(color: Color(0xFFFACC15), width: 1.5),
+          side: const BorderSide(color: Color(0xFFCEFF32), width: 1.5),
         ),
         title: Row(
           children: [
@@ -322,15 +323,15 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
               Container(
                 padding: const EdgeInsets.all(11),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF100B20),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.45)),
+                  border: Border.all(color: const Color(0xFFFFB547).withValues(alpha: 0.45)),
                 ),
                 child: Text(
                   '🔒 Ultima occhiata! Appena premi conferma, questa foto verrà chiusa a chiave nel rullino dell\'evento e NESSUNO (nemmeno tu!) potrà più rivederla fino alla conclusione dell\'evento.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
-                    color: const Color(0xFFFDE68A),
+                    color: const Color(0xFFE5FF8A),
                     fontSize: 11.8,
                     height: 1.38,
                   ),
@@ -345,7 +346,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
             child: Text(
               'ANNULLA',
               style: GoogleFonts.poppins(
-                color: const Color(0xFF94A3B8),
+                color: const Color(0xFFAAA1C7),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -358,8 +359,8 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
               style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFACC15),
-              foregroundColor: const Color(0xFF0F172A),
+              backgroundColor: const Color(0xFFCEFF32),
+              foregroundColor: const Color(0xFF100B20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),
@@ -423,9 +424,10 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
   }) async {
     final ui.Image srcImg = await _decodeUiImage(photoBytes);
     ui.Image? avatarImg;
+    ui.Image? feLogoImg;
 
     try {
-      // Prova a decodificare l'avatar reale in base64 dell'autore (se presente in memoria)
+      // Prova a decodificare l'avatar reale in base64 o personaggio predefinito dell'autore
       final autoreUtente = _apiService.getUtenteInMemoria(foto.autore);
       final String avRaw = (autoreUtente?.avatarUrl.isNotEmpty == true)
           ? autoreUtente!.avatarUrl
@@ -439,6 +441,12 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
               avatarImg = await _decodeUiImage(avBytes);
             }
           }
+        } catch (_) {}
+      } else {
+        final String? presetPath = resolvePresetAvatarAssetPath(avRaw);
+        try {
+          final ByteData avData = await rootBundle.load(presetPath ?? 'assets/icon/app_icon.png');
+          avatarImg = await _decodeUiImage(avData.buffer.asUint8List());
         } catch (_) {}
       }
 
@@ -460,7 +468,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         text: TextSpan(
           text: '"$cleanRoast"',
           style: GoogleFonts.poppins(
-            color: const Color(0xFFFEF08A),
+            color: const Color(0xFFE5FF8A),
             fontSize: 24.0,
             fontWeight: FontWeight.w600,
             fontStyle: FontStyle.italic,
@@ -488,14 +496,14 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         ..shader = ui.Gradient.linear(
           Offset.zero,
           Offset(cardWidth, totalHeight),
-          const [Color(0xFF1E293B), Color(0xFF111827)],
+          const [Color(0xFF1B1433), Color(0xFF100B20)],
         );
       canvas.drawRRect(outerRRect, bgPaint);
 
       final Paint outerBorderPaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3.0
-        ..color = const Color(0xFFFACC15).withValues(alpha: 0.72);
+        ..color = const Color(0xFFCEFF32).withValues(alpha: 0.72);
       canvas.drawRRect(outerRRect.deflate(1.5), outerBorderPaint);
 
       // 2. INTESTAZIONE EVENTO + BADGE X / N
@@ -503,7 +511,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         text: TextSpan(
           text: '$slideNumber / $totalSlides',
           style: GoogleFonts.poppins(
-            color: const Color(0xFFFACC15),
+            color: const Color(0xFFCEFF32),
             fontSize: 20.0,
             fontWeight: FontWeight.w800,
           ),
@@ -520,13 +528,13 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         pillH,
       );
       final RRect pillRRect = RRect.fromRectAndRadius(pillRect, const Radius.circular(20));
-      canvas.drawRRect(pillRRect, Paint()..color = const Color(0xFF0F172A));
+      canvas.drawRRect(pillRRect, Paint()..color = const Color(0xFF100B20));
       canvas.drawRRect(
         pillRRect,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.6
-          ..color = const Color(0xFFFACC15).withValues(alpha: 0.65),
+          ..color = const Color(0xFFCEFF32).withValues(alpha: 0.65),
       );
       badgeCountPainter.paint(
         canvas,
@@ -536,11 +544,34 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         ),
       );
 
+      try {
+        final ByteData logoData = await rootBundle.load('assets/logo/fe_monogramma.png');
+        final ui.Codec logoCodec = await ui.instantiateImageCodec(
+          logoData.buffer.asUint8List(),
+          targetWidth: 88,
+        );
+        final ui.FrameInfo logoFrame = await logoCodec.getNextFrame();
+        feLogoImg = logoFrame.image;
+      } catch (_) {}
+
+      double headerTextLeft = outerPad + 4.0;
+      if (feLogoImg != null) {
+        final Rect logoDst = Rect.fromLTWH(outerPad + 2.0, outerPad + 2.0, 42.0, 42.0);
+        paintImage(
+          canvas: canvas,
+          rect: logoDst,
+          image: feLogoImg,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+        );
+        headerTextLeft = outerPad + 52.0;
+      }
+
       final TextPainter evHeaderPainter = TextPainter(
         text: TextSpan(
-          text: '🎞️ ${widget.evento.titolo.toUpperCase()}  •  FANTA EVENTI',
+          text: '${widget.evento.titolo.toUpperCase()}  •  FANTA EVENTI',
           style: GoogleFonts.poppins(
-            color: const Color(0xFFFACC15),
+            color: const Color(0xFFCEFF32),
             fontSize: 19.5,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.5,
@@ -549,10 +580,10 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         maxLines: 1,
         ellipsis: '…',
         textDirection: TextDirection.ltr,
-      )..layout(maxWidth: innerWidth - pillW - 18.0);
+      )..layout(maxWidth: innerWidth - pillW - (headerTextLeft - outerPad) - 14.0);
       evHeaderPainter.paint(
         canvas,
-        Offset(outerPad + 4.0, outerPad + 4.0 + (pillH - evHeaderPainter.height) / 2),
+        Offset(headerTextLeft, outerPad + 4.0 + (pillH - evHeaderPainter.height) / 2),
       );
 
       // 3. CARD INTERNA SLIDE (con clip arrotondato)
@@ -565,7 +596,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
 
       // 3A. Barra Superiore Autore + Data/Ora
       final Rect authorRect = Rect.fromLTWH(outerPad, slideTop, innerWidth, authorBarHeight);
-      canvas.drawRect(authorRect, Paint()..color = const Color(0xFF0F172A));
+      canvas.drawRect(authorRect, Paint()..color = const Color(0xFF100B20));
 
       final Offset avCenter = Offset(outerPad + 48.0, slideTop + (authorBarHeight / 2));
       const double avRadius = 27.0;
@@ -583,14 +614,14 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         );
         canvas.restore();
       } else {
-        canvas.drawCircle(avCenter, avRadius, Paint()..color = const Color(0xFF1E293B));
+        canvas.drawCircle(avCenter, avRadius, Paint()..color = const Color(0xFF1B1433));
         final String initial =
             foto.autore.trim().isNotEmpty ? foto.autore.trim()[0].toUpperCase() : '?';
         final TextPainter initPainter = TextPainter(
           text: TextSpan(
             text: initial,
             style: GoogleFonts.poppins(
-              color: const Color(0xFFFACC15),
+              color: const Color(0xFFCEFF32),
               fontSize: 24.0,
               fontWeight: FontWeight.w800,
             ),
@@ -608,7 +639,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.4
-          ..color = const Color(0xFFFACC15),
+          ..color = const Color(0xFFCEFF32),
       );
 
       final TextPainter nickPainter = TextPainter(
@@ -632,7 +663,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         text: TextSpan(
           text: timeText,
           style: GoogleFonts.inter(
-            color: const Color(0xFF94A3B8),
+            color: const Color(0xFFAAA1C7),
             fontSize: 18.5,
             fontWeight: FontWeight.w500,
           ),
@@ -649,7 +680,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
       // 3B. Area Foto Centrale (100% visibile e nitida senza tagli)
       final double photoTop = slideTop + authorBarHeight;
       final Rect photoRect = Rect.fromLTWH(outerPad, photoTop, innerWidth, photoBoxHeight);
-      canvas.drawRect(photoRect, Paint()..color = const Color(0xFF090E1A));
+      canvas.drawRect(photoRect, Paint()..color = const Color(0xFF080512));
       paintImage(
         canvas: canvas,
         rect: photoRect,
@@ -665,7 +696,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         ..shader = ui.Gradient.linear(
           Offset(outerPad, roastTop),
           Offset(outerPad + innerWidth, roastTop + roastBoxHeight),
-          const [Color(0xFF2E1065), Color(0xFF0F172A)],
+          const [Color(0xFF211044), Color(0xFF100B20)],
         );
       canvas.drawRect(roastRect, roastBgPaint);
 
@@ -673,7 +704,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         Offset(outerPad, roastTop + 1.0),
         Offset(outerPad + innerWidth, roastTop + 1.0),
         Paint()
-          ..color = const Color(0xFFFACC15).withValues(alpha: 0.55)
+          ..color = const Color(0xFFCEFF32).withValues(alpha: 0.55)
           ..strokeWidth = 2.2,
       );
 
@@ -697,7 +728,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
-          ..color = const Color(0xFF334155),
+          ..color = const Color(0xFF493B73),
       );
 
       final ui.Picture picture = recorder.endRecording();
@@ -718,6 +749,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
     } finally {
       srcImg.dispose();
       avatarImg?.dispose();
+      feLogoImg?.dispose();
     }
   }
 
@@ -912,7 +944,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
     final bool puoRimuovereDiretto = widget.isCreatore || _isAdminCloud;
     final String? scelta = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -926,13 +958,13 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF475569),
+                  color: const Color(0xFF5D4E89),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 14),
               ListTile(
-                leading: const Icon(Icons.flag_rounded, color: Color(0xFFF59E0B)),
+                leading: const Icon(Icons.flag_rounded, color: Color(0xFFFFB547)),
                 title: Text(
                   'Segnala contenuto inappropriato',
                   style: GoogleFonts.poppins(
@@ -943,24 +975,24 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                 ),
                 subtitle: Text(
                   'Invia una segnalazione per foto offensiva di @${foto.autore}',
-                  style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 11.5),
+                  style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 11.5),
                 ),
                 onTap: () => Navigator.pop(sCtx, 'segnala'),
               ),
               if (puoRimuovereDiretto)
                 ListTile(
-                  leading: const Icon(Icons.delete_forever_rounded, color: Color(0xFFEF4444)),
+                  leading: const Icon(Icons.delete_forever_rounded, color: Color(0xFFFF5C6C)),
                   title: Text(
                     'Rimuovi foto dall\'album (Moderazione)',
                     style: GoogleFonts.poppins(
-                      color: const Color(0xFFF87171),
+                      color: const Color(0xFFFF8A96),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   subtitle: Text(
                     'Visibile solo all\'Organizzatore dell\'evento o Admin',
-                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 11.5),
+                    style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 11.5),
                   ),
                   onTap: () => Navigator.pop(sCtx, 'rimuovi'),
                 ),
@@ -1042,18 +1074,18 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFF9333EA).withValues(alpha: 0.20),
-            const Color(0xFF1E293B),
-            const Color(0xFFF59E0B).withValues(alpha: 0.12),
+            const Color(0xFF6E10F7).withValues(alpha: 0.20),
+            const Color(0xFF1B1433),
+            const Color(0xFFFFB547).withValues(alpha: 0.12),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.6), width: 1.3),
+        border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.6), width: 1.3),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF9333EA).withValues(alpha: 0.15),
+            color: const Color(0xFF6E10F7).withValues(alpha: 0.15),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -1067,9 +1099,9 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF100B20),
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFFACC15), width: 1.3),
+                  border: Border.all(color: const Color(0xFFCEFF32), width: 1.3),
                 ),
                 child: const CenteredEmoji('📸', fontSize: 20),
               ),
@@ -1083,7 +1115,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                       style: GoogleFonts.poppins(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFFFACC15),
+                        color: const Color(0xFFCEFF32),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -1091,7 +1123,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                       'Scatta ora, sfoglia tutto solo a fine serata!',
                       style: GoogleFonts.inter(
                         fontSize: 11.5,
-                        color: const Color(0xFFCBD5E1),
+                        color: const Color(0xFFD8D2EE),
                       ),
                     ),
                   ],
@@ -1100,14 +1132,14 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF100B20),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFC084FC).withValues(alpha: 0.7)),
+                  border: Border.all(color: const Color(0xFFB99AFF).withValues(alpha: 0.7)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.lock_rounded, color: Color(0xFFC084FC), size: 13),
+                    const Icon(Icons.lock_rounded, color: Color(0xFFB99AFF), size: 13),
                     const SizedBox(width: 4),
                     Text(
                       '$totFoto foto',
@@ -1127,9 +1159,9 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.85),
+              color: const Color(0xFF100B20).withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: const Color(0xFF493B73)),
             ),
             child: Column(
               children: [
@@ -1150,7 +1182,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
                     fontSize: 11,
-                    color: const Color(0xFF94A3B8),
+                    color: const Color(0xFFAAA1C7),
                     height: 1.35,
                   ),
                 ),
@@ -1163,7 +1195,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 13),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -1172,7 +1204,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                   const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFFFACC15)),
+                    child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFFCEFF32)),
                   ),
                   const SizedBox(width: 10),
                   Text(
@@ -1180,7 +1212,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFFFACC15),
+                      color: const Color(0xFFCEFF32),
                     ),
                   ),
                 ],
@@ -1198,8 +1230,8 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                       style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFACC15),
-                      foregroundColor: const Color(0xFF0F172A),
+                      backgroundColor: const Color(0xFFCEFF32),
+                      foregroundColor: const Color(0xFF100B20),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
                     ),
@@ -1209,7 +1241,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _scegliESigillaFoto(ImageSource.gallery),
-                    icon: const Icon(Icons.photo_library_rounded, size: 18, color: Color(0xFFC084FC)),
+                    icon: const Icon(Icons.photo_library_rounded, size: 18, color: Color(0xFFB99AFF)),
                     label: Text(
                       'DA GALLERIA',
                       style: GoogleFonts.poppins(
@@ -1219,8 +1251,8 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0F172A).withValues(alpha: 0.75),
-                      side: const BorderSide(color: Color(0xFFC084FC), width: 1.3),
+                      backgroundColor: const Color(0xFF100B20).withValues(alpha: 0.75),
+                      side: const BorderSide(color: Color(0xFFB99AFF), width: 1.3),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
                     ),
@@ -1240,12 +1272,12 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF1E293B), Color(0xFF151C2E)],
+          colors: [Color(0xFF1B1433), Color(0xFF100B20)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.65), width: 1.4),
+        border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.65), width: 1.4),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.35),
@@ -1263,9 +1295,9 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
               Container(
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFACC15).withValues(alpha: 0.16),
+                  color: const Color(0xFFCEFF32).withValues(alpha: 0.16),
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFFACC15)),
+                  border: Border.all(color: const Color(0xFFCEFF32)),
                 ),
                 child: const CenteredEmoji('🎞️', fontSize: 19),
               ),
@@ -1279,7 +1311,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFFFACC15),
+                        color: const Color(0xFFCEFF32),
                         letterSpacing: 0.4,
                       ),
                     ),
@@ -1287,7 +1319,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                       _fotoList.isEmpty
                           ? 'Rullino chiuso a fine serata'
                           : 'Scorri in orizzontale dal 1° all\'ultimo scatto 🔥',
-                      style: GoogleFonts.inter(fontSize: 11.2, color: const Color(0xFF94A3B8)),
+                      style: GoogleFonts.inter(fontSize: 11.2, color: const Color(0xFFAAA1C7)),
                     ),
                   ],
                 ),
@@ -1296,16 +1328,16 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: const Color(0xFF100B20),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.6)),
+                    border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.6)),
                   ),
                   child: Text(
                     '${_currentSlideIndex + 1} / ${_fotoList.length}',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
-                      color: const Color(0xFFFACC15),
+                      color: const Color(0xFFCEFF32),
                     ),
                   ),
                 ),
@@ -1317,7 +1349,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 40),
               child: Center(
-                child: CircularProgressIndicator(color: Color(0xFFFACC15)),
+                child: CircularProgressIndicator(color: Color(0xFFCEFF32)),
               ),
             )
           else if (_hasLoadError && _fotoList.isEmpty)
@@ -1325,9 +1357,9 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.5)),
+                border: Border.all(color: const Color(0xFFFFB547).withValues(alpha: 0.5)),
               ),
               child: Column(
                 children: [
@@ -1346,7 +1378,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                   Text(
                     'Le foto del rullino sono al sicuro sul server! Verifica la connessione e tocca Riprova.',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                    style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12),
                   ),
                   const SizedBox(height: 14),
                   ElevatedButton.icon(
@@ -1357,8 +1389,8 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                       style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w800),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFACC15),
-                      foregroundColor: const Color(0xFF0F172A),
+                      backgroundColor: const Color(0xFFCEFF32),
+                      foregroundColor: const Color(0xFF100B20),
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -1371,9 +1403,9 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: const Color(0xFF493B73)),
               ),
               child: Column(
                 children: [
@@ -1391,7 +1423,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                   Text(
                     'Durante questo evento non sono state scattate foto nel Rullino Segreto.',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                    style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12),
                   ),
                 ],
               ),
@@ -1431,8 +1463,8 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                       Icons.arrow_back_ios_new_rounded,
                       size: 18,
                       color: _currentSlideIndex > 0
-                          ? const Color(0xFFFACC15)
-                          : const Color(0xFF475569),
+                          ? const Color(0xFFCEFF32)
+                          : const Color(0xFF5D4E89),
                     ),
                   ),
                   Expanded(
@@ -1455,8 +1487,8 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                                 height: 6,
                                 decoration: BoxDecoration(
                                   color: active
-                                      ? const Color(0xFFFACC15)
-                                      : const Color(0xFF475569),
+                                      ? const Color(0xFFCEFF32)
+                                      : const Color(0xFF5D4E89),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                               );
@@ -1478,8 +1510,8 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                       Icons.arrow_forward_ios_rounded,
                       size: 18,
                       color: _currentSlideIndex < _fotoList.length - 1
-                          ? const Color(0xFFFACC15)
-                          : const Color(0xFF475569),
+                          ? const Color(0xFFCEFF32)
+                          : const Color(0xFF5D4E89),
                     ),
                   ),
                 ],
@@ -1497,7 +1529,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                     ? const SizedBox(
                         width: 17,
                         height: 17,
-                        child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFFFACC15)),
+                        child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFFCEFF32)),
                       )
                     : const Icon(Icons.ios_share_rounded, size: 18),
                 label: Text(
@@ -1511,10 +1543,10 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFACC15),
-                  foregroundColor: const Color(0xFF0F172A),
-                  disabledBackgroundColor: const Color(0xFF334155),
-                  disabledForegroundColor: const Color(0xFFFDE68A),
+                  backgroundColor: const Color(0xFFCEFF32),
+                  foregroundColor: const Color(0xFF100B20),
+                  disabledBackgroundColor: const Color(0xFF493B73),
+                  disabledForegroundColor: const Color(0xFFE5FF8A),
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
                 ),
@@ -1531,9 +1563,9 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                     ? const SizedBox(
                         width: 14,
                         height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF94A3B8)),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFAAA1C7)),
                       )
-                    : const Icon(Icons.download_rounded, size: 16, color: Color(0xFF94A3B8)),
+                    : const Icon(Icons.download_rounded, size: 16, color: Color(0xFFAAA1C7)),
                 label: Text(
                   _isSavingRawOnly
                       ? 'Salvataggio foto originali ($_exportProgressDone / ${_fotoList.length})...'
@@ -1541,7 +1573,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                   style: GoogleFonts.inter(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF94A3B8),
+                    color: const Color(0xFFAAA1C7),
                   ),
                 ),
                 style: TextButton.styleFrom(
@@ -1570,7 +1602,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: const BoxDecoration(
-              color: Color(0xFF0F172A),
+              color: Color(0xFF100B20),
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
             ),
             child: Row(
@@ -1599,7 +1631,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                         Text(
                           '🕒 Scattata il ${foto.orarioFormattato}',
                           style: GoogleFonts.inter(
-                            color: const Color(0xFF94A3B8),
+                            color: const Color(0xFFAAA1C7),
                             fontSize: 10.5,
                           ),
                         ),
@@ -1611,13 +1643,13 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                     visualDensity: VisualDensity.compact,
                     tooltip: 'Condividi o salva card con frase AI',
                     onPressed: () => _condividiOSalvaFoto(foto, bytes, slideNumber: index + 1),
-                    icon: const Icon(Icons.ios_share_rounded, color: Color(0xFFFACC15), size: 20),
+                    icon: const Icon(Icons.ios_share_rounded, color: Color(0xFFCEFF32), size: 20),
                   ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   tooltip: 'Segnala o modera foto',
                   onPressed: () => _mostraMenuModerazioneFoto(foto),
-                  icon: const Icon(Icons.flag_outlined, color: Color(0xFF64748B), size: 18),
+                  icon: const Icon(Icons.flag_outlined, color: Color(0xFF8177A8), size: 18),
                 ),
               ],
             ),
@@ -1628,7 +1660,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
             child: GestureDetector(
               onTap: bytes != null ? () => _apriFotoSchermoIntero(index) : null,
               child: Container(
-                color: const Color(0xFF090E1A),
+                color: const Color(0xFF080512),
                 alignment: Alignment.center,
                 child: bytes != null
                     ? Stack(
@@ -1671,29 +1703,29 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                         ? Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.cloud_off_rounded, color: Color(0xFFFACC15), size: 28),
+                              const Icon(Icons.cloud_off_rounded, color: Color(0xFFCEFF32), size: 28),
                               const SizedBox(height: 8),
                               Text(
                                 'Connessione lenta sullo scatto #${index + 1}',
                                 style: GoogleFonts.inter(
-                                  color: const Color(0xFFCBD5E1),
+                                  color: const Color(0xFFD8D2EE),
                                   fontSize: 12,
                                 ),
                               ),
                               const SizedBox(height: 10),
                               OutlinedButton.icon(
                                 onPressed: () => _scaricaSingolaFoto(index, foto.id),
-                                icon: const Icon(Icons.refresh_rounded, size: 16, color: Color(0xFFFACC15)),
+                                icon: const Icon(Icons.refresh_rounded, size: 16, color: Color(0xFFCEFF32)),
                                 label: Text(
                                   'RICARICA FOTO',
                                   style: GoogleFonts.poppins(
-                                    color: const Color(0xFFFACC15),
+                                    color: const Color(0xFFCEFF32),
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: Color(0xFFFACC15)),
+                                  side: const BorderSide(color: Color(0xFFCEFF32)),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                 ),
                               ),
@@ -1707,14 +1739,14 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                                 height: 24,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2.2,
-                                  color: Color(0xFFFACC15),
+                                  color: Color(0xFFCEFF32),
                                 ),
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 'Sviluppando lo scatto #${index + 1}...',
                                 style: GoogleFonts.inter(
-                                  color: const Color(0xFF94A3B8),
+                                  color: const Color(0xFFAAA1C7),
                                   fontSize: 11.5,
                                 ),
                               ),
@@ -1730,15 +1762,15 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF2E1065).withValues(alpha: 0.85),
-                  const Color(0xFF0F172A),
+                  const Color(0xFF211044).withValues(alpha: 0.85),
+                  const Color(0xFF100B20),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
               border: Border(
-                top: BorderSide(color: const Color(0xFFFACC15).withValues(alpha: 0.45), width: 1.0),
+                top: BorderSide(color: const Color(0xFFCEFF32).withValues(alpha: 0.45), width: 1.0),
               ),
             ),
             child: Row(
@@ -1755,7 +1787,7 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
-                      color: const Color(0xFFFEF08A),
+                      color: const Color(0xFFE5FF8A),
                       fontSize: 11.8,
                       fontWeight: FontWeight.w600,
                       fontStyle: FontStyle.italic,
@@ -1968,7 +2000,7 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
                                     Text(
                                       '🕒 ${currentFoto.orarioFormattato}',
                                       style: GoogleFonts.inter(
-                                        color: const Color(0xFF94A3B8),
+                                        color: const Color(0xFFAAA1C7),
                                         fontSize: 11,
                                       ),
                                     ),
@@ -1978,16 +2010,16 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF1E293B),
+                                color: const Color(0xFF1B1433),
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: const Color(0xFFFACC15).withValues(alpha: 0.7),
+                                  color: const Color(0xFFCEFF32).withValues(alpha: 0.7),
                                 ),
                               ),
                               child: Text(
                                 '${safeIdx + 1} / ${fotos.length}',
                                 style: GoogleFonts.poppins(
-                                  color: const Color(0xFFFACC15),
+                                  color: const Color(0xFFCEFF32),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -1999,7 +2031,7 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
                                 tooltip: 'Condividi o salva card con frase AI',
                                 onPressed: () =>
                                     widget.onShareFoto(currentFoto, currentBytes, safeIdx + 1),
-                                icon: const Icon(Icons.ios_share_rounded, color: Color(0xFFFACC15)),
+                                icon: const Icon(Icons.ios_share_rounded, color: Color(0xFFCEFF32)),
                               ),
                             IconButton(
                               tooltip: 'Chiudi schermo intero',
@@ -2071,7 +2103,7 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
                                               children: [
                                                 const Icon(
                                                   Icons.cloud_off_rounded,
-                                                  color: Color(0xFFFACC15),
+                                                  color: Color(0xFFCEFF32),
                                                   size: 32,
                                                 ),
                                                 const SizedBox(height: 10),
@@ -2080,20 +2112,20 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
                                                       widget.onRetryFoto(idx, item.id),
                                                   icon: const Icon(
                                                     Icons.refresh_rounded,
-                                                    color: Color(0xFFFACC15),
+                                                    color: Color(0xFFCEFF32),
                                                     size: 18,
                                                   ),
                                                   label: Text(
                                                     'RICARICA SCATTO #${idx + 1}',
                                                     style: GoogleFonts.poppins(
-                                                      color: const Color(0xFFFACC15),
+                                                      color: const Color(0xFFCEFF32),
                                                       fontSize: 12,
                                                       fontWeight: FontWeight.w700,
                                                     ),
                                                   ),
                                                   style: OutlinedButton.styleFrom(
                                                     side: const BorderSide(
-                                                      color: Color(0xFFFACC15),
+                                                      color: Color(0xFFCEFF32),
                                                     ),
                                                   ),
                                                 ),
@@ -2103,13 +2135,13 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
                                                 const CircularProgressIndicator(
-                                                  color: Color(0xFFFACC15),
+                                                  color: Color(0xFFCEFF32),
                                                 ),
                                                 const SizedBox(height: 10),
                                                 Text(
                                                   'Sviluppando lo scatto #${idx + 1}...',
                                                   style: GoogleFonts.inter(
-                                                    color: const Color(0xFFCBD5E1),
+                                                    color: const Color(0xFFD8D2EE),
                                                     fontSize: 12.5,
                                                   ),
                                                 ),
@@ -2166,20 +2198,20 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF2E1065), Color(0xFF1E293B)],
+                              colors: [Color(0xFF211044), Color(0xFF1B1433)],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: const Color(0xFFFACC15).withValues(alpha: 0.65),
+                              color: const Color(0xFFCEFF32).withValues(alpha: 0.65),
                             ),
                           ),
                           child: Text(
                             '🔥 "${currentFoto.commentoIronico}"',
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
-                              color: const Color(0xFFFEF08A),
+                              color: const Color(0xFFE5FF8A),
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                               fontStyle: FontStyle.italic,
@@ -2208,7 +2240,7 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
                               padding: EdgeInsets.all(9),
                               child: Icon(
                                 Icons.chevron_left_rounded,
-                                color: Color(0xFFFACC15),
+                                color: Color(0xFFCEFF32),
                                 size: 26,
                               ),
                             ),
@@ -2231,7 +2263,7 @@ class _FullscreenAlbumGalleryDialogState extends State<_FullscreenAlbumGalleryDi
                               padding: EdgeInsets.all(9),
                               child: Icon(
                                 Icons.chevron_right_rounded,
-                                color: Color(0xFFFACC15),
+                                color: Color(0xFFCEFF32),
                                 size: 26,
                               ),
                             ),

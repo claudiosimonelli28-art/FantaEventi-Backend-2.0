@@ -208,9 +208,9 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: const Color(0xFF1B1433),
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFFFACC15), width: 1.5),
+              border: Border.all(color: const Color(0xFFCEFF32), width: 1.5),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.6),
@@ -218,7 +218,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                   offset: const Offset(0, 10),
                 ),
                 BoxShadow(
-                  color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                  color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                   blurRadius: 25,
                   offset: const Offset(0, 4),
                 ),
@@ -230,7 +230,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                    color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
                   child: const Text('👋', style: TextStyle(fontSize: 40)),
@@ -251,7 +251,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
                     fontSize: 13,
-                    color: const Color(0xFFCBD5E1),
+                    color: const Color(0xFFD8D2EE),
                     height: 1.45,
                   ),
                 ),
@@ -274,8 +274,8 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFACC15),
-                      foregroundColor: const Color(0xFF0F172A),
+                      backgroundColor: const Color(0xFFCEFF32),
+                      foregroundColor: const Color(0xFF100B20),
                       elevation: 4,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
@@ -288,16 +288,16 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(dialogCtx),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFF475569)),
+                      side: const BorderSide(color: Color(0xFF5D4E89)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      foregroundColor: const Color(0xFF94A3B8),
+                      foregroundColor: const Color(0xFFAAA1C7),
                     ),
                     child: Text(
                       'Mi ricordo tutto, andiamo a giocare! 🚀',
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
                         fontSize: 12,
-                        color: const Color(0xFF94A3B8),
+                        color: const Color(0xFFAAA1C7),
                       ),
                     ),
                   ),
@@ -488,7 +488,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: const Color(0xFF1B1433),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             'Eliminare l\'evento?',
@@ -496,7 +496,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           ),
           content: Text(
             'Sei sicuro di voler eliminare permanentemente l\'evento "${evento.titolo}"?',
-            style: GoogleFonts.inter(color: const Color(0xFF94A3B8)),
+            style: GoogleFonts.inter(color: const Color(0xFFAAA1C7)),
           ),
           actions: isDeleting
               ? [
@@ -505,9 +505,9 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                        color: const Color(0xFFFF5C6C).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFEF4444), width: 1.5),
+                        border: Border.all(color: const Color(0xFFFF5C6C), width: 1.5),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -517,14 +517,14 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                             height: 14,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFEF4444)),
+                              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFF5C6C)),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             '⏳ Eliminazione in corso...',
                             style: GoogleFonts.poppins(
-                              color: const Color(0xFFEF4444),
+                              color: const Color(0xFFFF5C6C),
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                             ),
@@ -564,7 +564,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                         }
                       }
                     },
-                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444)),
+                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFF5C6C)),
                     child: const Text('ELIMINA', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                   ),
                 ],
@@ -690,9 +690,9 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
         final userNick = _viewModel.currentUserNick;
 
         final Widget mainScaffold = Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFF100B20),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: const Color(0xFF1B1433),
         elevation: 0,
         titleSpacing: 12,
         title: Row(
@@ -705,21 +705,22 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFFACC15), Color(0xFF9333EA)],
+                  colors: [Color(0xFFCEFF32), Color(0xFF6E10F7)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF9333EA).withValues(alpha: 0.4),
+                    color: const Color(0xFF6E10F7).withValues(alpha: 0.4),
                     blurRadius: 6,
                   ),
                 ],
               ),
               child: ClipOval(
                 child: Image.asset(
-                  'assets/icon/fantaeventi_header_logo.jpg',
+                  'assets/icon/app_icon.png',
                   fit: BoxFit.cover,
+                  filterQuality: FilterQuality.high,
                 ),
               ),
             ),
@@ -746,7 +747,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 _avviaTutorialGuidato();
               }
             },
-            icon: const Icon(Icons.help_outline_rounded, color: Color(0xFFFACC15), size: 22),
+            icon: const Icon(Icons.help_outline_rounded, color: Color(0xFFCEFF32), size: 22),
             tooltip: 'Regole & Guida di FantaEventi',
             padding: const EdgeInsets.all(8),
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
@@ -775,7 +776,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                     child: Container(
                       padding: const EdgeInsets.all(3.5),
                       decoration: const BoxDecoration(
-                        color: Color(0xFFEF4444),
+                        color: Color(0xFFFF5C6C),
                         shape: BoxShape.circle,
                       ),
                       child: Text(
@@ -801,9 +802,9 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                   margin: const EdgeInsets.only(right: 12),
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: const Color(0xFF100B20),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.6)),
+                    border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.6)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -811,13 +812,13 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                       CircleAvatar(
                         radius: 12,
                         backgroundImage: _getStableAvatarProvider(curUser?.avatarUrl),
-                        backgroundColor: const Color(0xFF334155),
+                        backgroundColor: const Color(0xFF493B73),
                       ),
                       const SizedBox(width: 5),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF9333EA),
+                          color: const Color(0xFF6E10F7),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -841,12 +842,12 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                     width: 10,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEF4444),
+                      color: const Color(0xFFFF5C6C),
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFF1E293B), width: 1.8),
+                      border: Border.all(color: const Color(0xFF1B1433), width: 1.8),
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0xAAEF4444),
+                          color: Color(0xAAFF5C6C),
                           blurRadius: 4,
                           spreadRadius: 1,
                         ),
@@ -859,10 +860,10 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
         ],
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: const Color(0xFFFACC15),
+          indicatorColor: const Color(0xFFCEFF32),
           indicatorWeight: 3,
-          labelColor: const Color(0xFFFACC15),
-          unselectedLabelColor: const Color(0xFF94A3B8),
+          labelColor: const Color(0xFFCEFF32),
+          unselectedLabelColor: const Color(0xFFAAA1C7),
           labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 13),
           tabs: const [
             Tab(text: 'Feed Eventi'),
@@ -875,7 +876,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
         children: [
           _viewModel.isLoading
               ? const Center(
-                  child: CircularProgressIndicator(color: Color(0xFFFACC15)),
+                  child: CircularProgressIndicator(color: Color(0xFFCEFF32)),
                 )
               : TabBarView(
                   controller: _tabController,
@@ -939,7 +940,8 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                             _buildLeftStoreSpeedDialItem(
                               label: 'Shop FantaSpicci',
                               emoji: '🪙',
-                              color: const Color(0xFF10B981),
+                              customAssetPath: 'assets/fantaspicci/logo_monete.png',
+                              color: const Color(0xFF35E08A),
                               onTap: () async {
                                 _closeStoreFabMenu();
                                 await FantaSpicciShopModal.mostra(
@@ -955,7 +957,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                             _buildLeftStoreSpeedDialItem(
                               label: 'Negozio',
                               emoji: '🏪',
-                              color: const Color(0xFFFACC15),
+                              color: const Color(0xFFCEFF32),
                               darkCircleContent: true,
                               onTap: () async {
                                 _closeStoreFabMenu();
@@ -973,7 +975,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                             _buildLeftStoreSpeedDialItem(
                               label: 'Armadietto',
                               emoji: '🎒',
-                              color: const Color(0xFF9333EA),
+                              color: const Color(0xFF6E10F7),
                               onTap: () async {
                                 _closeStoreFabMenu();
                                 await FantaStoreModal.mostra(
@@ -995,7 +997,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 FloatingActionButton(
                   heroTag: 'fab_store_speed_dial',
                   onPressed: _toggleStoreFabMenu,
-                  backgroundColor: const Color(0xFFFACC15),
+                  backgroundColor: const Color(0xFFCEFF32),
                   elevation: 6,
                   shape: const CircleBorder(),
                   child: AnimatedBuilder(
@@ -1013,7 +1015,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                                 scale: 1.0 - (0.35 * t),
                                 child: const Icon(
                                   Icons.shopping_cart_rounded,
-                                  color: Color(0xFF0F172A),
+                                  color: Color(0xFF100B20),
                                   size: 27,
                                 ),
                               ),
@@ -1027,7 +1029,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                                 scale: 0.65 + (0.35 * t),
                                 child: const Icon(
                                   Icons.close_rounded,
-                                  color: Color(0xFF0F172A),
+                                  color: Color(0xFF100B20),
                                   size: 30,
                                 ),
                               ),
@@ -1063,7 +1065,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                         key: TutorialController.instance.keyCreaEventoItem,
                         label: 'Crea Evento',
                         icon: Icons.calendar_today_rounded,
-                        color: const Color(0xFF6366F1),
+                        color: const Color(0xFF8B6CFF),
                         onTap: () async {
                           if (TutorialController.instance.stage == TutorialStage.step2_tap_crea_evento) {
                             TutorialController.instance.setStage(TutorialStage.step3_in_create_event);
@@ -1079,7 +1081,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                       _buildSpeedDialItem(
                         label: 'Crea Bonus / Malus',
                         icon: Icons.flash_on_rounded,
-                        color: const Color(0xFFEC4899),
+                        color: const Color(0xFFFF4FB3),
                         onTap: () async {
                           _closeFabMenu();
                           await Navigator.of(context).push(
@@ -1099,7 +1101,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
             key: TutorialController.instance.keyFabPlus,
             heroTag: 'fab_speed_dial',
             onPressed: _toggleFabMenu,
-            backgroundColor: const Color(0xFF9333EA),
+            backgroundColor: const Color(0xFF6E10F7),
             elevation: 6,
             shape: const CircleBorder(),
             child: RotationTransition(
@@ -1223,15 +1225,15 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
+                    colors: [Color(0xFF1B1433), Color(0xFF100B20)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.65), width: 1.5),
+                  border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.65), width: 1.5),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                      color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                       blurRadius: 25,
                       spreadRadius: 2,
                     ),
@@ -1252,14 +1254,14 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                            color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.4)),
+                            border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.4)),
                           ),
                           child: Text(
                             'TAPPA 2 DI 4 • VOTAZIONE LIVE',
                             style: GoogleFonts.poppins(
-                              color: const Color(0xFFFACC15),
+                              color: const Color(0xFFCEFF32),
                               fontWeight: FontWeight.bold,
                               fontSize: 11,
                               letterSpacing: 0.5,
@@ -1267,7 +1269,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                             ),
                           ),
                         ),
-                        const Text('🗳️ DEMOCRAZIA', style: TextStyle(fontSize: 12, color: Color(0xFFC084FC), fontWeight: FontWeight.bold, decoration: TextDecoration.none)),
+                        const Text('🗳️ DEMOCRAZIA', style: TextStyle(fontSize: 12, color: Color(0xFFB99AFF), fontWeight: FontWeight.bold, decoration: TextDecoration.none)),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -1286,7 +1288,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                       style: GoogleFonts.inter(
                         fontSize: 13,
                         height: 1.5,
-                        color: const Color(0xFFE2E8F0),
+                        color: const Color(0xFFE9E5F8),
                         decoration: TextDecoration.none,
                       ),
                     ),
@@ -1298,18 +1300,18 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                             onPressed: () {
                               TutorialController.instance.setStage(TutorialStage.step8_tap_notification);
                             },
-                            icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFF0F172A), size: 18),
+                            icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFF100B20), size: 18),
                             label: Text(
                               'AVANTI: VEDI NOTIFICHE 🔔',
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
-                                color: const Color(0xFF0F172A),
+                                color: const Color(0xFF100B20),
                                 decoration: TextDecoration.none,
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFACC15),
+                              backgroundColor: const Color(0xFFCEFF32),
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                               elevation: 6,
@@ -1324,7 +1326,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                         child: TextButton(
                           onPressed: () => TutorialController.instance.skipTutorial(),
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF94A3B8),
+                            foregroundColor: const Color(0xFFAAA1C7),
                             visualDensity: VisualDensity.compact,
                           ),
                           child: Text(
@@ -1367,7 +1369,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: const Color(0xFF1B1433),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: color.withValues(alpha: 0.6), width: 1.2),
                   boxShadow: [
@@ -1421,6 +1423,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
     required Color color,
     required VoidCallback onTap,
     bool darkCircleContent = false,
+    String? customAssetPath,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -1439,7 +1442,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 gradient: LinearGradient(
                   colors: [
                     color,
-                    darkCircleContent ? const Color(0xFFEAB308) : color.withValues(alpha: 0.8),
+                    darkCircleContent ? const Color(0xFF8EBC12) : color.withValues(alpha: 0.8),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -1452,13 +1455,22 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                   ),
                 ],
               ),
-              child: CenteredEmoji(emoji, fontSize: 22),
+              child: customAssetPath != null
+                  ? Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Image.asset(
+                        customAssetPath,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                      ),
+                    )
+                  : CenteredEmoji(emoji, fontSize: 22),
             ),
             const SizedBox(width: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E293B),
+                color: const Color(0xFF1B1433),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: color.withValues(alpha: 0.7), width: 1.2),
                 boxShadow: [
@@ -1517,7 +1529,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               label: 'Tutti',
               count: countTutti,
               icon: Icons.all_inclusive_rounded,
-              accentColor: const Color(0xFF818CF8),
+              accentColor: const Color(0xFFB99AFF),
             ),
             const SizedBox(width: 8),
             _buildEventFilterChip(
@@ -1525,7 +1537,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               label: 'In Corso',
               count: countInCorso,
               icon: Icons.play_circle_fill_rounded,
-              accentColor: const Color(0xFF10B981),
+              accentColor: const Color(0xFF35E08A),
             ),
             const SizedBox(width: 8),
             _buildEventFilterChip(
@@ -1533,7 +1545,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               label: 'In Programma',
               count: countInProgramma,
               icon: Icons.schedule_rounded,
-              accentColor: const Color(0xFFF59E0B),
+              accentColor: const Color(0xFFFFB547),
             ),
             const SizedBox(width: 8),
             _buildEventFilterChip(
@@ -1541,7 +1553,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               label: 'Conclusi',
               count: countConclusi,
               icon: Icons.check_circle_rounded,
-              accentColor: const Color(0xFF94A3B8),
+              accentColor: const Color(0xFFAAA1C7),
             ),
           ],
         ),
@@ -1568,10 +1580,10 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? accentColor.withValues(alpha: 0.2) : const Color(0xFF1E293B),
+          color: isSelected ? accentColor.withValues(alpha: 0.2) : const Color(0xFF1B1433),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? accentColor : const Color(0xFF334155),
+            color: isSelected ? accentColor : const Color(0xFF493B73),
             width: isSelected ? 1.5 : 1.0,
           ),
           boxShadow: isSelected
@@ -1590,7 +1602,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
             Icon(
               icon,
               size: 14,
-              color: isSelected ? accentColor : const Color(0xFF94A3B8),
+              color: isSelected ? accentColor : const Color(0xFFAAA1C7),
             ),
             const SizedBox(width: 6),
             Text(
@@ -1598,14 +1610,14 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+                color: isSelected ? Colors.white : const Color(0xFFAAA1C7),
               ),
             ),
             const SizedBox(width: 6),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: isSelected ? accentColor.withValues(alpha: 0.35) : const Color(0xFF0F172A),
+                color: isSelected ? accentColor.withValues(alpha: 0.35) : const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -1613,7 +1625,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 style: GoogleFonts.inter(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.white : const Color(0xFF64748B),
+                  color: isSelected ? Colors.white : const Color(0xFF8177A8),
                 ),
               ),
             ),
@@ -1631,8 +1643,8 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
     if (tuttiEventi.isEmpty) {
       return RefreshIndicator(
         onRefresh: () => _loadData(forceRefresh: true),
-        color: const Color(0xFFFACC15),
-        backgroundColor: const Color(0xFF1E293B),
+        color: const Color(0xFFCEFF32),
+        backgroundColor: const Color(0xFF1B1433),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: SizedBox(
@@ -1649,8 +1661,8 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                           : Icons.event_busy_rounded,
                       size: 64,
                       color: networkError
-                          ? (isServerIssue ? const Color(0xFFFACC15) : const Color(0xFFEF4444))
-                          : const Color(0xFF64748B),
+                          ? (isServerIssue ? const Color(0xFFCEFF32) : const Color(0xFFFF5C6C))
+                          : const Color(0xFF8177A8),
                     ),
                     const SizedBox(height: 16),
                     Text(
@@ -1668,7 +1680,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                               : 'Verifica la tua connessione internet e riprova.')
                           : 'Tocca + in basso per creare il primo evento!',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(color: const Color(0xFF94A3B8)),
+                      style: GoogleFonts.inter(color: const Color(0xFFAAA1C7)),
                     ),
                     if (networkError) ...[
                       const SizedBox(height: 16),
@@ -1680,8 +1692,8 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                           style: GoogleFonts.poppins(fontWeight: FontWeight.bold),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFACC15),
-                          foregroundColor: const Color(0xFF0F172A),
+                          backgroundColor: const Color(0xFFCEFF32),
+                          foregroundColor: const Color(0xFF100B20),
                         ),
                       ),
                     ],
@@ -1711,8 +1723,8 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => _loadData(forceRefresh: true),
-            color: const Color(0xFFFACC15),
-            backgroundColor: const Color(0xFF1E293B),
+            color: const Color(0xFFCEFF32),
+            backgroundColor: const Color(0xFF1B1433),
             child: filteredEventi.isEmpty
                 ? SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -1722,7 +1734,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.filter_alt_off_rounded, size: 54, color: Color(0xFF64748B)),
+                            const Icon(Icons.filter_alt_off_rounded, size: 54, color: Color(0xFF8177A8)),
                             const SizedBox(height: 12),
                             Text(
                               'Nessun evento ${_getNomeFiltroEventi(_filtroFeedEventi)}',
@@ -1731,7 +1743,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                             const SizedBox(height: 6),
                             Text(
                               'Non sono presenti eventi in questo stato al momento.',
-                              style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 13),
+                              style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 13),
                             ),
                             const SizedBox(height: 16),
                             ElevatedButton.icon(
@@ -1743,7 +1755,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                               icon: const Icon(Icons.clear_all_rounded, size: 18),
                               label: Text('MOSTRA TUTTI GLI EVENTI', style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 12)),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF6366F1),
+                                backgroundColor: const Color(0xFF8B6CFF),
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
@@ -1840,10 +1852,10 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.25) : const Color(0xFF0F172A),
+          color: isSelected ? color.withValues(alpha: 0.25) : const Color(0xFF100B20),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? color : const Color(0xFF334155),
+            color: isSelected ? color : const Color(0xFF493B73),
             width: isSelected ? 1.4 : 1.0,
           ),
         ),
@@ -1852,7 +1864,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           style: GoogleFonts.poppins(
             fontSize: 11,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+            color: isSelected ? Colors.white : const Color(0xFFAAA1C7),
           ),
         ),
       ),
@@ -1881,9 +1893,9 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
         Container(
           margin: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF100B20),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFF334155)),
+            border: Border.all(color: const Color(0xFF493B73)),
           ),
           child: TextField(
             controller: searchCtrl,
@@ -1895,11 +1907,11 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
             },
             decoration: InputDecoration(
               hintText: 'Cerca bonus o malus (nome o descrizione)...',
-              hintStyle: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 12),
-              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF818CF8), size: 18),
+              hintStyle: GoogleFonts.inter(color: const Color(0xFF8177A8), fontSize: 12),
+              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFFB99AFF), size: 18),
               suffixIcon: currentQuery.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.clear_rounded, color: Color(0xFF94A3B8), size: 16),
+                      icon: const Icon(Icons.clear_rounded, color: Color(0xFFAAA1C7), size: 16),
                       onPressed: () {
                         setState(() {
                           _bmSearchQueries[ev.id] = '';
@@ -1925,7 +1937,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               _buildBMFilterChip(
                 label: 'Tutti',
                 isSelected: currentTipo == 'tutti' && !soloRiassegnabili && filtroPunti == null,
-                color: const Color(0xFF818CF8),
+                color: const Color(0xFFB99AFF),
                 onTap: () {
                   setState(() {
                     _bmTipoFiltri[ev.id] = 'tutti';
@@ -1940,7 +1952,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               _buildBMFilterChip(
                 label: 'Bonus (+)',
                 isSelected: currentTipo == 'bonus',
-                color: const Color(0xFF10B981),
+                color: const Color(0xFF35E08A),
                 onTap: () {
                   setState(() {
                     _bmTipoFiltri[ev.id] = currentTipo == 'bonus' ? 'tutti' : 'bonus';
@@ -1953,7 +1965,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               _buildBMFilterChip(
                 label: 'Malus (-)',
                 isSelected: currentTipo == 'malus',
-                color: const Color(0xFFEF4444),
+                color: const Color(0xFFFF5C6C),
                 onTap: () {
                   setState(() {
                     _bmTipoFiltri[ev.id] = currentTipo == 'malus' ? 'tutti' : 'malus';
@@ -1966,7 +1978,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               _buildBMFilterChip(
                 label: 'Riassegnabili 🔁',
                 isSelected: soloRiassegnabili,
-                color: const Color(0xFFA855F7),
+                color: const Color(0xFF9A45FF),
                 onTap: () {
                   setState(() {
                     _bmSoloRiassegnabili[ev.id] = !soloRiassegnabili;
@@ -1980,14 +1992,14 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 Container(
                   height: 16,
                   width: 1,
-                  color: const Color(0xFF334155),
+                  color: const Color(0xFF493B73),
                 ),
                 const SizedBox(width: 8),
                 for (final pts in uniquePoints) ...[
                   _buildBMFilterChip(
                     label: '$pts PT',
                     isSelected: filtroPunti == pts,
-                    color: const Color(0xFFFACC15),
+                    color: const Color(0xFFCEFF32),
                     onTap: () {
                       setState(() {
                         _bmFiltroPunti[ev.id] = filtroPunti == pts ? null : pts;
@@ -2017,14 +2029,14 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: const Color(0xFF1B1433),
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: const Color(0xFF493B73)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.folder_off_rounded, size: 64, color: Color(0xFF64748B)),
+                const Icon(Icons.folder_off_rounded, size: 64, color: Color(0xFF8177A8)),
                 const SizedBox(height: 16),
                 Text(
                   'Nessuna cartella evento in corso',
@@ -2033,7 +2045,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 const SizedBox(height: 6),
                 Text(
                   'Crea o partecipa ad un evento attivo per sbloccare i suoi Bonus/Malus!',
-                  style: GoogleFonts.inter(color: const Color(0xFF94A3B8)),
+                  style: GoogleFonts.inter(color: const Color(0xFFAAA1C7)),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -2085,9 +2097,9 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           return Container(
             margin: const EdgeInsets.only(bottom: 16),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: const Color(0xFF1B1433),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: const Color(0xFF493B73)),
             ),
             child: Theme(
               data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -2096,10 +2108,10 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF9333EA).withValues(alpha: 0.2),
+                    color: const Color(0xFF6E10F7).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.folder_special_rounded, color: Color(0xFFC084FC), size: 24),
+                  child: const Icon(Icons.folder_special_rounded, color: Color(0xFFB99AFF), size: 24),
                 ),
                 title: Text(
                   ev.titolo,
@@ -2109,7 +2121,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                   hasActiveFilter
                       ? '${filteredForEvent.length} di ${approvedForEvent.length} filtrati • Org: ${ev.creatore.isNotEmpty ? ev.creatore : ev.propostoDa}'
                       : '${approvedForEvent.length} Bonus/Malus approvati • Org: ${ev.creatore.isNotEmpty ? ev.creatore : ev.propostoDa}',
-                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                 ),
                 children: [
                   Padding(
@@ -2119,14 +2131,14 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                             width: double.infinity,
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF100B20),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFF334155)),
+                              border: Border.all(color: const Color(0xFF493B73)),
                             ),
                             child: Text(
                               'Nessun bonus o malus approvato al momento per questo evento.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8), fontStyle: FontStyle.italic),
+                              style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7), fontStyle: FontStyle.italic),
                             ),
                           )
                         : Column(
@@ -2140,13 +2152,13 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                                   width: double.infinity,
                                   padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF0F172A),
+                                    color: const Color(0xFF100B20),
                                     borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: const Color(0xFF334155)),
+                                    border: Border.all(color: const Color(0xFF493B73)),
                                   ),
                                   child: Column(
                                     children: [
-                                      const Icon(Icons.search_off_rounded, size: 36, color: Color(0xFF64748B)),
+                                      const Icon(Icons.search_off_rounded, size: 36, color: Color(0xFF8177A8)),
                                       const SizedBox(height: 8),
                                       Text(
                                         'Nessun elemento trovato',
@@ -2155,7 +2167,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                                       const SizedBox(height: 4),
                                       Text(
                                         'Nessun bonus o malus corrisponde ai criteri cercati.',
-                                        style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                                        style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                                         textAlign: TextAlign.center,
                                       ),
                                       const SizedBox(height: 12),
@@ -2169,10 +2181,10 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                                             _bmSearchControllers[ev.id]?.clear();
                                           });
                                         },
-                                        icon: const Icon(Icons.refresh_rounded, size: 16, color: Color(0xFFFACC15)),
+                                        icon: const Icon(Icons.refresh_rounded, size: 16, color: Color(0xFFCEFF32)),
                                         label: Text(
                                           'Reimposta filtri',
-                                          style: GoogleFonts.poppins(fontSize: 12, color: const Color(0xFFFACC15), fontWeight: FontWeight.bold),
+                                          style: GoogleFonts.poppins(fontSize: 12, color: const Color(0xFFCEFF32), fontWeight: FontWeight.bold),
                                         ),
                                       ),
                                     ],
@@ -2211,8 +2223,8 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
 
     return RefreshIndicator(
       onRefresh: () => _loadData(forceRefresh: true),
-      color: const Color(0xFFFACC15),
-      backgroundColor: const Color(0xFF1E293B),
+      color: const Color(0xFFCEFF32),
+      backgroundColor: const Color(0xFF1B1433),
       child: child,
     );
   }
@@ -2221,8 +2233,11 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
   String? _cachedAvatarUrl;
 
   ImageProvider _getStableAvatarProvider(String? avatarUrl) {
-    if (avatarUrl == null || avatarUrl.isEmpty || avatarUrl.contains('pravatar') || avatarUrl.contains('unsplash.com/photo-1535713875002')) {
-      return const AssetImage('assets/icon/app_icon.jpg');
+    if (avatarUrl == null ||
+        avatarUrl.isEmpty ||
+        avatarUrl.contains('pravatar') ||
+        avatarUrl.contains('unsplash.com/photo-1535713875002')) {
+      return const AssetImage('assets/icon/app_icon.png');
     }
     if (avatarUrl != _cachedAvatarUrl) {
       _cachedAvatarUrl = avatarUrl;
@@ -2269,7 +2284,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -2287,10 +2302,10 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFACC15).withValues(alpha: 0.2),
+                          color: const Color(0xFFCEFF32).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.emoji_events_rounded, color: Color(0xFFFACC15), size: 22),
+                        child: const Icon(Icons.emoji_events_rounded, color: Color(0xFFCEFF32), size: 22),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -2303,7 +2318,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                             ),
                             Text(
                               'Seleziona il partecipante all\'evento "${ev.titolo}"',
-                              style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                              style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                             ),
                           ],
                         ),
@@ -2313,7 +2328,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                   const SizedBox(height: 20),
                   Text(
                     'Partecipanti all\'evento (${partecipanti.length}):',
-                    style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 13, color: const Color(0xFFCBD5E1)),
+                    style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 13, color: const Color(0xFFD8D2EE)),
                   ),
                   const SizedBox(height: 10),
                   Flexible(
@@ -2327,24 +2342,24 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                         return Container(
                           margin: const EdgeInsets.only(bottom: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0F172A),
+                            color: const Color(0xFF100B20),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF334155)),
+                            border: Border.all(color: const Color(0xFF493B73)),
                           ),
                           child: ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: const Color(0xFF9333EA),
+                              backgroundColor: const Color(0xFF6E10F7),
                               child: Text(part.substring(0, 1).toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                             ),
                             title: Text(part, style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white)),
                             trailing: (giaAssegnato && !bm.riassegnabileMoltepliciVolte)
                                 ? ElevatedButton.icon(
                                     onPressed: null,
-                                    icon: const Icon(Icons.check_circle_rounded, size: 16, color: Color(0xFF94A3B8)),
+                                    icon: const Icon(Icons.check_circle_rounded, size: 16, color: Color(0xFFAAA1C7)),
                                     label: const Text('✓ Già assegnato'),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF334155),
-                                      foregroundColor: const Color(0xFF94A3B8),
+                                      backgroundColor: const Color(0xFF493B73),
+                                      foregroundColor: const Color(0xFFAAA1C7),
                                     ),
                                   )
                                 : ElevatedButton.icon(
@@ -2357,11 +2372,11 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                                         context: context,
                                         builder: (dialogCtx) {
                                           return AlertDialog(
-                                            backgroundColor: const Color(0xFF1E293B),
+                                            backgroundColor: const Color(0xFF1B1433),
                                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                                             title: Row(
                                               children: [
-                                                const Icon(Icons.emoji_events_rounded, color: Color(0xFFFACC15), size: 24),
+                                                const Icon(Icons.emoji_events_rounded, color: Color(0xFFCEFF32), size: 24),
                                                 const SizedBox(width: 10),
                                                 Text(
                                                   'Conferma Assegnazione',
@@ -2371,17 +2386,17 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                                             ),
                                             content: Text(
                                               'L\'assegnazione del ${isBonus ? "bonus" : "malus"} "${bm.titolo}" comporterà per "$part" una modifica di $ptStr PT ed un incremento di +$xpEarned XP.\n\nSei sicuro di voler procedere?',
-                                              style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFFCBD5E1)),
+                                              style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFFD8D2EE)),
                                             ),
                                             actions: [
                                               TextButton(
                                                 onPressed: () => Navigator.pop(dialogCtx, false),
-                                                child: Text('Annulla', style: GoogleFonts.poppins(color: const Color(0xFF94A3B8))),
+                                                child: Text('Annulla', style: GoogleFonts.poppins(color: const Color(0xFFAAA1C7))),
                                               ),
                                               ElevatedButton(
                                                 onPressed: () => Navigator.pop(dialogCtx, true),
                                                 style: ElevatedButton.styleFrom(
-                                                  backgroundColor: const Color(0xFF10B981),
+                                                  backgroundColor: const Color(0xFF35E08A),
                                                   foregroundColor: Colors.white,
                                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                                 ),
@@ -2430,7 +2445,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                                     icon: const Icon(Icons.check_rounded, size: 16),
                                     label: const Text('Assegna'),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF10B981),
+                                      backgroundColor: const Color(0xFF35E08A),
                                       foregroundColor: Colors.white,
                                     ),
                                   ),
@@ -2469,14 +2484,14 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
               child: Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: const Color(0xFF1B1433),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: const Color(0xFF493B73)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.how_to_vote_rounded, size: 64, color: Color(0xFF64748B)),
+                    const Icon(Icons.how_to_vote_rounded, size: 64, color: Color(0xFF8177A8)),
                     const SizedBox(height: 16),
                     Text(
                       'Nessuna votazione live attiva',
@@ -2490,7 +2505,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                     const SizedBox(height: 6),
                     Text(
                       'Proponi un nuovo bonus o malus in un evento di cui fai parte per avviare una votazione democratica in tempo reale!',
-                      style: GoogleFonts.inter(color: const Color(0xFF94A3B8)),
+                      style: GoogleFonts.inter(color: const Color(0xFFAAA1C7)),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -2512,9 +2527,9 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
           return Container(
             margin: const EdgeInsets.only(bottom: 16),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B),
+              color: const Color(0xFF1B1433),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFF334155)),
+              border: Border.all(color: const Color(0xFF493B73)),
             ),
             child: Theme(
               data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -2523,10 +2538,10 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                    color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.how_to_vote_rounded, color: Color(0xFFFACC15), size: 24),
+                  child: const Icon(Icons.how_to_vote_rounded, color: Color(0xFFCEFF32), size: 24),
                 ),
                 title: Text(
                   ev.titolo,
@@ -2534,7 +2549,7 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                 ),
                 subtitle: Text(
                   '${votesForEvent.length} Votazioni attive • Org: ${ev.creatore.isNotEmpty ? ev.creatore : ev.propostoDa}',
-                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                 ),
                 children: [
                   Padding(
@@ -2564,8 +2579,8 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
 
     return RefreshIndicator(
       onRefresh: () => _loadData(forceRefresh: true),
-      color: const Color(0xFFFACC15),
-      backgroundColor: const Color(0xFF1E293B),
+      color: const Color(0xFFCEFF32),
+      backgroundColor: const Color(0xFF1B1433),
       child: child,
     );
   }

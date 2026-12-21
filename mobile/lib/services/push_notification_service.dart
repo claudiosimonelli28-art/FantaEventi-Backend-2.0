@@ -97,20 +97,20 @@ class PushNotificationService {
         context: ctx,
         barrierDismissible: false,
         builder: (dialogCtx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: const Color(0xFF1B1433),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
+            side: const BorderSide(color: Color(0xFFFF5C6C), width: 1.5),
           ),
           title: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEF4444).withValues(alpha: 0.2),
+                  color: const Color(0xFFFF5C6C).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.gavel_rounded, color: Color(0xFFEF4444), size: 24),
+                child: const Icon(Icons.gavel_rounded, color: Color(0xFFFF5C6C), size: 24),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -128,7 +128,7 @@ class PushNotificationService {
           content: Text(
             'Il tuo account è stato sospeso dall\'Amministrazione per violazione delle linee guida della community di FantaEventi.\n\nLa sessione attiva è stata terminata. Per maggiori informazioni o chiarimenti contatta l\'Amministratore.',
             style: GoogleFonts.inter(
-              color: const Color(0xFFCBD5E1),
+              color: const Color(0xFFD8D2EE),
               fontSize: 13.5,
               height: 1.45,
             ),
@@ -142,7 +142,7 @@ class PushNotificationService {
                   Navigator.of(dialogCtx).pop();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEF4444),
+                  backgroundColor: const Color(0xFFFF5C6C),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -617,7 +617,7 @@ class PushNotificationService {
           priority: Priority.high,
           playSound: true,
           enableVibration: true,
-          color: const Color(0xFFFACC15),
+          color: const Color(0xFFCEFF32),
         ),
         iOS: const DarwinNotificationDetails(
           presentAlert: true,
@@ -670,7 +670,7 @@ class PushNotificationService {
           priority: Priority.high,
           playSound: true,
           enableVibration: true,
-          color: const Color(0xFFFACC15),
+          color: const Color(0xFFCEFF32),
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,

@@ -48,8 +48,23 @@ class CenteredEmoji extends StatelessWidget {
 
 final Map<String, ImageProvider> _avatarProviderCache = {};
 
+String? resolvePresetAvatarAssetPath(String? avatarUrl) {
+  if (avatarUrl == null) return null;
+  final clean = avatarUrl.trim();
+  if (clean.startsWith('preset:')) {
+    final idx = int.tryParse(clean.substring(7).trim());
+    if (idx != null && idx >= 1 && idx <= 10) {
+      return 'assets/avatars/personaggio_$idx.png';
+    }
+  }
+  if (clean.startsWith('assets/avatars/personaggio_')) {
+    return clean;
+  }
+  return null;
+}
+
 ImageProvider getAvatarImageProvider(String? avatarUrl) {
-  const fallbackAsset = AssetImage('assets/icon/app_icon.jpg');
+  const fallbackAsset = AssetImage('assets/icon/app_icon.png');
   
   if (avatarUrl == null || avatarUrl.trim().isEmpty) {
     return fallbackAsset;
@@ -59,8 +74,22 @@ ImageProvider getAvatarImageProvider(String? avatarUrl) {
   
   if (url.contains('pravatar.cc') ||
       url.contains('unsplash.com/photo-1535713875002') ||
+      url.contains('unsplash.com/photo-1534528741775') ||
+      url.contains('unsplash.com/photo-1570295999919') ||
+      url.contains('unsplash.com/photo-1580489944761') ||
+      url.contains('unsplash.com/photo-1539571696357') ||
+      url.contains('unsplash.com/photo-1507003211169') ||
       url.contains('1628157582853')) {
     return fallbackAsset;
+  }
+
+  final presetAsset = resolvePresetAvatarAssetPath(url);
+  if (presetAsset != null) {
+    return _avatarProviderCache.putIfAbsent(url, () => AssetImage(presetAsset));
+  }
+
+  if (url.startsWith('assets/')) {
+    return _avatarProviderCache.putIfAbsent(url, () => AssetImage(url));
   }
   
   if (_avatarProviderCache.containsKey(url)) {

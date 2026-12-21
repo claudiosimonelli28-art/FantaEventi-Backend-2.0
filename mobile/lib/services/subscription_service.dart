@@ -10,6 +10,7 @@ class FantaSpicciPackSpec {
   final String fallbackPrice;
   final String badgeLabel;
   final String emoji;
+  final String assetPath;
 
   const FantaSpicciPackSpec({
     required this.productId,
@@ -17,6 +18,7 @@ class FantaSpicciPackSpec {
     required this.fallbackPrice,
     required this.badgeLabel,
     required this.emoji,
+    required this.assetPath,
   });
 }
 
@@ -33,6 +35,7 @@ class SubscriptionService extends ChangeNotifier {
       fallbackPrice: '0,99 €',
       badgeLabel: 'STARTER',
       emoji: '🪙',
+      assetPath: 'assets/fantaspicci/pack_1_monete.png',
     ),
     FantaSpicciPackSpec(
       productId: 'fs_pack_1500',
@@ -40,6 +43,7 @@ class SubscriptionService extends ChangeNotifier {
       fallbackPrice: '4,99 €',
       badgeLabel: '+50% CONVENIENZA',
       emoji: '💰',
+      assetPath: 'assets/fantaspicci/pack_2_portafoglio.png',
     ),
     FantaSpicciPackSpec(
       productId: 'fs_pack_3000',
@@ -47,6 +51,7 @@ class SubscriptionService extends ChangeNotifier {
       fallbackPrice: '8,99 €',
       badgeLabel: '🔥 PIÙ SCELTO',
       emoji: '💎',
+      assetPath: 'assets/fantaspicci/pack_3_sacco.png',
     ),
     FantaSpicciPackSpec(
       productId: 'fs_pack_7000',
@@ -54,6 +59,7 @@ class SubscriptionService extends ChangeNotifier {
       fallbackPrice: '19,99 €',
       badgeLabel: 'SUPER SCORTA',
       emoji: '🏆',
+      assetPath: 'assets/fantaspicci/pack_4_valigia.png',
     ),
     FantaSpicciPackSpec(
       productId: 'fs_pack_20000',
@@ -61,6 +67,7 @@ class SubscriptionService extends ChangeNotifier {
       fallbackPrice: '49,99 €',
       badgeLabel: '👑 BAULE LEGGENDARIO',
       emoji: '👑',
+      assetPath: 'assets/fantaspicci/pack_5_baule.png',
     ),
   ];
 

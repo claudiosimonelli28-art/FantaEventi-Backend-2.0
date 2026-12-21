@@ -27,17 +27,17 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
   Widget build(BuildContext context) {
     final bm = widget.bonusMalus;
     final isBonus = bm.punti > 0;
-    final colorPunti = isBonus ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+    final colorPunti = isBonus ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: const Color(0xFF100B20),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isBonus
-              ? const Color(0xFF10B981).withValues(alpha: 0.25)
-              : const Color(0xFFEF4444).withValues(alpha: 0.25),
+              ? const Color(0xFF35E08A).withValues(alpha: 0.25)
+              : const Color(0xFFFF5C6C).withValues(alpha: 0.25),
           width: 1,
         ),
         boxShadow: [
@@ -110,12 +110,12 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                            colors: [Color(0xFF8B6CFF), Color(0xFF8C5CFF)],
                           ),
                           borderRadius: BorderRadius.circular(8),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF6366F1).withValues(alpha: 0.4),
+                              color: const Color(0xFF8B6CFF).withValues(alpha: 0.4),
                               blurRadius: 4,
                               offset: const Offset(0, 1),
                             ),
@@ -142,7 +142,7 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                   const SizedBox(width: 8),
                   Icon(
                     _isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                    color: const Color(0xFFFACC15),
+                    color: const Color(0xFFCEFF32),
                     size: 24,
                   ),
                 ],
@@ -152,7 +152,7 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
 
           // CONTENUTO ESPANSO (SCHEDA DETTAGLIATA + TASTO ASSEGNA A GIOCATORE)
           if (_isExpanded) ...[
-            const Divider(color: Color(0xFF334155), height: 1),
+            const Divider(color: Color(0xFF493B73), height: 1),
             Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
@@ -161,7 +161,7 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                   if (bm.descrizione.isNotEmpty) ...[
                     Text(
                       'Descrizione:',
-                      style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF94A3B8)),
+                      style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFFAAA1C7)),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -176,9 +176,9 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF9333EA).withValues(alpha: 0.2),
+                          color: const Color(0xFF6E10F7).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0xFF9333EA)),
+                          border: Border.all(color: const Color(0xFF6E10F7)),
                         ),
                         child: Text(
                           'Cat: ${bm.categoria}',
@@ -190,13 +190,13 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFACC15).withValues(alpha: 0.2),
+                            color: const Color(0xFFCEFF32).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFFFACC15)),
+                            border: Border.all(color: const Color(0xFFCEFF32)),
                           ),
                           child: Text(
                             '🔁 Riassegnabile più volte',
-                            style: GoogleFonts.inter(fontSize: 10, color: const Color(0xFFFACC15), fontWeight: FontWeight.bold),
+                            style: GoogleFonts.inter(fontSize: 10, color: const Color(0xFFCEFF32), fontWeight: FontWeight.bold),
                           ),
                         ),
                     ],
@@ -219,7 +219,7 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF6366F1),
+                              backgroundColor: const Color(0xFF8B6CFF),
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
@@ -231,13 +231,13 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                         Expanded(
                           child: ElevatedButton.icon(
                             onPressed: widget.onAssegna,
-                            icon: const Icon(Icons.emoji_events_rounded, size: 16, color: Color(0xFF0F172A)),
+                            icon: const Icon(Icons.emoji_events_rounded, size: 16, color: Color(0xFF100B20)),
                             label: Text(
                               'ASSEGNA',
-                              style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 11, color: const Color(0xFF0F172A)),
+                              style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 11, color: const Color(0xFF100B20)),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFACC15),
+                              backgroundColor: const Color(0xFFCEFF32),
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
@@ -246,7 +246,7 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                       if (widget.onElimina != null) ...[
                         const SizedBox(width: 8),
                         IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 22),
+                          icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF5C6C), size: 22),
                           tooltip: 'Elimina proposta',
                           onPressed: widget.onElimina,
                         ),

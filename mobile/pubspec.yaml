@@ -58,7 +58,10 @@ dev_dependencies:
 flutter_launcher_icons:
   android: "ic_launcher"
   ios: true
-  image_path: "assets/icon/app_icon.jpg"
+  remove_alpha_ios: true
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#6E10F7"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
   min_sdk_android: 21
 
 # For information on the generic Dart part of this file, see the
@@ -74,6 +77,10 @@ flutter:
 
   assets:
     - assets/icon/
+    - assets/logo/
+    - assets/fantaspicci/
+    - assets/avatars/
+    - assets/titoli/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

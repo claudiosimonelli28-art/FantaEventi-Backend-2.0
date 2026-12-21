@@ -38,12 +38,30 @@ class ProfileViewModel extends BaseViewModel {
   int _countGiustiziere = 0;
   bool _haGiaRiscattatoPremio = false;
 
+  static const List<String> presetAvatarLabels = [
+    'Campione',
+    'Arbitro',
+    'Mr. Bonus',
+    'Mr. Malus',
+    'Mistico',
+    'Atleta',
+    'Fotografo',
+    'Il Saggio',
+    'Party Cat',
+    'Scalatore',
+  ];
+
   final List<String> _avatarsPredefiniti = const [
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-    'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=400&q=80',
-    'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80',
-    'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+    'preset:1',
+    'preset:2',
+    'preset:3',
+    'preset:4',
+    'preset:5',
+    'preset:6',
+    'preset:7',
+    'preset:8',
+    'preset:9',
+    'preset:10',
   ];
 
   // --- GETTER STATO ---

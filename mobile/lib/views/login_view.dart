@@ -78,16 +78,16 @@ class _LoginViewState extends State<LoginView> {
           height: 20,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF9333EA)),
+            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6E10F7)),
           ),
         ),
       );
     }
     if (_viewModel.isNicknameAvailable == true) {
-      return const Icon(Icons.check_circle_rounded, color: Color(0xFF22C55E), size: 22);
+      return const Icon(Icons.check_circle_rounded, color: Color(0xFF4BE58F), size: 22);
     }
     if (_viewModel.isNicknameAvailable == false) {
-      return const Icon(Icons.cancel_rounded, color: Color(0xFFEF4444), size: 22);
+      return const Icon(Icons.cancel_rounded, color: Color(0xFFFF5C6C), size: 22);
     }
     return null;
   }
@@ -210,7 +210,7 @@ class _LoginViewState extends State<LoginView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -234,7 +234,7 @@ class _LoginViewState extends State<LoginView> {
                         width: 48,
                         height: 5,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF475569),
+                          color: const Color(0xFF5D4E89),
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
@@ -245,10 +245,10 @@ class _LoginViewState extends State<LoginView> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                            color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: const Icon(Icons.shield_outlined, color: Color(0xFFFACC15), size: 28),
+                          child: const Icon(Icons.shield_outlined, color: Color(0xFFCEFF32), size: 28),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -267,7 +267,7 @@ class _LoginViewState extends State<LoginView> {
                                 'Imposta la tua Password',
                                 style: GoogleFonts.inter(
                                   fontSize: 13,
-                                  color: const Color(0xFF94A3B8),
+                                  color: const Color(0xFFAAA1C7),
                                 ),
                               ),
                             ],
@@ -279,13 +279,13 @@ class _LoginViewState extends State<LoginView> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F172A),
+                        color: const Color(0xFF100B20),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFF334155)),
+                        border: Border.all(color: const Color(0xFF493B73)),
                       ),
                       child: Text(
                         'Abbiamo aggiornato la sicurezza di FantaEventi! Per proteggere il tuo profilo, i tuoi badge e tutti i tuoi punti, inserisci una password personale.',
-                        style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFFCBD5E1), height: 1.4),
+                        style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFFD8D2EE), height: 1.4),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -295,17 +295,17 @@ class _LoginViewState extends State<LoginView> {
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         labelText: 'Nuova Password (minimo 6 caratteri)',
-                        labelStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                        prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFFFACC15)),
+                        labelStyle: const TextStyle(color: Color(0xFFAAA1C7), fontSize: 13),
+                        prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFFCEFF32)),
                         suffixIcon: IconButton(
                           icon: Icon(
                             obscureSetup1 ? Icons.visibility_off : Icons.visibility,
-                            color: const Color(0xFF64748B),
+                            color: const Color(0xFF8177A8),
                           ),
                           onPressed: () => setModalState(() => obscureSetup1 = !obscureSetup1),
                         ),
                         filled: true,
-                        fillColor: const Color(0xFF0F172A),
+                        fillColor: const Color(0xFF100B20),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: BorderSide.none,
@@ -319,17 +319,17 @@ class _LoginViewState extends State<LoginView> {
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         labelText: 'Conferma Nuova Password',
-                        labelStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                        prefixIcon: const Icon(Icons.lock_reset_outlined, color: Color(0xFFFACC15)),
+                        labelStyle: const TextStyle(color: Color(0xFFAAA1C7), fontSize: 13),
+                        prefixIcon: const Icon(Icons.lock_reset_outlined, color: Color(0xFFCEFF32)),
                         suffixIcon: IconButton(
                           icon: Icon(
                             obscureSetup2 ? Icons.visibility_off : Icons.visibility,
-                            color: const Color(0xFF64748B),
+                            color: const Color(0xFF8177A8),
                           ),
                           onPressed: () => setModalState(() => obscureSetup2 = !obscureSetup2),
                         ),
                         filled: true,
-                        fillColor: const Color(0xFF0F172A),
+                        fillColor: const Color(0xFF100B20),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: BorderSide.none,
@@ -350,15 +350,15 @@ class _LoginViewState extends State<LoginView> {
                               child: Checkbox(
                                 value: setupRememberMe,
                                 onChanged: (val) => setModalState(() => setupRememberMe = val ?? false),
-                                activeColor: const Color(0xFFFACC15),
-                                checkColor: const Color(0xFF0F172A),
-                                side: const BorderSide(color: Color(0xFF64748B)),
+                                activeColor: const Color(0xFFCEFF32),
+                                checkColor: const Color(0xFF100B20),
+                                side: const BorderSide(color: Color(0xFF8177A8)),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               'Mantieni l\'accesso su questo dispositivo',
-                              style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFFCBD5E1)),
+                              style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFFD8D2EE)),
                             ),
                           ],
                         ),
@@ -416,21 +416,21 @@ class _LoginViewState extends State<LoginView> {
                       },
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        backgroundColor: const Color(0xFFFACC15),
+                        backgroundColor: const Color(0xFFCEFF32),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
                       child: isSaving
                           ? const SizedBox(
                               height: 22,
                               width: 22,
-                              child: CircularProgressIndicator(color: Color(0xFF0F172A), strokeWidth: 2.5),
+                              child: CircularProgressIndicator(color: Color(0xFF100B20), strokeWidth: 2.5),
                             )
                           : Text(
                               'SALVA PASSWORD ED ENTRA',
                               style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFF0F172A),
+                                color: const Color(0xFF100B20),
                                 letterSpacing: 0.8,
                               ),
                             ),
@@ -464,7 +464,7 @@ class _LoginViewState extends State<LoginView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -488,7 +488,7 @@ class _LoginViewState extends State<LoginView> {
                         width: 48,
                         height: 5,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF475569),
+                          color: const Color(0xFF5D4E89),
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
@@ -499,12 +499,12 @@ class _LoginViewState extends State<LoginView> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                            color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Icon(
                             step == 1 ? Icons.mark_email_read_outlined : Icons.lock_reset,
-                            color: const Color(0xFFFACC15),
+                            color: const Color(0xFFCEFF32),
                             size: 28,
                           ),
                         ),
@@ -525,7 +525,7 @@ class _LoginViewState extends State<LoginView> {
                                 step == 1 ? 'Recupero account FantaEventi' : 'Inserisci il codice a 6 cifre',
                                 style: GoogleFonts.inter(
                                   fontSize: 12.5,
-                                  color: const Color(0xFF94A3B8),
+                                  color: const Color(0xFFAAA1C7),
                                 ),
                               ),
                             ],
@@ -538,13 +538,13 @@ class _LoginViewState extends State<LoginView> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                          color: const Color(0xFFFF5C6C).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
+                          border: Border.all(color: const Color(0xFFFF5C6C).withValues(alpha: 0.5)),
                         ),
                         child: Text(
                           modalError!,
-                          style: GoogleFonts.inter(color: const Color(0xFFFCA5A5), fontSize: 12.5),
+                          style: GoogleFonts.inter(color: const Color(0xFFFFB3BA), fontSize: 12.5),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -554,13 +554,13 @@ class _LoginViewState extends State<LoginView> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
+                          color: const Color(0xFF100B20),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFF334155)),
+                          border: Border.all(color: const Color(0xFF493B73)),
                         ),
                         child: Text(
                           'Inserisci il tuo Nickname o l\'Email con cui ti sei registrato. Ti invieremo un codice di verifica a 6 cifre per reimpostare la tua password in totale sicurezza.',
-                          style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFFCBD5E1), height: 1.4),
+                          style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFFD8D2EE), height: 1.4),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -570,11 +570,11 @@ class _LoginViewState extends State<LoginView> {
                         decoration: InputDecoration(
                           labelText: 'Nickname o Email',
                           hintText: 'Es. Cloud oppure claudio.simonelli28@...',
-                          hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
-                          labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                          prefixIcon: const Icon(Icons.person_search_outlined, color: Color(0xFFFACC15)),
+                          hintStyle: const TextStyle(color: Color(0xFF8177A8), fontSize: 13),
+                          labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
+                          prefixIcon: const Icon(Icons.person_search_outlined, color: Color(0xFFCEFF32)),
                           filled: true,
-                          fillColor: const Color(0xFF0F172A),
+                          fillColor: const Color(0xFF100B20),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -617,7 +617,7 @@ class _LoginViewState extends State<LoginView> {
                         ),
                         child: Ink(
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: [Color(0xFFFACC15), Color(0xFFEAB308)]),
+                            gradient: const LinearGradient(colors: [Color(0xFFCEFF32), Color(0xFF8EBC12)]),
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Container(
@@ -627,11 +627,11 @@ class _LoginViewState extends State<LoginView> {
                                 ? const SizedBox(
                                     width: 22,
                                     height: 22,
-                                    child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF0F172A)),
+                                    child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF100B20)),
                                   )
                                 : Text(
                                     'Invia Codice di Verifica 📩',
-                                    style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF0F172A)),
+                                    style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF100B20)),
                                   ),
                           ),
                         ),
@@ -640,18 +640,18 @@ class _LoginViewState extends State<LoginView> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
+                          color: const Color(0xFF100B20),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFF334155)),
+                          border: Border.all(color: const Color(0xFF493B73)),
                         ),
                         child: RichText(
                           text: TextSpan(
-                            style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFFCBD5E1), height: 1.4),
+                            style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFFD8D2EE), height: 1.4),
                             children: [
                               const TextSpan(text: 'Abbiamo inviato un codice di sicurezza a 6 cifre a: '),
                               TextSpan(
                                 text: maskedEmail,
-                                style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFFACC15)),
+                                style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFCEFF32)),
                               ),
                               const TextSpan(text: '.\nInseriscilo qui sotto assieme alla tua nuova password (scade tra 15 minuti).'),
                             ],
@@ -664,7 +664,7 @@ class _LoginViewState extends State<LoginView> {
                         keyboardType: TextInputType.number,
                         maxLength: 6,
                         style: GoogleFonts.poppins(
-                          color: const Color(0xFFFACC15),
+                          color: const Color(0xFFCEFF32),
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 8,
@@ -673,10 +673,10 @@ class _LoginViewState extends State<LoginView> {
                         decoration: InputDecoration(
                           counterText: '',
                           labelText: 'Codice OTP (6 cifre)',
-                          labelStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13, letterSpacing: 0),
-                          prefixIcon: const Icon(Icons.pin_outlined, color: Color(0xFFFACC15)),
+                          labelStyle: const TextStyle(color: Color(0xFFAAA1C7), fontSize: 13, letterSpacing: 0),
+                          prefixIcon: const Icon(Icons.pin_outlined, color: Color(0xFFCEFF32)),
                           filled: true,
-                          fillColor: const Color(0xFF0F172A),
+                          fillColor: const Color(0xFF100B20),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -690,17 +690,17 @@ class _LoginViewState extends State<LoginView> {
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           labelText: 'Nuova Password (minimo 6 caratteri)',
-                          labelStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                          prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFFFACC15)),
+                          labelStyle: const TextStyle(color: Color(0xFFAAA1C7), fontSize: 13),
+                          prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFFCEFF32)),
                           suffixIcon: IconButton(
                             icon: Icon(
                               obscureNew1 ? Icons.visibility_off : Icons.visibility,
-                              color: const Color(0xFF64748B),
+                              color: const Color(0xFF8177A8),
                             ),
                             onPressed: () => setModalState(() => obscureNew1 = !obscureNew1),
                           ),
                           filled: true,
-                          fillColor: const Color(0xFF0F172A),
+                          fillColor: const Color(0xFF100B20),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -714,17 +714,17 @@ class _LoginViewState extends State<LoginView> {
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           labelText: 'Conferma Nuova Password',
-                          labelStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                          prefixIcon: const Icon(Icons.lock_reset_outlined, color: Color(0xFFFACC15)),
+                          labelStyle: const TextStyle(color: Color(0xFFAAA1C7), fontSize: 13),
+                          prefixIcon: const Icon(Icons.lock_reset_outlined, color: Color(0xFFCEFF32)),
                           suffixIcon: IconButton(
                             icon: Icon(
                               obscureNew2 ? Icons.visibility_off : Icons.visibility,
-                              color: const Color(0xFF64748B),
+                              color: const Color(0xFF8177A8),
                             ),
                             onPressed: () => setModalState(() => obscureNew2 = !obscureNew2),
                           ),
                           filled: true,
-                          fillColor: const Color(0xFF0F172A),
+                          fillColor: const Color(0xFF100B20),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
                             borderSide: BorderSide.none,
@@ -794,7 +794,7 @@ class _LoginViewState extends State<LoginView> {
                         ),
                         child: Ink(
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: [Color(0xFFFACC15), Color(0xFFEAB308)]),
+                            gradient: const LinearGradient(colors: [Color(0xFFCEFF32), Color(0xFF8EBC12)]),
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Container(
@@ -804,11 +804,11 @@ class _LoginViewState extends State<LoginView> {
                                 ? const SizedBox(
                                     width: 22,
                                     height: 22,
-                                    child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF0F172A)),
+                                    child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF100B20)),
                                   )
                                 : Text(
                                     'Reimposta Password 🔒',
-                                    style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF0F172A)),
+                                    style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF100B20)),
                                   ),
                           ),
                         ),
@@ -822,7 +822,7 @@ class _LoginViewState extends State<LoginView> {
                           }),
                           child: Text(
                             'Non hai ricevuto l\'email? Riprova',
-                            style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                            style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                           ),
                         ),
                       ),
@@ -855,7 +855,7 @@ class _LoginViewState extends State<LoginView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFF100B20),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _viewModel,
@@ -867,54 +867,40 @@ class _LoginViewState extends State<LoginView> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Header Logo con Icona Ufficiale FantaEventi
+                    // Header Logo Ufficiale FantaEventi (Acid Night)
                     Center(
                       child: Container(
-                        width: 88,
-                        height: 88,
-                        padding: const EdgeInsets.all(3),
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFACC15), Color(0xFF9333EA)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          borderRadius: BorderRadius.circular(28),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF9333EA).withValues(alpha: 0.45),
-                              blurRadius: 22,
-                              spreadRadius: 4,
+                              color: const Color(0xFF6E10F7).withValues(alpha: 0.32),
+                              blurRadius: 34,
+                              spreadRadius: 2,
+                            ),
+                            BoxShadow(
+                              color: const Color(0xFFCEFF32).withValues(alpha: 0.12),
+                              blurRadius: 24,
+                              spreadRadius: 1,
                             ),
                           ],
                         ),
-                        child: ClipOval(
-                          child: Image.asset(
-                            'assets/icon/app_icon.jpg',
-                            fit: BoxFit.cover,
-                          ),
+                        child: Image.asset(
+                          'assets/logo/logo_verticale_dark.png',
+                          height: 138,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 18),
-                    Text(
-                      'FantaEventi',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.poppins(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       margin: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF9333EA).withValues(alpha: 0.15),
+                        color: const Color(0xFF6E10F7).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.4), width: 1),
+                        border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.4), width: 1),
                       ),
                       child: Text(
                         '🏆 Trasforma ogni serata con i tuoi amici in una sfida epica! ✨',
@@ -922,7 +908,7 @@ class _LoginViewState extends State<LoginView> {
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFFFACC15),
+                          color: const Color(0xFFCEFF32),
                           letterSpacing: 0.2,
                         ),
                       ),
@@ -935,7 +921,7 @@ class _LoginViewState extends State<LoginView> {
                       textAlign: TextAlign.center,
                       style: GoogleFonts.inter(
                         fontSize: 13,
-                        color: const Color(0xFF94A3B8),
+                        color: const Color(0xFFAAA1C7),
                         height: 1.4,
                       ),
                     ),
@@ -945,10 +931,10 @@ class _LoginViewState extends State<LoginView> {
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E293B),
+                        color: const Color(0xFF1B1433),
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(
-                          color: const Color(0xFF334155),
+                          color: const Color(0xFF493B73),
                           width: 1,
                         ),
                         boxShadow: [
@@ -988,33 +974,33 @@ class _LoginViewState extends State<LoginView> {
                                 decoration: InputDecoration(
                                   labelText: 'Nickname o Email',
                                   hintText: 'Es. mario_rossi oppure utente@email.it',
-                                  hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
-                                  labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                                  hintStyle: const TextStyle(color: Color(0xFF8177A8), fontSize: 13),
+                                  labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
                                   prefixIcon: Icon(
                                     Icons.person_outline,
                                     color: _loginIdentifierError != null
-                                        ? const Color(0xFFEF4444)
-                                        : const Color(0xFFFACC15),
+                                        ? const Color(0xFFFF5C6C)
+                                        : const Color(0xFFCEFF32),
                                   ),
                                   errorText: _loginIdentifierError,
                                   errorStyle: GoogleFonts.inter(
-                                    color: const Color(0xFFF87171),
+                                    color: const Color(0xFFFF8A96),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
                                   filled: true,
-                                  fillColor: const Color(0xFF0F172A),
+                                  fillColor: const Color(0xFF100B20),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide.none,
                                   ),
                                   errorBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
-                                    borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
+                                    borderSide: const BorderSide(color: Color(0xFFFF5C6C), width: 1.5),
                                   ),
                                   focusedErrorBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
-                                    borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.8),
+                                    borderSide: const BorderSide(color: Color(0xFFFF5C6C), width: 1.8),
                                   ),
                                 ),
                                 validator: (val) {
@@ -1038,40 +1024,40 @@ class _LoginViewState extends State<LoginView> {
                                 decoration: InputDecoration(
                                   labelText: 'Password',
                                   hintText: 'Inserisci la tua password',
-                                  hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
-                                  labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                                  hintStyle: const TextStyle(color: Color(0xFF8177A8), fontSize: 13),
+                                  labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
                                   prefixIcon: Icon(
                                     Icons.lock_outline,
                                     color: _loginPasswordError != null
-                                        ? const Color(0xFFEF4444)
-                                        : const Color(0xFFFACC15),
+                                        ? const Color(0xFFFF5C6C)
+                                        : const Color(0xFFCEFF32),
                                   ),
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _viewModel.obscureLoginPassword ? Icons.visibility_off : Icons.visibility,
-                                      color: const Color(0xFF64748B),
+                                      color: const Color(0xFF8177A8),
                                     ),
                                     onPressed: _viewModel.toggleObscureLoginPassword,
                                   ),
                                   errorText: _loginPasswordError,
                                   errorStyle: GoogleFonts.inter(
-                                    color: const Color(0xFFF87171),
+                                    color: const Color(0xFFFF8A96),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
                                   filled: true,
-                                  fillColor: const Color(0xFF0F172A),
+                                  fillColor: const Color(0xFF100B20),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide.none,
                                   ),
                                   errorBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
-                                    borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
+                                    borderSide: const BorderSide(color: Color(0xFFFF5C6C), width: 1.5),
                                   ),
                                   focusedErrorBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
-                                    borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.8),
+                                    borderSide: const BorderSide(color: Color(0xFFFF5C6C), width: 1.8),
                                   ),
                                 ),
                               ),
@@ -1094,15 +1080,15 @@ class _LoginViewState extends State<LoginView> {
                                             child: Checkbox(
                                               value: _viewModel.rememberMe,
                                               onChanged: (val) => _viewModel.setRememberMe(val ?? false),
-                                              activeColor: const Color(0xFFFACC15),
-                                              checkColor: const Color(0xFF0F172A),
-                                              side: const BorderSide(color: Color(0xFF64748B)),
+                                              activeColor: const Color(0xFFCEFF32),
+                                              checkColor: const Color(0xFF100B20),
+                                              side: const BorderSide(color: Color(0xFF8177A8)),
                                             ),
                                           ),
                                           const SizedBox(width: 6),
                                           Text(
                                             'Ricordami',
-                                            style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFFCBD5E1)),
+                                            style: GoogleFonts.inter(fontSize: 12.5, color: const Color(0xFFD8D2EE)),
                                           ),
                                         ],
                                       ),
@@ -1120,7 +1106,7 @@ class _LoginViewState extends State<LoginView> {
                                       style: GoogleFonts.inter(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w600,
-                                        color: const Color(0xFFFACC15),
+                                        color: const Color(0xFFCEFF32),
                                       ),
                                     ),
                                   ),
@@ -1143,7 +1129,7 @@ class _LoginViewState extends State<LoginView> {
                                 child: Ink(
                                   decoration: BoxDecoration(
                                     gradient: const LinearGradient(
-                                      colors: [Color(0xFFFACC15), Color(0xFFEAB308)],
+                                      colors: [Color(0xFFCEFF32), Color(0xFF8EBC12)],
                                     ),
                                     borderRadius: BorderRadius.circular(14),
                                   ),
@@ -1151,13 +1137,13 @@ class _LoginViewState extends State<LoginView> {
                                     alignment: Alignment.center,
                                     constraints: const BoxConstraints(minHeight: 52),
                                     child: _viewModel.isLoading
-                                        ? const CircularProgressIndicator(color: Color(0xFF0F172A))
+                                        ? const CircularProgressIndicator(color: Color(0xFF100B20))
                                         : Text(
                                             'ENTRA IN GIOCO',
                                             style: GoogleFonts.poppins(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w800,
-                                              color: const Color(0xFF0F172A),
+                                              color: const Color(0xFF100B20),
                                               letterSpacing: 1.1,
                                             ),
                                           ),
@@ -1187,10 +1173,10 @@ class _LoginViewState extends State<LoginView> {
                                 style: const TextStyle(color: Colors.white),
                                 decoration: InputDecoration(
                                   labelText: 'Nome',
-                                  labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                                  prefixIcon: const Icon(Icons.badge_outlined, color: Color(0xFFFACC15)),
+                                  labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
+                                  prefixIcon: const Icon(Icons.badge_outlined, color: Color(0xFFCEFF32)),
                                   filled: true,
-                                  fillColor: const Color(0xFF0F172A),
+                                  fillColor: const Color(0xFF100B20),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide.none,
@@ -1205,10 +1191,10 @@ class _LoginViewState extends State<LoginView> {
                                 style: const TextStyle(color: Colors.white),
                                 decoration: InputDecoration(
                                   labelText: 'Cognome',
-                                  labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                                  prefixIcon: const Icon(Icons.badge_outlined, color: Color(0xFFFACC15)),
+                                  labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
+                                  prefixIcon: const Icon(Icons.badge_outlined, color: Color(0xFFCEFF32)),
                                   filled: true,
-                                  fillColor: const Color(0xFF0F172A),
+                                  fillColor: const Color(0xFF100B20),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide.none,
@@ -1225,12 +1211,12 @@ class _LoginViewState extends State<LoginView> {
                                 decoration: InputDecoration(
                                   labelText: 'Nickname di Gioco (min. 3 caratteri)',
                                   hintText: 'Es. MarioRossi, Bomber99, SuperFanta...',
-                                  hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
-                                  labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                                  prefixIcon: const Icon(Icons.stars_rounded, color: Color(0xFF9333EA)),
+                                  hintStyle: const TextStyle(color: Color(0xFF8177A8), fontSize: 13),
+                                  labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
+                                  prefixIcon: const Icon(Icons.stars_rounded, color: Color(0xFF6E10F7)),
                                   suffixIcon: _buildNicknameSuffix(),
                                   filled: true,
-                                  fillColor: const Color(0xFF0F172A),
+                                  fillColor: const Color(0xFF100B20),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide.none,
@@ -1239,9 +1225,9 @@ class _LoginViewState extends State<LoginView> {
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide(
                                       color: _viewModel.isNicknameAvailable == true
-                                          ? const Color(0xFF22C55E).withValues(alpha: 0.7)
+                                          ? const Color(0xFF4BE58F).withValues(alpha: 0.7)
                                           : (_viewModel.isNicknameAvailable == false
-                                              ? const Color(0xFFEF4444).withValues(alpha: 0.7)
+                                              ? const Color(0xFFFF5C6C).withValues(alpha: 0.7)
                                               : Colors.transparent),
                                       width: 1.5,
                                     ),
@@ -1250,10 +1236,10 @@ class _LoginViewState extends State<LoginView> {
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide(
                                       color: _viewModel.isNicknameAvailable == true
-                                          ? const Color(0xFF22C55E)
+                                          ? const Color(0xFF4BE58F)
                                           : (_viewModel.isNicknameAvailable == false
-                                              ? const Color(0xFFEF4444)
-                                              : const Color(0xFF9333EA)),
+                                              ? const Color(0xFFFF5C6C)
+                                              : const Color(0xFF6E10F7)),
                                       width: 1.8,
                                     ),
                                   ),
@@ -1277,8 +1263,8 @@ class _LoginViewState extends State<LoginView> {
                                             : (_viewModel.isNicknameAvailable == false ? Icons.warning_amber_rounded : Icons.info_outline),
                                         size: 15,
                                         color: _viewModel.isNicknameAvailable == true
-                                            ? const Color(0xFF22C55E)
-                                            : (_viewModel.isNicknameAvailable == false ? const Color(0xFFF59E0B) : const Color(0xFF94A3B8)),
+                                            ? const Color(0xFF4BE58F)
+                                            : (_viewModel.isNicknameAvailable == false ? const Color(0xFFFFB547) : const Color(0xFFAAA1C7)),
                                       ),
                                       const SizedBox(width: 6),
                                       Expanded(
@@ -1288,8 +1274,8 @@ class _LoginViewState extends State<LoginView> {
                                             fontSize: 12,
                                             fontWeight: FontWeight.w500,
                                             color: _viewModel.isNicknameAvailable == true
-                                                ? const Color(0xFF22C55E)
-                                                : (_viewModel.isNicknameAvailable == false ? const Color(0xFFF59E0B) : const Color(0xFF94A3B8)),
+                                                ? const Color(0xFF4BE58F)
+                                                : (_viewModel.isNicknameAvailable == false ? const Color(0xFFFFB547) : const Color(0xFFAAA1C7)),
                                           ),
                                         ),
                                       ),
@@ -1302,23 +1288,23 @@ class _LoginViewState extends State<LoginView> {
                                 Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF1E293B),
+                                    color: const Color(0xFF1B1433),
                                     borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.35)),
+                                    border: Border.all(color: const Color(0xFFFFB547).withValues(alpha: 0.35)),
                                   ),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         children: [
-                                          const Icon(Icons.auto_awesome, color: Color(0xFFFACC15), size: 15),
+                                          const Icon(Icons.auto_awesome, color: Color(0xFFCEFF32), size: 15),
                                           const SizedBox(width: 6),
                                           Text(
                                             'Suggeriti per te (tocca per scegliere):',
                                             style: GoogleFonts.poppins(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
-                                              color: const Color(0xFFFACC15),
+                                              color: const Color(0xFFCEFF32),
                                             ),
                                           ),
                                         ],
@@ -1329,10 +1315,10 @@ class _LoginViewState extends State<LoginView> {
                                         runSpacing: 8,
                                         children: _viewModel.suggestedNicknames.map((suggerito) {
                                           return ActionChip(
-                                            backgroundColor: const Color(0xFF9333EA).withValues(alpha: 0.25),
-                                            side: const BorderSide(color: Color(0xFF9333EA)),
+                                            backgroundColor: const Color(0xFF6E10F7).withValues(alpha: 0.25),
+                                            side: const BorderSide(color: Color(0xFF6E10F7)),
                                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                            avatar: const Icon(Icons.touch_app_outlined, size: 15, color: Color(0xFFD8B4FE)),
+                                            avatar: const Icon(Icons.touch_app_outlined, size: 15, color: Color(0xFFD7C6FF)),
                                             label: Text(
                                               suggerito,
                                               style: GoogleFonts.poppins(
@@ -1357,10 +1343,10 @@ class _LoginViewState extends State<LoginView> {
                                 style: const TextStyle(color: Colors.white),
                                 decoration: InputDecoration(
                                   labelText: 'Indirizzo Email',
-                                  labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                                  prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFFFACC15)),
+                                  labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
+                                  prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFFCEFF32)),
                                   filled: true,
-                                  fillColor: const Color(0xFF0F172A),
+                                  fillColor: const Color(0xFF100B20),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide.none,
@@ -1376,17 +1362,17 @@ class _LoginViewState extends State<LoginView> {
                                 style: const TextStyle(color: Colors.white),
                                 decoration: InputDecoration(
                                   labelText: 'Password (minimo 6 caratteri)',
-                                  labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                                  prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFFFACC15)),
+                                  labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
+                                  prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFFCEFF32)),
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _viewModel.obscureRegPassword ? Icons.visibility_off : Icons.visibility,
-                                      color: const Color(0xFF64748B),
+                                      color: const Color(0xFF8177A8),
                                     ),
                                     onPressed: _viewModel.toggleObscureRegPassword,
                                   ),
                                   filled: true,
-                                  fillColor: const Color(0xFF0F172A),
+                                  fillColor: const Color(0xFF100B20),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide.none,
@@ -1406,17 +1392,17 @@ class _LoginViewState extends State<LoginView> {
                                 style: const TextStyle(color: Colors.white),
                                 decoration: InputDecoration(
                                   labelText: 'Conferma Password',
-                                  labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                                  prefixIcon: const Icon(Icons.lock_reset_outlined, color: Color(0xFFFACC15)),
+                                  labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
+                                  prefixIcon: const Icon(Icons.lock_reset_outlined, color: Color(0xFFCEFF32)),
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _viewModel.obscureRegConfirmPassword ? Icons.visibility_off : Icons.visibility,
-                                      color: const Color(0xFF64748B),
+                                      color: const Color(0xFF8177A8),
                                     ),
                                     onPressed: _viewModel.toggleObscureRegConfirmPassword,
                                   ),
                                   filled: true,
-                                  fillColor: const Color(0xFF0F172A),
+                                  fillColor: const Color(0xFF100B20),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
                                     borderSide: BorderSide.none,
@@ -1443,15 +1429,15 @@ class _LoginViewState extends State<LoginView> {
                                         child: Checkbox(
                                           value: _viewModel.rememberMe,
                                           onChanged: (val) => _viewModel.setRememberMe(val ?? false),
-                                          activeColor: const Color(0xFF9333EA),
+                                          activeColor: const Color(0xFF6E10F7),
                                           checkColor: Colors.white,
-                                          side: const BorderSide(color: Color(0xFF64748B)),
+                                          side: const BorderSide(color: Color(0xFF8177A8)),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
                                         'Mantieni l\'accesso',
-                                        style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFFCBD5E1)),
+                                        style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFFD8D2EE)),
                                       ),
                                     ],
                                   ),
@@ -1474,7 +1460,7 @@ class _LoginViewState extends State<LoginView> {
                                 child: Ink(
                                   decoration: BoxDecoration(
                                     gradient: const LinearGradient(
-                                      colors: [Color(0xFF9333EA), Color(0xFF7E22CE)],
+                                      colors: [Color(0xFF6E10F7), Color(0xFF3A087F)],
                                     ),
                                     borderRadius: BorderRadius.circular(14),
                                   ),
@@ -1512,7 +1498,7 @@ class _LoginViewState extends State<LoginView> {
                         style: GoogleFonts.inter(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFFFACC15),
+                          color: const Color(0xFFCEFF32),
                         ),
                       ),
                     ),

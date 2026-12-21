@@ -86,10 +86,10 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
       builder: (ctx) {
         return Container(
           decoration: const BoxDecoration(
-            color: Color(0xFF1E293B),
+            color: Color(0xFF1B1433),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             border: Border(
-              top: BorderSide(color: Color(0xFF9333EA), width: 2),
+              top: BorderSide(color: Color(0xFF6E10F7), width: 2),
             ),
           ),
           padding: EdgeInsets.only(
@@ -118,10 +118,10 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF9333EA).withValues(alpha: 0.2),
+                      color: const Color(0xFF6E10F7).withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.fact_check_rounded, color: Color(0xFFC084FC), size: 24),
+                    child: const Icon(Icons.fact_check_rounded, color: Color(0xFFB99AFF), size: 24),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -140,7 +140,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                           'Controlla attentamente prima di inviare',
                           style: GoogleFonts.inter(
                             fontSize: 12,
-                            color: const Color(0xFF94A3B8),
+                            color: const Color(0xFFAAA1C7),
                           ),
                         ),
                       ],
@@ -152,7 +152,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF100B20),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                 ),
@@ -165,11 +165,11 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                             color: isBonus
-                                ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                                : const Color(0xFFEF4444).withValues(alpha: 0.2),
+                                ? const Color(0xFF35E08A).withValues(alpha: 0.2)
+                                : const Color(0xFFFF5C6C).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: isBonus ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                              color: isBonus ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                               width: 1,
                             ),
                           ),
@@ -178,7 +178,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                             style: GoogleFonts.poppins(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: isBonus ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                              color: isBonus ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                             ),
                           ),
                         ),
@@ -194,7 +194,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                             style: GoogleFonts.poppins(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFFCBD5E1),
+                              color: const Color(0xFFD8D2EE),
                             ),
                           ),
                         ),
@@ -215,16 +215,16 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                         descrizione,
                         style: GoogleFonts.inter(
                           fontSize: 13,
-                          color: const Color(0xFF94A3B8),
+                          color: const Color(0xFFAAA1C7),
                         ),
                       ),
                     ],
                     const SizedBox(height: 12),
-                    const Divider(color: Color(0xFF334155), height: 1),
+                    const Divider(color: Color(0xFF493B73), height: 1),
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Icon(Icons.event_note_rounded, size: 14, color: Color(0xFFFACC15)),
+                        const Icon(Icons.event_note_rounded, size: 14, color: Color(0xFFCEFF32)),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
@@ -232,7 +232,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                             style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFFCBD5E1),
+                              color: const Color(0xFFD8D2EE),
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -245,14 +245,14 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                         Icon(
                           riassegnabile ? Icons.replay_rounded : Icons.looks_one_rounded,
                           size: 14,
-                          color: const Color(0xFFFACC15),
+                          color: const Color(0xFFCEFF32),
                         ),
                         const SizedBox(width: 6),
                         Text(
                           riassegnabile ? 'Riassegnabile più volte' : 'Assegnabile una sola volta',
                           style: GoogleFonts.inter(
                             fontSize: 12,
-                            color: const Color(0xFF94A3B8),
+                            color: const Color(0xFFAAA1C7),
                           ),
                         ),
                       ],
@@ -264,14 +264,14 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAB308).withValues(alpha: 0.12),
+                  color: const Color(0xFF8EBC12).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFEAB308).withValues(alpha: 0.3)),
+                  border: Border.all(color: const Color(0xFF8EBC12).withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFFACC15), size: 20),
+                    const Icon(Icons.warning_amber_rounded, color: Color(0xFFCEFF32), size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -279,7 +279,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFFFDE047),
+                          color: const Color(0xFFE5FF8A),
                           height: 1.35,
                         ),
                       ),
@@ -294,7 +294,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(ctx, false),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFCBD5E1),
+                        foregroundColor: const Color(0xFFD8D2EE),
                         side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -311,8 +311,8 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                     child: ElevatedButton(
                       onPressed: () => Navigator.pop(ctx, true),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: isBonus ? const Color(0xFFFACC15) : const Color(0xFF9333EA),
-                        foregroundColor: isBonus ? const Color(0xFF0F172A) : Colors.white,
+                        backgroundColor: isBonus ? const Color(0xFFCEFF32) : const Color(0xFF6E10F7),
+                        foregroundColor: isBonus ? const Color(0xFF100B20) : Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
@@ -470,10 +470,10 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
     return PopScope(
       canPop: !isTutorial,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF100B20),
         appBar: AppBar(
           automaticallyImplyLeading: !isTutorial,
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: const Color(0xFF1B1433),
           title: Text(
             'Proponi Bonus / Malus',
             style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white),
@@ -481,7 +481,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
           iconTheme: const IconThemeData(color: Colors.white),
           actions: [
             IconButton(
-              icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFFACC15), size: 24),
+              icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFCEFF32), size: 24),
               tooltip: 'Guida Proposta Regole',
               onPressed: () => ContextInfoModal.mostra(context, tipo: ContextInfoType.propostaBonusMalus),
             ),
@@ -516,13 +516,13 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                     margin: const EdgeInsets.only(bottom: 20),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF1B1433),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFFACC15), width: 1.5),
+                      border: Border.all(color: const Color(0xFFCEFF32), width: 1.5),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.event_available_rounded, color: Color(0xFFFACC15)),
+                        const Icon(Icons.event_available_rounded, color: Color(0xFFCEFF32)),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -530,7 +530,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                             children: [
                               Text(
                                 'Evento Collegato:',
-                                style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                                style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                               ),
                               Text(
                                 _eventoSelezionato!.titolo,
@@ -570,7 +570,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                             child: SizedBox(
                               height: 24,
                               width: 24,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFFACC15)),
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFCEFF32)),
                             ),
                           ),
                         );
@@ -580,18 +580,18 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                           margin: const EdgeInsets.only(bottom: 20),
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1E293B),
+                            color: const Color(0xFF1B1433),
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
+                            border: Border.all(color: const Color(0xFFFF5C6C).withValues(alpha: 0.5)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.event_busy_rounded, color: Color(0xFFEF4444)),
+                              const Icon(Icons.event_busy_rounded, color: Color(0xFFFF5C6C)),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   'Nessun evento attivo disponibile a cui partecipi.\nTutti gli eventi risultano conclusi o non ne fai parte.',
-                                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                                 ),
                               ),
                             ],
@@ -601,12 +601,12 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 20),
                         child: DropdownButtonFormField<Evento>(
-                          dropdownColor: const Color(0xFF1E293B),
+                          dropdownColor: const Color(0xFF1B1433),
                           decoration: InputDecoration(
                             labelText: 'Seleziona Evento Attivo',
-                            labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                            labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
                             filled: true,
-                            fillColor: const Color(0xFF1E293B),
+                            fillColor: const Color(0xFF1B1433),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                           ),
                           items: eventi.map((e) {
@@ -636,7 +636,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                 const SizedBox(height: 6),
                 Text(
                   'Proponi un bonus o malus legato all\'evento. Verrà creata una votazione con quorum democratico.',
-                  style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFF94A3B8)),
+                  style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFFAAA1C7)),
                 ),
                 const SizedBox(height: 24),
 
@@ -644,9 +644,9 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                 Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: const Color(0xFF1B1433),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: const Color(0xFF493B73)),
                   ),
                   child: Row(
                     children: [
@@ -661,7 +661,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                             duration: const Duration(milliseconds: 250),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             decoration: BoxDecoration(
-                              color: _isBonus ? const Color(0xFFFACC15) : Colors.transparent,
+                              color: _isBonus ? const Color(0xFFCEFF32) : Colors.transparent,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             alignment: Alignment.center,
@@ -670,14 +670,14 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                               children: [
                                 Icon(
                                   Icons.star_rounded,
-                                  color: _isBonus ? const Color(0xFF0F172A) : const Color(0xFF94A3B8),
+                                  color: _isBonus ? const Color(0xFF100B20) : const Color(0xFFAAA1C7),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'BONUS (+)',
                                   style: GoogleFonts.poppins(
                                     fontWeight: FontWeight.bold,
-                                    color: _isBonus ? const Color(0xFF0F172A) : const Color(0xFF94A3B8),
+                                    color: _isBonus ? const Color(0xFF100B20) : const Color(0xFFAAA1C7),
                                   ),
                                 ),
                               ],
@@ -696,7 +696,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                             duration: const Duration(milliseconds: 250),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             decoration: BoxDecoration(
-                              color: !_isBonus ? const Color(0xFF9333EA) : Colors.transparent,
+                              color: !_isBonus ? const Color(0xFF6E10F7) : Colors.transparent,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             alignment: Alignment.center,
@@ -705,14 +705,14 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                               children: [
                                 Icon(
                                   Icons.dangerous_rounded,
-                                  color: !_isBonus ? Colors.white : const Color(0xFF94A3B8),
+                                  color: !_isBonus ? Colors.white : const Color(0xFFAAA1C7),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'MALUS (-)',
                                   style: GoogleFonts.poppins(
                                     fontWeight: FontWeight.bold,
-                                    color: !_isBonus ? Colors.white : const Color(0xFF94A3B8),
+                                    color: !_isBonus ? Colors.white : const Color(0xFFAAA1C7),
                                   ),
                                 ),
                               ],
@@ -732,17 +732,17 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                   decoration: InputDecoration(
                     labelText: 'Titolo Regola',
                     hintText: _isBonus ? 'Es. Canto epico al Karaoke' : 'Es. Bicchiere rovesciato',
-                    hintStyle: const TextStyle(color: Color(0xFF64748B)),
-                    labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                    hintStyle: const TextStyle(color: Color(0xFF8177A8)),
+                    labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
                     prefixIcon: Icon(
                       _isBonus ? Icons.add_circle_outline : Icons.remove_circle_outline,
-                      color: _isBonus ? const Color(0xFFFACC15) : const Color(0xFF9333EA),
+                      color: _isBonus ? const Color(0xFFCEFF32) : const Color(0xFF6E10F7),
                     ),
                     filled: true,
-                    fillColor: const Color(0xFF1E293B),
+                    fillColor: const Color(0xFF1B1433),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFF334155)),
+                      borderSide: const BorderSide(color: Color(0xFF493B73)),
                     ),
                   ),
                   validator: (val) => val == null || val.isEmpty ? 'Inserisci un titolo' : null,
@@ -756,13 +756,13 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Descrizione / Regola di ingaggio',
-                    labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                    prefixIcon: const Icon(Icons.notes, color: Color(0xFF94A3B8)),
+                    labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
+                    prefixIcon: const Icon(Icons.notes, color: Color(0xFFAAA1C7)),
                     filled: true,
-                    fillColor: const Color(0xFF1E293B),
+                    fillColor: const Color(0xFF1B1433),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFF334155)),
+                      borderSide: const BorderSide(color: Color(0xFF493B73)),
                     ),
                   ),
                   validator: (val) => val == null || val.isEmpty ? 'Inserisci la descrizione' : null,
@@ -782,13 +782,13 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                           labelText: 'Punti',
                           prefixIcon: Icon(
                             Icons.score,
-                            color: _isBonus ? const Color(0xFFFACC15) : const Color(0xFF9333EA),
+                            color: _isBonus ? const Color(0xFFCEFF32) : const Color(0xFF6E10F7),
                           ),
                           filled: true,
-                          fillColor: const Color(0xFF1E293B),
+                          fillColor: const Color(0xFF1B1433),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: Color(0xFF334155)),
+                            borderSide: const BorderSide(color: Color(0xFF493B73)),
                           ),
                         ),
                         validator: (val) {
@@ -806,15 +806,15 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                       flex: 2,
                       child: DropdownButtonFormField<String>(
                         initialValue: _categoriaSelezionata,
-                        dropdownColor: const Color(0xFF1E293B),
+                        dropdownColor: const Color(0xFF1B1433),
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           labelText: 'Categoria',
                           filled: true,
-                          fillColor: const Color(0xFF1E293B),
+                          fillColor: const Color(0xFF1B1433),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: Color(0xFF334155)),
+                            borderSide: const BorderSide(color: Color(0xFF493B73)),
                           ),
                         ),
                         items: _categorie.map((c) {
@@ -839,7 +839,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                   children: [
                     Text(
                       'Punti rapidi (Max 100):',
-                      style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8), fontWeight: FontWeight.w600),
+                      style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7), fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -860,10 +860,10 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: isSel ? const Color(0xFFFACC15).withValues(alpha: 0.25) : const Color(0xFF1E293B),
+                                    color: isSel ? const Color(0xFFCEFF32).withValues(alpha: 0.25) : const Color(0xFF1B1433),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                      color: isSel ? const Color(0xFFFACC15) : const Color(0xFF334155),
+                                      color: isSel ? const Color(0xFFCEFF32) : const Color(0xFF493B73),
                                       width: 1,
                                     ),
                                   ),
@@ -872,7 +872,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                                     style: GoogleFonts.poppins(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      color: isSel ? const Color(0xFFFACC15) : const Color(0xFFCBD5E1),
+                                      color: isSel ? const Color(0xFFCEFF32) : const Color(0xFFD8D2EE),
                                     ),
                                   ),
                                 ),
@@ -890,9 +890,9 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: const Color(0xFF1B1433),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: const Color(0xFF493B73)),
                   ),
                   child: CheckboxListTile(
                     value: _riassegnabileMoltepliciVolte,
@@ -901,15 +901,15 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                         _riassegnabileMoltepliciVolte = val ?? false;
                       });
                     },
-                    activeColor: const Color(0xFFFACC15),
-                    checkColor: const Color(0xFF0F172A),
+                    activeColor: const Color(0xFFCEFF32),
+                    checkColor: const Color(0xFF100B20),
                     title: Text(
                       'Riassegnabile più di una volta',
                       style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                     subtitle: Text(
                       'Consente di riassegnare questo bonus/malus più volte alla stessa persona',
-                      style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                      style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                     ),
                   ),
                 ),
@@ -921,7 +921,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _submitForm,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _isBonus ? const Color(0xFFFACC15) : const Color(0xFF9333EA),
+                      backgroundColor: _isBonus ? const Color(0xFFCEFF32) : const Color(0xFF6E10F7),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -935,7 +935,7 @@ class _AddBonusMalusViewState extends State<AddBonusMalusView> {
                             style: GoogleFonts.poppins(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
-                              color: _isBonus ? const Color(0xFF0F172A) : Colors.white,
+                              color: _isBonus ? const Color(0xFF100B20) : Colors.white,
                             ),
                           ),
                   ),

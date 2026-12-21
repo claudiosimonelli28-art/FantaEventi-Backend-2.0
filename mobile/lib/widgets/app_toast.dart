@@ -92,19 +92,19 @@ class AppToast {
 
     switch (type) {
       case AppToastType.success:
-        accentColor = const Color(0xFF10B981);
+        accentColor = const Color(0xFF35E08A);
         icon = Icons.check_circle_rounded;
         break;
       case AppToastType.error:
-        accentColor = const Color(0xFFEF4444);
+        accentColor = const Color(0xFFFF5C6C);
         icon = Icons.error_rounded;
         break;
       case AppToastType.warning:
-        accentColor = const Color(0xFFFACC15);
+        accentColor = const Color(0xFFCEFF32);
         icon = Icons.warning_amber_rounded;
         break;
       case AppToastType.info:
-        accentColor = const Color(0xFF8B5CF6);
+        accentColor = const Color(0xFF8C5CFF);
         icon = Icons.info_rounded;
         break;
     }
@@ -112,7 +112,7 @@ class AppToast {
     final Widget toastCard = Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: const Color(0xFF1B1433),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: accentColor.withValues(alpha: 0.6), width: 1.5),
         boxShadow: [
@@ -159,7 +159,7 @@ class AppToast {
                     message.trim(),
                     style: GoogleFonts.inter(
                       fontSize: 12,
-                      color: const Color(0xFFCBD5E1),
+                      color: const Color(0xFFD8D2EE),
                       height: 1.3,
                     ),
                   ),

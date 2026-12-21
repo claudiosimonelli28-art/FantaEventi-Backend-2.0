@@ -79,7 +79,7 @@ class _VoteViewState extends State<VoteView> {
     final int punti = bm?.punti ?? 0;
     final bool isBonus = punti >= 0;
     final String puntiText = isBonus ? '+$punti PT (Bonus)' : '$punti PT (Malus)';
-    final Color puntiColor = isBonus ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+    final Color puntiColor = isBonus ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C);
     final String categoria = (bm?.categoria != null && bm!.categoria.isNotEmpty)
         ? bm.categoria
         : (isBonus ? 'Bonus' : 'Malus');
@@ -89,9 +89,9 @@ class _VoteViewState extends State<VoteView> {
         : _votazione.descrizione;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFF100B20),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: const Color(0xFF1B1433),
         title: Text(
           'Votazione Democratica',
           style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white),
@@ -99,7 +99,7 @@ class _VoteViewState extends State<VoteView> {
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
           IconButton(
-            icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFFACC15), size: 24),
+            icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFCEFF32), size: 24),
             tooltip: 'Guida Votazioni Live',
             onPressed: () => ContextInfoModal.mostra(context, tipo: ContextInfoType.votazioniLive),
           ),
@@ -117,14 +117,14 @@ class _VoteViewState extends State<VoteView> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      const Color(0xFF9333EA).withValues(alpha: 0.3),
-                      const Color(0xFF1E293B),
+                      const Color(0xFF6E10F7).withValues(alpha: 0.3),
+                      const Color(0xFF1B1433),
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFF9333EA)),
+                  border: Border.all(color: const Color(0xFF6E10F7)),
                 ),
                 child: Column(
                   children: [
@@ -136,14 +136,14 @@ class _VoteViewState extends State<VoteView> {
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF94A3B8),
+                            color: const Color(0xFFAAA1C7),
                           ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                             color: _votazione.stato == 'in_corso'
-                                ? const Color(0xFFFACC15)
+                                ? const Color(0xFFCEFF32)
                                 : (_votazione.stato == 'approvato' ? Colors.green : Colors.red),
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -152,7 +152,7 @@ class _VoteViewState extends State<VoteView> {
                             style: GoogleFonts.poppins(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF100B20),
                             ),
                           ),
                         ),
@@ -167,7 +167,7 @@ class _VoteViewState extends State<VoteView> {
                             children: [
                               Text(
                                 'Quorum Concorde Richiesto',
-                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                               ),
                               const SizedBox(height: 2),
                               Text(
@@ -181,14 +181,14 @@ class _VoteViewState extends State<VoteView> {
                               const SizedBox(height: 3),
                               Text(
                                 'Servono almeno ${_votazione.quorum} voti concordi (${_votazione.quorum} SÌ o ${_votazione.quorum} NO)',
-                                style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFFACC15), fontWeight: FontWeight.w600),
+                                style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFCEFF32), fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
                         ),
                         Icon(
                           _votazione.quorumRaggiunto ? Icons.check_circle : Icons.hourglass_top,
-                          color: _votazione.quorumRaggiunto ? Colors.greenAccent : const Color(0xFFFACC15),
+                          color: _votazione.quorumRaggiunto ? Colors.greenAccent : const Color(0xFFCEFF32),
                           size: 36,
                         ),
                       ],
@@ -199,9 +199,9 @@ class _VoteViewState extends State<VoteView> {
                       child: LinearProgressIndicator(
                         value: quorumPercent,
                         minHeight: 8,
-                        backgroundColor: const Color(0xFF334155),
+                        backgroundColor: const Color(0xFF493B73),
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          _votazione.quorumRaggiunto ? Colors.greenAccent : const Color(0xFFFACC15),
+                          _votazione.quorumRaggiunto ? Colors.greenAccent : const Color(0xFFCEFF32),
                         ),
                       ),
                     ),
@@ -251,14 +251,14 @@ class _VoteViewState extends State<VoteView> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF1B1433),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF64748B), width: 1.2),
+                      border: Border.all(color: const Color(0xFF8177A8), width: 1.2),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.category_rounded, size: 15, color: Color(0xFF94A3B8)),
+                        const Icon(Icons.category_rounded, size: 15, color: Color(0xFFAAA1C7)),
                         const SizedBox(width: 6),
                         Text(
                           categoria,
@@ -272,24 +272,24 @@ class _VoteViewState extends State<VoteView> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: riassegnabile ? const Color(0xFF9333EA).withValues(alpha: 0.2) : const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                      color: riassegnabile ? const Color(0xFF6E10F7).withValues(alpha: 0.2) : const Color(0xFFFFB547).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: riassegnabile ? const Color(0xFF9333EA).withValues(alpha: 0.6) : const Color(0xFFF59E0B).withValues(alpha: 0.5),
+                        color: riassegnabile ? const Color(0xFF6E10F7).withValues(alpha: 0.6) : const Color(0xFFFFB547).withValues(alpha: 0.5),
                         width: 1.2,
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(riassegnabile ? Icons.replay_rounded : Icons.looks_one_rounded, size: 16, color: riassegnabile ? const Color(0xFFD8B4FE) : const Color(0xFFFACC15)),
+                        Icon(riassegnabile ? Icons.replay_rounded : Icons.looks_one_rounded, size: 16, color: riassegnabile ? const Color(0xFFD7C6FF) : const Color(0xFFCEFF32)),
                         const SizedBox(width: 6),
                         Text(
                           riassegnabile ? 'Riassegnabile più volte: SÌ' : 'Riassegnabile: Solo una volta',
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: riassegnabile ? const Color(0xFFD8B4FE) : const Color(0xFFFACC15),
+                            color: riassegnabile ? const Color(0xFFD7C6FF) : const Color(0xFFCEFF32),
                           ),
                         ),
                       ],
@@ -305,20 +305,20 @@ class _VoteViewState extends State<VoteView> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: const Color(0xFF1B1433),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: const Color(0xFF493B73)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.description_outlined, size: 16, color: Color(0xFFFACC15)),
+                          const Icon(Icons.description_outlined, size: 16, color: Color(0xFFCEFF32)),
                           const SizedBox(width: 6),
                           Text(
                             'Descrizione Completa della Regola:',
-                            style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFFFACC15)),
+                            style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFFCEFF32)),
                           ),
                         ],
                       ),
@@ -327,7 +327,7 @@ class _VoteViewState extends State<VoteView> {
                         desc,
                         style: GoogleFonts.inter(
                           fontSize: 14,
-                          color: const Color(0xFFE2E8F0),
+                          color: const Color(0xFFE9E5F8),
                           height: 1.5,
                         ),
                       ),
@@ -340,9 +340,9 @@ class _VoteViewState extends State<VoteView> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E293B),
+                  color: const Color(0xFF1B1433),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: const Color(0xFF493B73)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -393,15 +393,15 @@ class _VoteViewState extends State<VoteView> {
               // Bottoni di voto
               if (_votazione.stato == 'in_corso') ...[
                 if (_viewModel.isSubmitting)
-                  const Center(child: CircularProgressIndicator(color: Color(0xFFFACC15)))
+                  const Center(child: CircularProgressIndicator(color: Color(0xFFCEFF32)))
                 else if (!isPartecipante)
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF1B1433),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF475569)),
+                      border: Border.all(color: const Color(0xFF5D4E89)),
                     ),
                     child: Text(
                       '🔒 Non partecipi a questo evento, pertanto non puoi votare su questa proposta.',
@@ -409,7 +409,7 @@ class _VoteViewState extends State<VoteView> {
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFFCBD5E1),
+                        color: const Color(0xFFD8D2EE),
                       ),
                     ),
                   )
@@ -418,14 +418,14 @@ class _VoteViewState extends State<VoteView> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                      color: const Color(0xFF35E08A).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF10B981)),
+                      border: Border.all(color: const Color(0xFF35E08A)),
                     ),
                     child: Text(
                       '🟢 Voto PRO registrato (Proposto da te)',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.bold, color: const Color(0xFF10B981)),
+                      style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.bold, color: const Color(0xFF35E08A)),
                     ),
                   )
                 else if (haGiaVotato)
@@ -433,9 +433,9 @@ class _VoteViewState extends State<VoteView> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: votoUtente == 'pro' ? const Color(0xFF10B981).withValues(alpha: 0.15) : const Color(0xFFEF4444).withValues(alpha: 0.15),
+                      color: votoUtente == 'pro' ? const Color(0xFF35E08A).withValues(alpha: 0.15) : const Color(0xFFFF5C6C).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: votoUtente == 'pro' ? const Color(0xFF10B981) : const Color(0xFFEF4444)),
+                      border: Border.all(color: votoUtente == 'pro' ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C)),
                     ),
                     child: Text(
                       votoUtente == 'pro' ? '🟢 Voto inviato: PRO' : '🔴 Voto inviato: CONTRO',
@@ -443,7 +443,7 @@ class _VoteViewState extends State<VoteView> {
                       style: GoogleFonts.poppins(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: votoUtente == 'pro' ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                        color: votoUtente == 'pro' ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                       ),
                     ),
                   )
@@ -456,13 +456,13 @@ class _VoteViewState extends State<VoteView> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.gavel_rounded, size: 14, color: Color(0xFFFACC15)),
+                              const Icon(Icons.gavel_rounded, size: 14, color: Color(0xFFCEFF32)),
                               const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
                                   'In caso di parità, il voto dell\'organizzatore (${_votazione.nomeOrganizzatore}) 👑 sarà determinante',
                                   textAlign: TextAlign.center,
-                                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFFACC15).withValues(alpha: 0.95), fontWeight: FontWeight.w500),
+                                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFCEFF32).withValues(alpha: 0.95), fontWeight: FontWeight.w500),
                                 ),
                               ),
                             ],
@@ -472,18 +472,18 @@ class _VoteViewState extends State<VoteView> {
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
+                          color: const Color(0xFF100B20),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFF334155)),
+                          border: Border.all(color: const Color(0xFF493B73)),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.info_outline, size: 16, color: Color(0xFFFACC15)),
+                            const Icon(Icons.info_outline, size: 16, color: Color(0xFFCEFF32)),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Per convalidare la decisione servono almeno ${_votazione.quorum} voti UGUALI (${_votazione.quorum} SÌ o ${_votazione.quorum} NO) tra i partecipanti.',
-                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFE2E8F0)),
+                                style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFE9E5F8)),
                               ),
                             ),
                           ],
@@ -496,12 +496,12 @@ class _VoteViewState extends State<VoteView> {
                               height: 56,
                               child: ElevatedButton.icon(
                                 onPressed: () => _esprimiVoto(true),
-                                icon: const Icon(Icons.thumb_up, color: Color(0xFF0F172A)),
+                                icon: const Icon(Icons.thumb_up, color: Color(0xFF100B20)),
                                 label: Text(
                                   'VOTA SÌ',
                                   style: GoogleFonts.poppins(
                                     fontWeight: FontWeight.w800,
-                                    color: const Color(0xFF0F172A),
+                                    color: const Color(0xFF100B20),
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
@@ -545,10 +545,10 @@ class _VoteViewState extends State<VoteView> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: const Color(0xFF1B1433),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: _votazione.stato == 'approvato' ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                      color: _votazione.stato == 'approvato' ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                       width: 1.5,
                     ),
                   ),
@@ -562,7 +562,7 @@ class _VoteViewState extends State<VoteView> {
                         style: GoogleFonts.poppins(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: _votazione.stato == 'approvato' ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                          color: _votazione.stato == 'approvato' ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C),
                         ),
                       ),
                       if (_votazione.paritaDecisaDaOrganizzatore || (_votazione.votiFavorevoli == _votazione.votiContrari)) ...[
@@ -570,7 +570,7 @@ class _VoteViewState extends State<VoteView> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0F172A),
+                            color: const Color(0xFF100B20),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -579,7 +579,7 @@ class _VoteViewState extends State<VoteView> {
                             style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: _votazione.stato == 'approvato' ? const Color(0xFF34D399) : const Color(0xFFF87171),
+                              color: _votazione.stato == 'approvato' ? const Color(0xFF6AF0AA) : const Color(0xFFFF8A96),
                             ),
                           ),
                         ),

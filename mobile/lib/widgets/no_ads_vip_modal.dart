@@ -70,10 +70,10 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
         bottom: MediaQuery.of(context).padding.bottom + 22,
       ),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E293B),
+        color: Color(0xFF1B1433),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(
-          top: BorderSide(color: Color(0xFFFACC15), width: 1.5),
+          top: BorderSide(color: Color(0xFFCEFF32), width: 1.5),
         ),
       ),
       child: SingleChildScrollView(
@@ -86,7 +86,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF475569),
+                  color: const Color(0xFF5D4E89),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -99,12 +99,12 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        const Color(0xFFFACC15).withValues(alpha: 0.25),
-                        const Color(0xFF9333EA).withValues(alpha: 0.25),
+                        const Color(0xFFCEFF32).withValues(alpha: 0.25),
+                        const Color(0xFF6E10F7).withValues(alpha: 0.25),
                       ],
                     ),
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFFACC15), width: 1.5),
+                    border: Border.all(color: const Color(0xFFCEFF32), width: 1.5),
                   ),
                   child: const Text('👑', style: TextStyle(fontSize: 26)),
                 ),
@@ -127,7 +127,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                             : 'Gioca senza interruzioni pubblicitarie',
                         style: GoogleFonts.inter(
                           fontSize: 12.5,
-                          color: isVipActive ? const Color(0xFF10B981) : const Color(0xFF94A3B8),
+                          color: isVipActive ? const Color(0xFF35E08A) : const Color(0xFFAAA1C7),
                           fontWeight: isVipActive ? FontWeight.w600 : FontWeight.normal,
                         ),
                       ),
@@ -136,7 +136,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                  icon: const Icon(Icons.close_rounded, color: Color(0xFFAAA1C7)),
                 ),
               ],
             ),
@@ -144,9 +144,9 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFF334155)),
+                border: Border.all(color: const Color(0xFF493B73)),
               ),
               child: Column(
                 children: [
@@ -175,21 +175,21 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                  color: const Color(0xFF35E08A).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF10B981)),
+                  border: Border.all(color: const Color(0xFF35E08A)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.verified_rounded, color: Color(0xFF10B981), size: 22),
+                    const Icon(Icons.verified_rounded, color: Color(0xFF35E08A), size: 22),
                     const SizedBox(width: 10),
                     Text(
                       'SEI GIÀ UTENTE VIP NO-ADS 👑',
                       style: GoogleFonts.poppins(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFF34D399),
+                        color: const Color(0xFF6AF0AA),
                       ),
                     ),
                   ],
@@ -205,8 +205,8 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                           await _subService.buyNoAdsMonthly();
                         },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFACC15),
-                    foregroundColor: const Color(0xFF0F172A),
+                    backgroundColor: const Color(0xFFCEFF32),
+                    foregroundColor: const Color(0xFF100B20),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     elevation: 6,
                   ),
@@ -214,7 +214,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF0F172A)),
+                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF100B20)),
                         )
                       : Text(
                           'ABBONATI ORA — $priceStr / MESE',
@@ -234,13 +234,13 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                     : () async {
                         await _subService.restorePurchases();
                       },
-                icon: const Icon(Icons.restore_rounded, size: 17, color: Color(0xFFCBD5E1)),
+                icon: const Icon(Icons.restore_rounded, size: 17, color: Color(0xFFD8D2EE)),
                 label: Text(
                   'Ripristina acquisti precedenti',
                   style: GoogleFonts.inter(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFFCBD5E1),
+                    color: const Color(0xFFD8D2EE),
                   ),
                 ),
               ),
@@ -251,7 +251,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
               style: GoogleFonts.inter(
                 fontSize: 10.5,
                 height: 1.35,
-                color: const Color(0xFF64748B),
+                color: const Color(0xFF8177A8),
               ),
             ),
             if (isOfficialTester) ...[
@@ -259,13 +259,13 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF100B20),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF9333EA).withValues(alpha: 0.6)),
+                  border: Border.all(color: const Color(0xFF6E10F7).withValues(alpha: 0.6)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.science_rounded, color: Color(0xFFC084FC), size: 20),
+                    const Icon(Icons.science_rounded, color: Color(0xFFB99AFF), size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -276,19 +276,19 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                             style: GoogleFonts.poppins(
                               fontSize: 11.5,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFFC084FC),
+                              color: const Color(0xFFB99AFF),
                             ),
                           ),
                           Text(
                             'Attiva/disattiva VIP di test (+250 FS finché attivo)',
-                            style: GoogleFonts.inter(fontSize: 10.5, color: const Color(0xFF94A3B8)),
+                            style: GoogleFonts.inter(fontSize: 10.5, color: const Color(0xFFAAA1C7)),
                           ),
                         ],
                       ),
                     ),
                     Switch(
                       value: isVipActive,
-                      activeThumbColor: const Color(0xFFFACC15),
+                      activeThumbColor: const Color(0xFFCEFF32),
                       onChanged: _isAdminToggling
                           ? null
                           : (val) async {
@@ -335,7 +335,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                 style: GoogleFonts.poppins(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFFFACC15),
+                  color: const Color(0xFFCEFF32),
                 ),
               ),
               const SizedBox(height: 2),
@@ -344,7 +344,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                 style: GoogleFonts.inter(
                   fontSize: 11.5,
                   height: 1.4,
-                  color: const Color(0xFFCBD5E1),
+                  color: const Color(0xFFD8D2EE),
                 ),
               ),
             ],

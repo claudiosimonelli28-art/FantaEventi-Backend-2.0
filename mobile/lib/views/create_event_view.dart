@@ -346,10 +346,10 @@ class _CreateEventViewState extends State<CreateEventView> {
     return PopScope(
       canPop: !isTutorial,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF100B20),
         appBar: AppBar(
           automaticallyImplyLeading: !isTutorial,
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: const Color(0xFF1B1433),
           title: Text(
             'Nuovo Evento Fanta',
             style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white),
@@ -357,7 +357,7 @@ class _CreateEventViewState extends State<CreateEventView> {
           iconTheme: const IconThemeData(color: Colors.white),
           actions: [
             IconButton(
-              icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFFACC15), size: 24),
+              icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFCEFF32), size: 24),
               tooltip: 'Guida Creazione Evento',
               onPressed: () => ContextInfoModal.mostra(context, tipo: ContextInfoType.creazioneEvento),
             ),
@@ -397,7 +397,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                 const SizedBox(height: 6),
                 Text(
                   'Invita i tuoi amici e partecipanti all\'evento',
-                  style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFF94A3B8)),
+                  style: GoogleFonts.inter(fontSize: 13, color: const Color(0xFFAAA1C7)),
                 ),
                 const SizedBox(height: 20),
 
@@ -416,7 +416,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                   width: double.infinity,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.4), width: 1.5),
+                    border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.4), width: 1.5),
                     image: DecorationImage(
                       image: getEventCoverImageProvider(_selectedCoverUrl),
                       fit: BoxFit.cover,
@@ -441,11 +441,11 @@ class _CreateEventViewState extends State<CreateEventView> {
                       children: [
                         ElevatedButton.icon(
                           onPressed: _scattaFotoCopertina,
-                          icon: const Icon(Icons.camera_alt, size: 16, color: Color(0xFF0F172A)),
+                          icon: const Icon(Icons.camera_alt, size: 16, color: Color(0xFF100B20)),
                           label: const Text('SCATTA'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFFACC15),
-                            foregroundColor: const Color(0xFF0F172A),
+                            backgroundColor: const Color(0xFFCEFF32),
+                            foregroundColor: const Color(0xFF100B20),
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             textStyle: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -457,7 +457,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                           icon: const Icon(Icons.photo_library, size: 16, color: Colors.white),
                           label: const Text('GALLERIA'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF9333EA),
+                            backgroundColor: const Color(0xFF6E10F7),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             textStyle: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold),
@@ -471,7 +471,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                 const SizedBox(height: 10),
                 Text(
                   'Oppure scegli un tema rapido predefinito:',
-                  style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+                  style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                 ),
                 const SizedBox(height: 6),
                 SizedBox(
@@ -488,13 +488,13 @@ class _CreateEventViewState extends State<CreateEventView> {
                         labelStyle: GoogleFonts.poppins(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: isSel ? const Color(0xFF0F172A) : Colors.white70,
+                          color: isSel ? const Color(0xFF100B20) : Colors.white70,
                         ),
                         selected: isSel,
-                        selectedColor: const Color(0xFFFACC15),
-                        backgroundColor: const Color(0xFF1E293B),
+                        selectedColor: const Color(0xFFCEFF32),
+                        backgroundColor: const Color(0xFF1B1433),
                         side: BorderSide(
-                          color: isSel ? const Color(0xFFFACC15) : const Color(0xFF334155),
+                          color: isSel ? const Color(0xFFCEFF32) : const Color(0xFF493B73),
                         ),
                         onSelected: (_) {
                           setState(() {
@@ -513,13 +513,13 @@ class _CreateEventViewState extends State<CreateEventView> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Titolo Evento',
-                    labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                    prefixIcon: const Icon(Icons.title, color: Color(0xFFFACC15)),
+                    labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
+                    prefixIcon: const Icon(Icons.title, color: Color(0xFFCEFF32)),
                     filled: true,
-                    fillColor: const Color(0xFF1E293B),
+                    fillColor: const Color(0xFF1B1433),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFF334155)),
+                      borderSide: const BorderSide(color: Color(0xFF493B73)),
                     ),
                   ),
                   validator: (val) => val == null || val.isEmpty ? 'Inserisci il titolo dell\'evento' : null,
@@ -533,13 +533,13 @@ class _CreateEventViewState extends State<CreateEventView> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Descrizione / Regole goliardiche',
-                    labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                    prefixIcon: const Icon(Icons.description, color: Color(0xFF9333EA)),
+                    labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
+                    prefixIcon: const Icon(Icons.description, color: Color(0xFF6E10F7)),
                     filled: true,
-                    fillColor: const Color(0xFF1E293B),
+                    fillColor: const Color(0xFF1B1433),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFF334155)),
+                      borderSide: const BorderSide(color: Color(0xFF493B73)),
                     ),
                   ),
                   validator: (val) => val == null || val.isEmpty ? 'Inserisci la descrizione' : null,
@@ -552,18 +552,18 @@ class _CreateEventViewState extends State<CreateEventView> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Luogo / Location (a mano o da mappa)',
-                    labelStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                    prefixIcon: const Icon(Icons.place, color: Color(0xFFFACC15)),
+                    labelStyle: const TextStyle(color: Color(0xFFAAA1C7)),
+                    prefixIcon: const Icon(Icons.place, color: Color(0xFFCEFF32)),
                     suffixIcon: IconButton(
-                      icon: const Icon(Icons.map_rounded, color: Color(0xFFFACC15)),
+                      icon: const Icon(Icons.map_rounded, color: Color(0xFFCEFF32)),
                       tooltip: 'Scegli sulla Mappa',
                       onPressed: _apriMappaPicker,
                     ),
                     filled: true,
-                    fillColor: const Color(0xFF1E293B),
+                    fillColor: const Color(0xFF1B1433),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFF334155)),
+                      borderSide: const BorderSide(color: Color(0xFF493B73)),
                     ),
                   ),
                   validator: (val) => val == null || val.isEmpty ? 'Inserisci il luogo' : null,
@@ -580,21 +580,21 @@ class _CreateEventViewState extends State<CreateEventView> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFACC15).withValues(alpha: 0.15),
+                          color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.5)),
+                          border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.5)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.explore_rounded, color: Color(0xFFFACC15), size: 16),
+                            const Icon(Icons.explore_rounded, color: Color(0xFFCEFF32), size: 16),
                             const SizedBox(width: 6),
                             Text(
                               'Scegli o cerca sulla Mappa 🗺️',
                               style: GoogleFonts.inter(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFFFACC15),
+                                color: const Color(0xFFCEFF32),
                               ),
                             ),
                           ],
@@ -605,18 +605,18 @@ class _CreateEventViewState extends State<CreateEventView> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF065F46).withValues(alpha: 0.4),
+                          color: const Color(0xFF064532).withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFF10B981)),
+                          border: Border.all(color: const Color(0xFF35E08A)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.gps_fixed_rounded, size: 13, color: Color(0xFF34D399)),
+                            const Icon(Icons.gps_fixed_rounded, size: 13, color: Color(0xFF6AF0AA)),
                             const SizedBox(width: 5),
                             Text(
                               'GPS Collegato',
-                              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF34D399), fontWeight: FontWeight.bold),
+                              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF6AF0AA), fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(width: 6),
                             GestureDetector(
@@ -626,7 +626,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                                   _selectedLng = null;
                                 });
                               },
-                              child: const Icon(Icons.close_rounded, size: 14, color: Color(0xFF34D399)),
+                              child: const Icon(Icons.close_rounded, size: 14, color: Color(0xFF6AF0AA)),
                             ),
                           ],
                         ),
@@ -641,20 +641,20 @@ class _CreateEventViewState extends State<CreateEventView> {
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF1B1433),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: const Color(0xFF493B73)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.play_circle_fill_rounded, color: Color(0xFF10B981)),
+                        const Icon(Icons.play_circle_fill_rounded, color: Color(0xFF35E08A)),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Data & Ora di Inizio',
-                              style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 11),
+                              style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 11),
                             ),
                             Text(
                               '${_selectedStartDate.day}/${_selectedStartDate.month}/${_selectedStartDate.year} alle ${_selectedStartDate.hour.toString().padLeft(2, '0')}:${_selectedStartDate.minute.toString().padLeft(2, '0')}',
@@ -663,7 +663,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                           ],
                         ),
                         const Spacer(),
-                        const Icon(Icons.edit_calendar_rounded, color: Color(0xFF94A3B8), size: 20),
+                        const Icon(Icons.edit_calendar_rounded, color: Color(0xFFAAA1C7), size: 20),
                       ],
                     ),
                   ),
@@ -676,20 +676,20 @@ class _CreateEventViewState extends State<CreateEventView> {
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: const Color(0xFF1B1433),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
+                      border: Border.all(color: const Color(0xFFFF5C6C).withValues(alpha: 0.5)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.stop_circle_rounded, color: Color(0xFFEF4444)),
+                        const Icon(Icons.stop_circle_rounded, color: Color(0xFFFF5C6C)),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Data & Ora di Fine (Rimozione Automatica)',
-                              style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 11),
+                              style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 11),
                             ),
                             Text(
                               '${_selectedEndDate.day}/${_selectedEndDate.month}/${_selectedEndDate.year} alle ${_selectedEndDate.hour.toString().padLeft(2, '0')}:${_selectedEndDate.minute.toString().padLeft(2, '0')}',
@@ -698,7 +698,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                           ],
                         ),
                         const Spacer(),
-                        const Icon(Icons.edit_calendar_rounded, color: Color(0xFF94A3B8), size: 20),
+                        const Icon(Icons.edit_calendar_rounded, color: Color(0xFFAAA1C7), size: 20),
                       ],
                     ),
                   ),
@@ -725,7 +725,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                 const SizedBox(height: 6),
                 Text(
                   'Punti decurtati a chi inoltra una denuncia malus infondata o falsa (clicca per scegliere):',
-                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -745,10 +745,10 @@ class _CreateEventViewState extends State<CreateEventView> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
-                              color: isSel ? const Color(0xFFEF4444) : const Color(0xFF1E293B),
+                              color: isSel ? const Color(0xFFFF5C6C) : const Color(0xFF1B1433),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: isSel ? const Color(0xFFEF4444) : const Color(0xFF334155),
+                                color: isSel ? const Color(0xFFFF5C6C) : const Color(0xFF493B73),
                                 width: isSel ? 2 : 1,
                               ),
                             ),
@@ -773,7 +773,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                 // SEZIONE INVITO PARTECIPANTI CON BARRA DI RICERCA
                 Row(
                   children: [
-                    const Icon(Icons.group_add, color: Color(0xFFFACC15), size: 22),
+                    const Icon(Icons.group_add, color: Color(0xFFCEFF32), size: 22),
                     const SizedBox(width: 8),
                     Text(
                       'Invita Amici',
@@ -788,7 +788,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                 const SizedBox(height: 6),
                 Text(
                   'Cerca tra i tuoi amici per Nickname ed aggiungili con un tap:',
-                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFF94A3B8)),
+                  style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFAAA1C7)),
                 ),
                 const SizedBox(height: 12),
 
@@ -799,13 +799,13 @@ class _CreateEventViewState extends State<CreateEventView> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: 'Cerca per Nickname (es. Marco, Giulia, Bomber99...)',
-                    hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
-                    prefixIcon: const Icon(Icons.search, color: Color(0xFFFACC15)),
+                    hintStyle: const TextStyle(color: Color(0xFF8177A8), fontSize: 13),
+                    prefixIcon: const Icon(Icons.search, color: Color(0xFFCEFF32)),
                     filled: true,
-                    fillColor: const Color(0xFF1E293B),
+                    fillColor: const Color(0xFF1B1433),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFF334155)),
+                      borderSide: const BorderSide(color: Color(0xFF493B73)),
                     ),
                   ),
                 ),
@@ -815,7 +815,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                 if (_partecipantiSelezionati.isNotEmpty) ...[
                   Text(
                     'Partecipanti selezionati (${_partecipantiSelezionati.length}):',
-                    style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFFFACC15)),
+                    style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFFCEFF32)),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -825,7 +825,7 @@ class _CreateEventViewState extends State<CreateEventView> {
                       final isCreator = p == _creatorNick;
                       return Chip(
                         avatar: isCreator
-                            ? const Icon(Icons.star_rounded, size: 18, color: Color(0xFFFACC15))
+                            ? const Icon(Icons.star_rounded, size: 18, color: Color(0xFFCEFF32))
                             : null,
                         label: Text(
                           isCreator ? '$p (Organizzatore)' : p,
@@ -836,10 +836,10 @@ class _CreateEventViewState extends State<CreateEventView> {
                           ),
                         ),
                         backgroundColor: isCreator
-                            ? const Color(0xFFFACC15).withValues(alpha: 0.15)
-                            : const Color(0xFF9333EA).withValues(alpha: 0.3),
+                            ? const Color(0xFFCEFF32).withValues(alpha: 0.15)
+                            : const Color(0xFF6E10F7).withValues(alpha: 0.3),
                         side: BorderSide(
-                          color: isCreator ? const Color(0xFFFACC15) : const Color(0xFF9333EA),
+                          color: isCreator ? const Color(0xFFCEFF32) : const Color(0xFF6E10F7),
                         ),
                         deleteIcon: isCreator ? null : const Icon(Icons.close, size: 16, color: Colors.white),
                         onDeleted: isCreator ? null : () => _togglePartecipante(p),
@@ -853,14 +853,14 @@ class _CreateEventViewState extends State<CreateEventView> {
                 Container(
                   constraints: const BoxConstraints(maxHeight: 220),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: const Color(0xFF1B1433),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: const Color(0xFF493B73)),
                   ),
                   child: _isLoadingUtenti
                       ? const Center(child: Padding(
                           padding: EdgeInsets.all(16.0),
-                          child: CircularProgressIndicator(color: Color(0xFFFACC15)),
+                          child: CircularProgressIndicator(color: Color(0xFFCEFF32)),
                         ))
                       : _utentiFiltrati.isEmpty
                           ? Padding(
@@ -869,13 +869,13 @@ class _CreateEventViewState extends State<CreateEventView> {
                                 isTutorial
                                     ? '🎓 Modalità Tutorial: per questo evento di prova puoi procedere direttamente senza amici! Nell\'ultima tappa scoprirai il tuo Codice Amico per aggiungerli.'
                                     : 'Nessun amico trovato. Aggiungi prima i tuoi amici tramite il Codice Amico nel Profilo!',
-                                style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 13),
+                                style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 13),
                               ),
                             )
                           : ListView.separated(
                               shrinkWrap: true,
                               itemCount: _utentiFiltrati.length,
-                              separatorBuilder: (ctx, idx) => const Divider(color: Color(0xFF334155), height: 1),
+                              separatorBuilder: (ctx, idx) => const Divider(color: Color(0xFF493B73), height: 1),
                               itemBuilder: (ctx, idx) {
                                 final user = _utentiFiltrati[idx];
                                 final nick = user.nickname.isNotEmpty ? user.nickname : (user.nome.isNotEmpty ? user.nome : 'Utente');
@@ -885,11 +885,11 @@ class _CreateEventViewState extends State<CreateEventView> {
                                 return ListTile(
                                   onTap: isCreator ? null : () => _togglePartecipante(nick),
                                   leading: CircleAvatar(
-                                    backgroundColor: isSelected ? const Color(0xFFFACC15) : const Color(0xFF334155),
+                                    backgroundColor: isSelected ? const Color(0xFFCEFF32) : const Color(0xFF493B73),
                                     child: Text(
                                       nick.isNotEmpty ? nick[0].toUpperCase() : 'U',
                                       style: TextStyle(
-                                        color: isSelected ? const Color(0xFF0F172A) : Colors.white,
+                                        color: isSelected ? const Color(0xFF100B20) : Colors.white,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -900,13 +900,13 @@ class _CreateEventViewState extends State<CreateEventView> {
                                   ),
                                   subtitle: Text(
                                     isCreator ? 'Organizzatore dell\'evento' : user.email,
-                                    style: GoogleFonts.inter(color: const Color(0xFF94A3B8), fontSize: 12),
+                                    style: GoogleFonts.inter(color: const Color(0xFFAAA1C7), fontSize: 12),
                                   ),
                                   trailing: Icon(
                                     isCreator
                                         ? Icons.star_rounded
                                         : (isSelected ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded),
-                                    color: (isCreator || isSelected) ? const Color(0xFFFACC15) : const Color(0xFF64748B),
+                                    color: (isCreator || isSelected) ? const Color(0xFFCEFF32) : const Color(0xFF8177A8),
                                   ),
                                 );
                               },
@@ -920,19 +920,19 @@ class _CreateEventViewState extends State<CreateEventView> {
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _submitForm,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFACC15),
+                      backgroundColor: const Color(0xFFCEFF32),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     child: _isLoading
-                        ? const CircularProgressIndicator(color: Color(0xFF0F172A))
+                        ? const CircularProgressIndicator(color: Color(0xFF100B20))
                         : Text(
                             isTutorial ? 'CREA EVENTO (TUTORIAL)' : 'CREA EVENTO (+100 XP)',
                             style: GoogleFonts.poppins(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF100B20),
                             ),
                           ),
                   ),

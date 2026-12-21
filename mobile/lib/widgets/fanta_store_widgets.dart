@@ -7,7 +7,28 @@ import 'avatar_helper.dart';
 import 'founder_badge.dart';
 import 'vip_badge.dart';
 
-/// Badge compatto per mostrare un importo di FantaSpicci 🪙
+/// Icona 3D ufficiale della moneta FantaSpicci (monogramma FE dorato)
+class FantaCoinIcon extends StatelessWidget {
+  final double size;
+
+  const FantaCoinIcon({
+    super.key,
+    this.size = 18,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      'assets/fantaspicci/logo_monete.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+    );
+  }
+}
+
+/// Badge compatto per mostrare un importo di FantaSpicci
 class FantaSpicciBadge extends StatelessWidget {
   final int amount;
   final double fontSize;
@@ -29,24 +50,24 @@ class FantaSpicciBadge extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            const Color(0xFFFACC15).withValues(alpha: 0.22),
-            const Color(0xFFD97706).withValues(alpha: 0.18),
+            const Color(0xFFCEFF32).withValues(alpha: 0.20),
+            const Color(0xFFB36B16).withValues(alpha: 0.18),
           ],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.75), width: 1.2),
+        border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.75), width: 1.2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CenteredEmoji('🪙', fontSize: fontSize + 1),
+          FantaCoinIcon(size: fontSize + 5),
           const SizedBox(width: 5),
           Text(
             showLabel ? '$amount FantaSpicci' : '$amount',
             style: GoogleFonts.poppins(
               fontSize: fontSize,
               fontWeight: FontWeight.w800,
-              color: const Color(0xFFFACC15),
+              color: const Color(0xFFCEFF32),
             ),
           ),
         ],
@@ -203,7 +224,7 @@ class DecoratedUserAvatar extends StatelessWidget {
 
     Widget circleCore = CircleAvatar(
       radius: radius,
-      backgroundColor: hasImage ? const Color(0xFF334155) : const Color(0xFF9333EA),
+      backgroundColor: hasImage ? const Color(0xFF493B73) : const Color(0xFF6E10F7),
       backgroundImage: provider,
       child: !hasImage
           ? Text(
@@ -311,10 +332,10 @@ class FantaStoreItemVisualPreview extends StatelessWidget {
               width: size - 14,
               height: size - 14,
               decoration: const BoxDecoration(
-                color: Color(0xFF1E293B),
+                color: Color(0xFF1B1433),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.person_rounded, color: Color(0xFF64748B), size: 22),
+              child: const Icon(Icons.person_rounded, color: Color(0xFF8177A8), size: 22),
             ),
           ),
         ),
@@ -370,13 +391,13 @@ class FantaFramePainter extends CustomPainter {
         final segPaint = Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = strokeWidth
-          ..color = i.isEven ? const Color(0xFFFACC15) : const Color(0xFF0F172A);
+          ..color = i.isEven ? const Color(0xFFCEFF32) : const Color(0xFF100B20);
         canvas.drawArc(rect, i * step, step, false, segPaint);
       }
       final thinBorder = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.8
-        ..color = const Color(0xFFFACC15);
+        ..color = const Color(0xFFCEFF32);
       canvas.drawCircle(center, radius + strokeWidth * 0.45, thinBorder);
       return;
     }
@@ -385,11 +406,11 @@ class FantaFramePainter extends CustomPainter {
       final outer = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth * 0.48
-        ..color = const Color(0xFFE2E8F0);
+        ..color = const Color(0xFFE9E5F8);
       final inner = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth * 0.42
-        ..color = const Color(0xFF94A3B8);
+        ..color = const Color(0xFFAAA1C7);
       canvas.drawCircle(center, radius + strokeWidth * 0.22, outer);
       canvas.drawCircle(center, radius - strokeWidth * 0.28, inner);
       return;
@@ -401,13 +422,13 @@ class FantaFramePainter extends CustomPainter {
         ..strokeWidth = strokeWidth
         ..shader = const SweepGradient(
           colors: [
-            Color(0xFFEC4899),
-            Color(0xFFF59E0B),
-            Color(0xFFFACC15),
-            Color(0xFF10B981),
+            Color(0xFFFF4FB3),
+            Color(0xFFFFB547),
+            Color(0xFFCEFF32),
+            Color(0xFF35E08A),
             Color(0xFF06B6D4),
-            Color(0xFF8B5CF6),
-            Color(0xFFEC4899),
+            Color(0xFF8C5CFF),
+            Color(0xFFFF4FB3),
           ],
         ).createShader(rect);
       canvas.drawCircle(center, radius, rainbowPaint);
@@ -416,9 +437,9 @@ class FantaFramePainter extends CustomPainter {
 
     // Gradiente principale per tutte le altre cornici
     final List<Color> gradColors = (frameId == 'cor_fiamma')
-        ? const [Color(0xFFEF4444), Color(0xFFF97316), Color(0xFFFACC15), Color(0xFFEF4444)]
+        ? const [Color(0xFFFF5C6C), Color(0xFFFF8A3D), Color(0xFFCEFF32), Color(0xFFFF5C6C)]
         : (frameId == 'cor_vip_gold' || frameId == 'cor_oro_puro')
-            ? const [Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFFEF08A), Color(0xFFD97706), Color(0xFFFDE047)]
+            ? const [Color(0xFFE5FF8A), Color(0xFFFFB547), Color(0xFFE5FF8A), Color(0xFFB36B16), Color(0xFFE5FF8A)]
             : [primary, secondary, primary];
 
     final ringPaint = Paint()
@@ -434,12 +455,12 @@ class FantaFramePainter extends CustomPainter {
         frameId == 'cor_vip_gold') {
       final gemColor = frameId == 'cor_leggenda'
           ? const Color(0xFF67E8F9)
-          : (frameId == 'cor_vip_gold' ? const Color(0xFFFEF08A) : secondary);
+          : (frameId == 'cor_vip_gold' ? const Color(0xFFE5FF8A) : secondary);
       final gemPaint = Paint()..color = gemColor;
       final gemStroke = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0
-        ..color = const Color(0xFF0F172A);
+        ..color = const Color(0xFF100B20);
       final double dotR = (strokeWidth * 0.62).clamp(1.6, 4.0);
       for (int i = 0; i < 4; i++) {
         final angle = (i * math.pi / 2) - (math.pi / 4);
@@ -482,7 +503,7 @@ class FantaAccessoryPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = (w * 0.032).clamp(1.0, 2.2)
       ..strokeJoin = StrokeJoin.round
-      ..color = const Color(0xFF0F172A);
+      ..color = const Color(0xFF100B20);
 
     final fillPrimary = Paint()
       ..style = PaintingStyle.fill
@@ -537,12 +558,12 @@ class FantaAccessoryPainter extends CustomPainter {
       final glow = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = (w * 0.09).clamp(2.5, 7.0)
-        ..color = const Color(0xFFFACC15).withValues(alpha: 0.38)
+        ..color = const Color(0xFFCEFF32).withValues(alpha: 0.38)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
       final ring = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = (w * 0.055).clamp(1.8, 4.5)
-        ..color = const Color(0xFFFDE047);
+        ..color = const Color(0xFFE5FF8A);
       canvas.drawOval(haloRect, glow);
       canvas.drawOval(haloRect, outline..strokeWidth = (w * 0.075).clamp(2.4, 5.8));
       canvas.drawOval(haloRect, ring);
@@ -783,7 +804,7 @@ class FantaAccessoryPainter extends CustomPainter {
       Rect.fromCenter(center: Offset(cx, h * 0.46), width: w * 0.22, height: h * 0.17),
       const Radius.circular(3),
     );
-    canvas.drawRRect(screenRect, Paint()..color = const Color(0xFF0F172A));
+    canvas.drawRRect(screenRect, Paint()..color = const Color(0xFF100B20));
   }
 
   @override

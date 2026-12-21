@@ -230,9 +230,9 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.88,
       decoration: const BoxDecoration(
-        color: Color(0xFF0F172A),
+        color: Color(0xFF100B20),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border(top: BorderSide(color: Color(0xFFFACC15), width: 1.6)),
+        border: Border(top: BorderSide(color: Color(0xFFCEFF32), width: 1.6)),
       ),
       child: Column(
         children: [
@@ -241,7 +241,7 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
             width: 44,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFF475569),
+              color: const Color(0xFF5D4E89),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -251,7 +251,7 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
             padding: const EdgeInsets.fromLTRB(18, 10, 12, 6),
             child: Row(
               children: [
-                const CenteredEmoji('🪙', fontSize: 22),
+                const FantaCoinIcon(size: 26),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -268,7 +268,7 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8)),
+                  icon: const Icon(Icons.close_rounded, color: Color(0xFFAAA1C7)),
                 ),
               ],
             ),
@@ -289,10 +289,10 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: dailyClaimed
-                          ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
+                          ? [const Color(0xFF1B1433), const Color(0xFF100B20)]
                           : [
-                              const Color(0xFFF59E0B).withValues(alpha: 0.25),
-                              const Color(0xFF9333EA).withValues(alpha: 0.28),
+                              const Color(0xFFFFB547).withValues(alpha: 0.25),
+                              const Color(0xFF6E10F7).withValues(alpha: 0.28),
                             ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -300,8 +300,8 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: dailyClaimed
-                          ? const Color(0xFF334155)
-                          : const Color(0xFFFACC15),
+                          ? const Color(0xFF493B73)
+                          : const Color(0xFFCEFF32),
                       width: dailyClaimed ? 1.1 : 1.6,
                     ),
                   ),
@@ -311,17 +311,26 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            width: 46,
+                            height: 46,
+                            padding: const EdgeInsets.all(6),
+                            alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF100B20),
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: dailyClaimed
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFFFACC15),
+                                    ? const Color(0xFF35E08A)
+                                    : const Color(0xFFCEFF32),
                               ),
                             ),
-                            child: CenteredEmoji(dailyClaimed ? '✅' : '🎁', fontSize: 21),
+                            child: dailyClaimed
+                                ? const CenteredEmoji('✅', fontSize: 20)
+                                : Image.asset(
+                                    'assets/fantaspicci/pack_1_monete.png',
+                                    fit: BoxFit.contain,
+                                    filterQuality: FilterQuality.high,
+                                  ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -334,8 +343,8 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w800,
                                     color: dailyClaimed
-                                        ? const Color(0xFF34D399)
-                                        : const Color(0xFFFACC15),
+                                        ? const Color(0xFF6AF0AA)
+                                        : const Color(0xFFCEFF32),
                                     letterSpacing: 0.4,
                                   ),
                                 ),
@@ -345,7 +354,7 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                                       : 'Ogni giorno a mezzanotte 20 FantaSpicci in regalo per te!',
                                   style: GoogleFonts.inter(
                                     fontSize: 11.5,
-                                    color: const Color(0xFFCBD5E1),
+                                    color: const Color(0xFFD8D2EE),
                                     height: 1.3,
                                   ),
                                 ),
@@ -365,7 +374,7 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                                 height: 17,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2.2,
-                                  color: Color(0xFF0F172A),
+                                  color: Color(0xFF100B20),
                                 ),
                               )
                             : Icon(
@@ -382,10 +391,10 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFACC15),
-                          foregroundColor: const Color(0xFF0F172A),
-                          disabledBackgroundColor: const Color(0xFF334155),
-                          disabledForegroundColor: const Color(0xFF94A3B8),
+                          backgroundColor: const Color(0xFFCEFF32),
+                          foregroundColor: const Color(0xFF100B20),
+                          disabledBackgroundColor: const Color(0xFF493B73),
+                          disabledForegroundColor: const Color(0xFFAAA1C7),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(13),
@@ -402,9 +411,9 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E293B),
+                    color: const Color(0xFF1B1433),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: const Color(0xFF493B73)),
                   ),
                   child: Row(
                     children: [
@@ -428,7 +437,7 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                                   : 'Guardati oggi: ${u.rewardedAdsToday}/5',
                               style: GoogleFonts.inter(
                                 fontSize: 11,
-                                color: const Color(0xFF94A3B8),
+                                color: const Color(0xFFAAA1C7),
                               ),
                             ),
                           ],
@@ -439,9 +448,9 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                             ? null
                             : _guardaSpotPerFantaSpicci,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF9333EA),
+                          backgroundColor: const Color(0xFF6E10F7),
                           foregroundColor: Colors.white,
-                          disabledBackgroundColor: const Color(0xFF334155),
+                          disabledBackgroundColor: const Color(0xFF493B73),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -478,7 +487,7 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFFFACC15),
+                        color: const Color(0xFFCEFF32),
                         letterSpacing: 0.6,
                       ),
                     ),
@@ -487,16 +496,16 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF9333EA).withValues(alpha: 0.25),
+                          color: const Color(0xFF6E10F7).withValues(alpha: 0.25),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFC084FC)),
+                          border: Border.all(color: const Color(0xFFB99AFF)),
                         ),
                         child: Text(
                           '🧪 MODALITÀ TESTER ATTIVA',
                           style: GoogleFonts.poppins(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
-                            color: const Color(0xFFE9D5FF),
+                            color: const Color(0xFFD7C6FF),
                           ),
                         ),
                       ),
@@ -512,7 +521,7 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
                     fontSize: 10.5,
-                    color: const Color(0xFF64748B),
+                    color: const Color(0xFF8177A8),
                     height: 1.35,
                   ),
                 ),
@@ -533,8 +542,8 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
     final String priceLabel = _subService.displayPriceForPack(pack);
 
     final Color accent = isLegendary
-        ? const Color(0xFFF43F5E)
-        : (isPopular ? const Color(0xFFFACC15) : const Color(0xFF38BDF8));
+        ? const Color(0xFFFF4FB3)
+        : (isPopular ? const Color(0xFFCEFF32) : const Color(0xFF55C7FF));
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -542,10 +551,10 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: isLegendary
-              ? [const Color(0xFF3B0764), const Color(0xFF1E293B)]
+              ? [const Color(0xFF3A087F), const Color(0xFF1B1433)]
               : (isPopular
-                  ? [const Color(0xFF1E293B), const Color(0xFF2E1065)]
-                  : [const Color(0xFF1E293B), const Color(0xFF172033)]),
+                  ? [const Color(0xFF1B1433), const Color(0xFF211044)]
+                  : [const Color(0xFF1B1433), const Color(0xFF100B20)]),
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -553,22 +562,27 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
         border: Border.all(
           color: (isPopular || isLegendary)
               ? accent.withValues(alpha: 0.85)
-              : const Color(0xFF334155),
+              : const Color(0xFF493B73),
           width: (isPopular || isLegendary) ? 1.5 : 1.1,
         ),
       ),
       child: Row(
         children: [
           Container(
-            width: 50,
-            height: 50,
+            width: 58,
+            height: 58,
+            padding: const EdgeInsets.all(5),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
+              color: const Color(0xFF100B20),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: accent.withValues(alpha: 0.5)),
             ),
-            child: CenteredEmoji(pack.emoji, fontSize: 25),
+            child: Image.asset(
+              pack.assetPath,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -609,8 +623,8 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                 ? null
                 : () => _acquistaPacchetto(pack),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFACC15),
-              foregroundColor: const Color(0xFF0F172A),
+              backgroundColor: const Color(0xFFCEFF32),
+              foregroundColor: const Color(0xFF100B20),
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
               minimumSize: const Size(88, 42),
               shape: RoundedRectangleBorder(
@@ -623,7 +637,7 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2,
-                      color: Color(0xFF0F172A),
+                      color: Color(0xFF100B20),
                     ),
                   )
                 : Text(

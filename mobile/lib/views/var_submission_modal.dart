@@ -95,7 +95,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
         final eligibleWitnesses = _viewModel.eligibleWitnesses;
         final eligibleJudges = _viewModel.eligibleJudges;
 
-        final colorAccent = isBonus ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+        final colorAccent = isBonus ? const Color(0xFF35E08A) : const Color(0xFFFF5C6C);
 
         return Container(
       padding: EdgeInsets.only(
@@ -105,7 +105,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
         bottom: MediaQuery.of(context).viewInsets.bottom + 20,
       ),
       decoration: const BoxDecoration(
-        color: Color(0xFF1E293B),
+        color: Color(0xFF1B1433),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
@@ -121,7 +121,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+                      colors: [Color(0xFF8B6CFF), Color(0xFF8C5CFF)],
                     ),
                     shape: BoxShape.circle,
                   ),
@@ -144,13 +144,13 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                       ),
                       Text(
                         'Fanta Eventi Assistant Referee • ${widget.evento.titolo}',
-                        style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFF94A3B8)),
+                        style: GoogleFonts.inter(fontSize: 11.5, color: const Color(0xFFAAA1C7)),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFFACC15), size: 22),
+                  icon: const Icon(Icons.info_outline_rounded, color: Color(0xFFCEFF32), size: 22),
                   tooltip: 'Guida Richiesta F.E.A.R.',
                   onPressed: () => ContextInfoModal.mostra(context, tipo: ContextInfoType.varSubmission),
                 ),
@@ -166,7 +166,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF100B20),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: colorAccent.withValues(alpha: 0.4)),
               ),
@@ -215,21 +215,21 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                 style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFFEF4444),
+                  color: const Color(0xFFFF5C6C),
                 ),
               ),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF100B20),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: const Color(0xFF493B73)),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _viewModel.selectedCulprit,
-                    dropdownColor: const Color(0xFF0F172A),
+                    dropdownColor: const Color(0xFF100B20),
                     isExpanded: true,
                     hint: const Text('Seleziona il giocatore', style: TextStyle(color: Colors.white54)),
                     items: widget.evento.partecipanti
@@ -251,9 +251,9 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF7F1D1D).withValues(alpha: 0.4),
+                  color: const Color(0xFF601525).withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFEF4444), width: 1.2),
+                  border: Border.all(color: const Color(0xFFFF5C6C), width: 1.2),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +265,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                         'ATTENZIONE: Se il Giudice rigetterà questa denuncia poiché infondata o falsa, riceverai una sanzione di ${widget.evento.penalitaFalsaTestimonianza} PT per Simulazione / Falsa Testimonianza!',
                         style: GoogleFonts.inter(
                           fontSize: 11,
-                          color: const Color(0xFFFECACA),
+                          color: const Color(0xFFFFD6DA),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -283,7 +283,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                 style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFFFACC15),
+                  color: const Color(0xFFCEFF32),
                 ),
               ),
               const SizedBox(height: 6),
@@ -291,9 +291,9 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: const Color(0xFF100B20),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFFACC15).withValues(alpha: 0.4)),
+                    border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.4)),
                   ),
                   child: Row(
                     children: [
@@ -318,14 +318,14 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: const Color(0xFF100B20),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF334155)),
+                    border: Border.all(color: const Color(0xFF493B73)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: effectiveJudge.isNotEmpty ? effectiveJudge : null,
-                      dropdownColor: const Color(0xFF0F172A),
+                      dropdownColor: const Color(0xFF100B20),
                       isExpanded: true,
                       hint: const Text('Seleziona un Giudice neutrale', style: TextStyle(color: Colors.white54)),
                       items: eligibleJudges
@@ -345,9 +345,9 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF100B20),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: const Color(0xFF493B73)),
                 ),
                 child: Row(
                   children: [
@@ -383,16 +383,16 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                 hintText: isBonus
                     ? 'Es. Ho ballato sul tavolo per 2 minuti durante la canzone!'
                     : 'Es. Marco ha rovesciato il bicchiere di birra sul divano!',
-                hintStyle: GoogleFonts.inter(color: const Color(0xFF64748B), fontSize: 12),
+                hintStyle: GoogleFonts.inter(color: const Color(0xFF8177A8), fontSize: 12),
                 filled: true,
-                fillColor: const Color(0xFF0F172A),
+                fillColor: const Color(0xFF100B20),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF334155)),
+                  borderSide: const BorderSide(color: Color(0xFF493B73)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF6366F1), width: 1.5),
+                  borderSide: const BorderSide(color: Color(0xFF8B6CFF), width: 1.5),
                 ),
               ),
             ),
@@ -417,7 +417,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                     width: double.infinity,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF6366F1), width: 1.5),
+                      border: Border.all(color: const Color(0xFF8B6CFF), width: 1.5),
                       image: DecorationImage(
                         image: MemoryImage(
                           base64Decode(_viewModel.fotoBase64!.split(',').last),
@@ -443,13 +443,13 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => _pickImage(ImageSource.camera),
-                      icon: const Icon(Icons.camera_alt_rounded, size: 18, color: Color(0xFF38BDF8)),
+                      icon: const Icon(Icons.camera_alt_rounded, size: 18, color: Color(0xFF55C7FF)),
                       label: Text(
                         'SCATTA FOTO',
                         style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFF38BDF8)),
+                        side: const BorderSide(color: Color(0xFF55C7FF)),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -459,13 +459,13 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => _pickImage(ImageSource.gallery),
-                      icon: const Icon(Icons.photo_library_rounded, size: 18, color: Color(0xFFFACC15)),
+                      icon: const Icon(Icons.photo_library_rounded, size: 18, color: Color(0xFFCEFF32)),
                       label: Text(
                         'GALLERIA',
                         style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFFFACC15)),
+                        side: const BorderSide(color: Color(0xFFCEFF32)),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -488,7 +488,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
             const SizedBox(height: 4),
             Text(
               'I testimoni riceveranno una notifica e potranno votare Confermo ✅ o Nego ❌.',
-              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFF94A3B8)),
+              style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
             ),
             const SizedBox(height: 8),
 
@@ -496,9 +496,9 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF100B20),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  border: Border.all(color: const Color(0xFF493B73)),
                 ),
                 child: Text(
                   'Nessun testimone neutrale disponibile: tutti i partecipanti sono già parte in causa come denunciante, accusato o giudice.',
@@ -514,18 +514,18 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                   return FilterChip(
                     label: Text(w),
                     selected: isSelected,
-                    selectedColor: const Color(0xFF6366F1),
+                    selectedColor: const Color(0xFF8B6CFF),
                     checkmarkColor: Colors.white,
                     labelStyle: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+                      color: isSelected ? Colors.white : const Color(0xFFAAA1C7),
                     ),
-                    backgroundColor: const Color(0xFF0F172A),
+                    backgroundColor: const Color(0xFF100B20),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                       side: BorderSide(
-                        color: isSelected ? const Color(0xFF6366F1) : const Color(0xFF334155),
+                        color: isSelected ? const Color(0xFF8B6CFF) : const Color(0xFF493B73),
                       ),
                     ),
                     onSelected: (_) => _viewModel.toggleWitness(w),
@@ -555,7 +555,7 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
                 ),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
+                backgroundColor: const Color(0xFF8B6CFF),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),

@@ -8,6 +8,7 @@ import 'services/api_service.dart';
 import 'services/push_notification_service.dart';
 import 'services/admob_service.dart';
 import 'services/subscription_service.dart';
+import 'theme/acid_night_colors.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -55,11 +56,6 @@ class FantaEventiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryGold = Color(0xFFFACC15);
-    const secondaryPurple = Color(0xFF9333EA);
-    const darkBackground = Color(0xFF0F172A);
-    const darkSurface = Color(0xFF1E293B);
-
     return MaterialApp(
       navigatorKey: PushNotificationService.navigatorKey,
       title: 'FantaEventi',
@@ -67,34 +63,50 @@ class FantaEventiApp extends StatelessWidget {
       themeMode: ThemeMode.dark,
       darkTheme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: darkBackground,
-        primaryColor: primaryGold,
+        scaffoldBackgroundColor: AcidNightColors.background,
+        primaryColor: AcidNightColors.lime,
+        dividerColor: AcidNightColors.border,
+        hintColor: AcidNightColors.muted,
         colorScheme: const ColorScheme.dark(
-          primary: primaryGold,
-          secondary: secondaryPurple,
-          surface: darkSurface,
-          onPrimary: Color(0xFF0F172A),
-          onSecondary: Colors.white,
-          onSurface: Colors.white,
+          primary: AcidNightColors.lime,
+          secondary: AcidNightColors.purple,
+          surface: AcidNightColors.surface,
+          error: AcidNightColors.red,
+          onPrimary: AcidNightColors.background,
+          onSecondary: AcidNightColors.white,
+          onSurface: AcidNightColors.textPrimary,
+          onError: AcidNightColors.white,
         ),
         textTheme: GoogleFonts.interTextTheme(
           ThemeData.dark().textTheme,
+        ).apply(
+          bodyColor: AcidNightColors.textPrimary,
+          displayColor: AcidNightColors.white,
         ),
         appBarTheme: AppBarTheme(
-          backgroundColor: darkSurface,
+          backgroundColor: AcidNightColors.surface,
           elevation: 0,
           titleTextStyle: GoogleFonts.poppins(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AcidNightColors.white,
           ),
-          iconTheme: const IconThemeData(color: Colors.white),
+          iconTheme: const IconThemeData(color: AcidNightColors.white),
         ),
         cardTheme: CardThemeData(
-          color: darkSurface,
+          color: AcidNightColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
+        ),
+        dialogTheme: DialogThemeData(
+          backgroundColor: AcidNightColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+        ),
+        bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: AcidNightColors.surface,
         ),
         useMaterial3: true,
       ),

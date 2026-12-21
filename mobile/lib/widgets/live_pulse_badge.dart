@@ -9,7 +9,7 @@ class LivePulseBadge extends StatefulWidget {
   const LivePulseBadge({
     super.key,
     this.text = 'LIVE',
-    this.color = const Color(0xFFEF4444),
+    this.color = const Color(0xFFFF5C6C),
     this.fontSize = 11,
   });
 

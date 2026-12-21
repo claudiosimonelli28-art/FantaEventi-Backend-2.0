@@ -48,12 +48,12 @@ class ContextInfoModal extends StatelessWidget {
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
       decoration: const BoxDecoration(
-        color: Color(0xFF0F172A),
+        color: Color(0xFF100B20),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(
-          top: BorderSide(color: Color(0xFF334155), width: 1.5),
-          left: BorderSide(color: Color(0xFF334155), width: 1),
-          right: BorderSide(color: Color(0xFF334155), width: 1),
+          top: BorderSide(color: Color(0xFF493B73), width: 1.5),
+          left: BorderSide(color: Color(0xFF493B73), width: 1),
+          right: BorderSide(color: Color(0xFF493B73), width: 1),
         ),
       ),
       child: Column(
@@ -66,7 +66,7 @@ class ContextInfoModal extends StatelessWidget {
               height: 4.5,
               margin: const EdgeInsets.only(top: 12, bottom: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF475569),
+                color: const Color(0xFF5D4E89),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -140,14 +140,14 @@ class ContextInfoModal extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8), size: 24),
+                  icon: const Icon(Icons.close_rounded, color: Color(0xFFAAA1C7), size: 24),
                   tooltip: 'Chiudi',
                 ),
               ],
             ),
           ),
 
-          const Divider(color: Color(0xFF1E293B), height: 1),
+          const Divider(color: Color(0xFF1B1433), height: 1),
 
           // LISTA SEZIONI INFORMATIVE
           Flexible(
@@ -160,7 +160,7 @@ class ContextInfoModal extends StatelessWidget {
                     config.subtitle,
                     style: GoogleFonts.inter(
                       fontSize: 13,
-                      color: const Color(0xFFCBD5E1),
+                      color: const Color(0xFFD8D2EE),
                       height: 1.45,
                     ),
                   ),
@@ -175,8 +175,8 @@ class ContextInfoModal extends StatelessWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
             decoration: const BoxDecoration(
-              color: Color(0xFF0F172A),
-              border: Border(top: BorderSide(color: Color(0xFF1E293B))),
+              color: Color(0xFF100B20),
+              border: Border(top: BorderSide(color: Color(0xFF1B1433))),
             ),
             child: SafeArea(
               top: false,
@@ -186,7 +186,7 @@ class ContextInfoModal extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF9333EA),
+                    backgroundColor: const Color(0xFF6E10F7),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 0,
@@ -213,9 +213,9 @@ class ContextInfoModal extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: const Color(0xFF1B1433),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF334155).withValues(alpha: 0.6)),
+        border: Border.all(color: const Color(0xFF493B73).withValues(alpha: 0.6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,7 +242,7 @@ class ContextInfoModal extends StatelessWidget {
             section.description,
             style: GoogleFonts.inter(
               fontSize: 12.5,
-              color: const Color(0xFF94A3B8),
+              color: const Color(0xFFAAA1C7),
               height: 1.45,
             ),
           ),
@@ -254,13 +254,13 @@ class ContextInfoModal extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('• ', style: TextStyle(color: Color(0xFFFACC15), fontWeight: FontWeight.bold)),
+                    const Text('• ', style: TextStyle(color: Color(0xFFCEFF32), fontWeight: FontWeight.bold)),
                     Expanded(
                       child: Text(
                         bp,
                         style: GoogleFonts.inter(
                           fontSize: 12,
-                          color: const Color(0xFFCBD5E1),
+                          color: const Color(0xFFD8D2EE),
                           height: 1.4,
                         ),
                       ),
@@ -282,7 +282,7 @@ class ContextInfoModal extends StatelessWidget {
           title: 'Creazione Evento',
           categoryTag: 'Guida Schermata',
           badgeEmoji: '🎉',
-          gradientColors: const [Color(0xFF9333EA), Color(0xFF6366F1)],
+          gradientColors: const [Color(0xFF6E10F7), Color(0xFF8B6CFF)],
           subtitle:
               'Questa schermata ti permette di allestire un nuovo evento FantaEventi. Qui sotto trovi tutti i parametri e come influiscono sulla serata:',
           sections: const [
@@ -339,7 +339,7 @@ class ContextInfoModal extends StatelessWidget {
           title: 'Dettagli Evento',
           categoryTag: 'Guida Schermata',
           badgeEmoji: '📋',
-          gradientColors: const [Color(0xFF6366F1), Color(0xFF0EA5E9)],
+          gradientColors: const [Color(0xFF8B6CFF), Color(0xFF24A9E8)],
           subtitle:
               'Il centro di controllo della serata. Qui monitori punteggi, classifica, stato dei partecipanti e le regole attive:',
           sections: const [
@@ -400,7 +400,7 @@ class ContextInfoModal extends StatelessWidget {
           title: 'Proposta Regola',
           categoryTag: 'Guida Schermata',
           badgeEmoji: '💡',
-          gradientColors: const [Color(0xFFEC4899), Color(0xFF9333EA)],
+          gradientColors: const [Color(0xFFFF4FB3), Color(0xFF6E10F7)],
           subtitle:
               'In questa schermata puoi ideare una nuova regola goliardica per la serata e sottoporla al giudizio del gruppo:',
           sections: const [
@@ -436,7 +436,7 @@ class ContextInfoModal extends StatelessWidget {
           title: 'Profilo Giocatore',
           categoryTag: 'Guida Schermata',
           badgeEmoji: '👤',
-          gradientColors: const [Color(0xFF10B981), Color(0xFF0EA5E9)],
+          gradientColors: const [Color(0xFF35E08A), Color(0xFF24A9E8)],
           subtitle:
               'La tua identità su FantaEventi. Da qui gestisci foto, amicizie, punti esperienza e consulti la tua storia di gioco:',
           sections: const [
@@ -478,7 +478,7 @@ class ContextInfoModal extends StatelessWidget {
           title: 'Richiesta F.E.A.R.',
           categoryTag: 'Fanta Eventi Assistant Referee',
           badgeEmoji: '📺',
-          gradientColors: const [Color(0xFFF59E0B), Color(0xFFEF4444)],
+          gradientColors: const [Color(0xFFFFB547), Color(0xFFFF5C6C)],
           subtitle:
               'Il F.E.A.R. (Fanta Eventi Assistant Referee) è il tribunale goliardico di FantaEventi per convalidare accadimenti contestati durante la festa:',
           sections: const [
@@ -514,7 +514,7 @@ class ContextInfoModal extends StatelessWidget {
           title: 'Votazioni Live',
           categoryTag: 'Guida Schermata',
           badgeEmoji: '🗳️',
-          gradientColors: const [Color(0xFF8B5CF6), Color(0xFF3B82F6)],
+          gradientColors: const [Color(0xFF8C5CFF), Color(0xFF4D8DFF)],
           subtitle:
               'La democrazia diretta della festa. Qui ogni partecipante ha diritto di voto sulle regole proposte:',
           sections: const [
