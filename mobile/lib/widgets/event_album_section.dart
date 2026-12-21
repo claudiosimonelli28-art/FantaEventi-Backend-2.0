@@ -15,6 +15,7 @@ import '../services/api_service.dart';
 import '../services/tutorial_controller.dart';
 import 'app_toast.dart';
 import 'avatar_helper.dart';
+import 'acid_night_icons.dart';
 import 'fanta_store_widgets.dart';
 
 class EventAlbumSection extends StatefulWidget {
@@ -1097,13 +1098,16 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                width: 44,
+                height: 44,
+                padding: const EdgeInsets.all(6),
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: const Color(0xFF100B20),
                   shape: BoxShape.circle,
                   border: Border.all(color: const Color(0xFFCEFF32), width: 1.3),
                 ),
-                child: const CenteredEmoji('📸', fontSize: 20),
+                child: const Acid3dIcon(AcidNightAssets.fotocameraAlbum, size: 29),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1293,13 +1297,16 @@ class _EventAlbumSectionState extends State<EventAlbumSection> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(9),
+                width: 42,
+                height: 42,
+                padding: const EdgeInsets.all(6),
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFCEFF32).withValues(alpha: 0.16),
+                  color: const Color(0xFF100B20),
                   shape: BoxShape.circle,
                   border: Border.all(color: const Color(0xFFCEFF32)),
                 ),
-                child: const CenteredEmoji('🎞️', fontSize: 19),
+                child: const Acid3dIcon(AcidNightAssets.fotocameraAlbum, size: 28),
               ),
               const SizedBox(width: 10),
               Expanded(

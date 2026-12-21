@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../widgets/avatar_helper.dart';
 import '../widgets/fanta_store_widgets.dart';
+import '../widgets/acid_night_icons.dart';
 import '../widgets/vip_badge.dart';
 import '../widgets/live_pulse_badge.dart';
 import '../widgets/animated_points_counter.dart';
@@ -1398,7 +1399,7 @@ class _EventDetailViewState extends State<EventDetailView> {
         children: [
           Row(
             children: [
-              const Text('🎖️', style: TextStyle(fontSize: 18)),
+              const Acid3dIcon(AcidNightAssets.trofeoVittoria, size: 22),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

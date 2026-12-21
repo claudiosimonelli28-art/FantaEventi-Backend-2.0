@@ -4,6 +4,7 @@ import '../models/fanta_store_catalog.dart';
 import '../services/api_service.dart';
 import '../services/subscription_service.dart';
 import 'app_toast.dart';
+import 'acid_night_icons.dart';
 import 'fanta_store_widgets.dart';
 
 class NoAdsVipModal extends StatefulWidget {
@@ -96,7 +97,10 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  width: 54,
+                  height: 54,
+                  padding: const EdgeInsets.all(7),
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
@@ -107,7 +111,7 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                     shape: BoxShape.circle,
                     border: Border.all(color: const Color(0xFFCEFF32), width: 1.5),
                   ),
-                  child: const Text('👑', style: TextStyle(fontSize: 26)),
+                  child: const Acid3dIcon(AcidNightAssets.vipCorona, size: 36),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -155,12 +159,14 @@ class _NoAdsVipModalState extends State<NoAdsVipModal> {
                     '🚫',
                     'Zero Banner e Zero Spot',
                     'Rimuove tutti i banner nel feed e gli annunci a schermo intero dopo la creazione degli eventi.',
+                    customLeading: const Acid3dIcon(AcidNightAssets.malusMinus, size: 23),
                   ),
                   const SizedBox(height: 12),
                   _buildBenefitRow(
                     '👑',
                     'Badge Esclusivo "VIP No-Ads"',
                     'Sblocca la targhetta dorata VIP visibile nella tua bacheca giocatore.',
+                    customLeading: const Acid3dIcon(AcidNightAssets.vipCorona, size: 23),
                   ),
                   const SizedBox(height: 12),
                   _buildBenefitRow(

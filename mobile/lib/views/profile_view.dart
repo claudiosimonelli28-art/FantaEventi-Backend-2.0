@@ -15,6 +15,7 @@ import '../widgets/tutorial_spotlight_overlay.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/context_info_modal.dart';
 import '../widgets/fanta_store_widgets.dart';
+import '../widgets/acid_night_icons.dart';
 import '../widgets/no_ads_vip_modal.dart';
 import '../services/admob_service.dart';
 import 'fanta_spicci_shop_modal.dart';
@@ -1393,9 +1394,20 @@ class _ProfileViewState extends State<ProfileView> {
                                       color: const Color(0xFF35E08A),
                                     ),
                                   ),
-                                  Text(
-                                    'Vittorie 🏆',
-                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          'Vittorie',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Acid3dIcon(AcidNightAssets.trofeoVittoria, size: 15),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -1420,9 +1432,20 @@ class _ProfileViewState extends State<ProfileView> {
                                       color: const Color(0xFFB99AFF),
                                     ),
                                   ),
-                                  Text(
-                                    'Badge 🎖️',
-                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          'Badge',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Acid3dIcon(AcidNightAssets.medagliaBadge, size: 15),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -1433,16 +1456,19 @@ class _ProfileViewState extends State<ProfileView> {
                       const SizedBox(height: 18),
 
                       // BACHECA DEI TITOLI RIEPILOGATIVA
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          '🏅 Bacheca dei Titoli',
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                      Row(
+                        children: [
+                          const Acid3dIcon(AcidNightAssets.campione, size: 20),
+                          const SizedBox(width: 7),
+                          Text(
+                            'Bacheca dei Titoli',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                       const SizedBox(height: 10),
                       Row(
@@ -1514,16 +1540,19 @@ class _ProfileViewState extends State<ProfileView> {
                       // EVENTUALI TROFEI VINTI (Riepilogo compatto fino alle ultime 3 vittorie)
                       if (vittorie.isNotEmpty) ...[
                         const SizedBox(height: 18),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            '🏆 Ultime Vittorie (${vittorie.length})',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                        Row(
+                          children: [
+                            const Acid3dIcon(AcidNightAssets.trofeoVittoria, size: 20),
+                            const SizedBox(width: 7),
+                            Text(
+                              'Ultime Vittorie (${vittorie.length})',
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                         const SizedBox(height: 8),
                         ...vittorie.reversed.take(3).map((v) {
@@ -1540,7 +1569,7 @@ class _ProfileViewState extends State<ProfileView> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.emoji_events_rounded, color: Color(0xFFCEFF32), size: 20),
+                                const Acid3dIcon(AcidNightAssets.trofeoVittoria, size: 22),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
@@ -1625,8 +1654,8 @@ class _ProfileViewState extends State<ProfileView> {
                     children: [
                       Row(
                         children: [
-                          const Text('🏆', style: TextStyle(fontSize: 22)),
-                          const SizedBox(width: 8),
+                          const Acid3dIcon(AcidNightAssets.trofeoVittoria, size: 27),
+                          const SizedBox(width: 9),
                           Text(
                             'Sala Trofei (${vittorie.length})',
                             style: GoogleFonts.poppins(
@@ -1656,7 +1685,10 @@ class _ProfileViewState extends State<ProfileView> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.emoji_events_outlined, size: 48, color: Color(0xFF8177A8)),
+                                  const Opacity(
+                                    opacity: 0.55,
+                                    child: Acid3dIcon(AcidNightAssets.trofeoVittoria, size: 58),
+                                  ),
                                   const SizedBox(height: 12),
                                   Text(
                                     'Nessun trofeo conquistato al momento',
@@ -1693,55 +1725,86 @@ class _ProfileViewState extends State<ProfileView> {
 
                               return Container(
                                 margin: const EdgeInsets.only(bottom: 12),
-                                padding: const EdgeInsets.all(16),
+                                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
-                                    colors: [Color(0xFFCEFF32), Color(0xFF70410B)],
+                                    colors: [Color(0xFF2A2050), Color(0xFF100B20)],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                   ),
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: const Color(0xFFCEFF32).withValues(alpha: 0.72),
+                                    width: 1.4,
+                                  ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFFCEFF32).withValues(alpha: 0.2),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
+                                      color: const Color(0xFFCEFF32).withValues(alpha: 0.14),
+                                      blurRadius: 12,
+                                      offset: const Offset(0, 4),
                                     ),
                                   ],
                                 ),
                                 child: Row(
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.all(10),
+                                      width: 50,
+                                      height: 50,
+                                      padding: const EdgeInsets.all(6),
+                                      alignment: Alignment.center,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF100B20).withValues(alpha: 0.15),
+                                        color: const Color(0xFF100B20),
                                         shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: const Color(0xFFCEFF32).withValues(alpha: 0.65),
+                                          width: 1.2,
+                                        ),
                                       ),
-                                      child: const Icon(Icons.emoji_events_rounded, color: Color(0xFF100B20), size: 28),
+                                      child: const Acid3dIcon(AcidNightAssets.trofeoVittoria, size: 34),
                                     ),
                                     const SizedBox(width: 14),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text(
-                                            '1° POSTO: $evName',
-                                            style: GoogleFonts.poppins(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 14,
-                                              color: const Color(0xFF100B20),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFCEFF32).withValues(alpha: 0.16),
+                                              borderRadius: BorderRadius.circular(6),
+                                              border: Border.all(
+                                                color: const Color(0xFFCEFF32).withValues(alpha: 0.5),
+                                              ),
+                                            ),
+                                            child: Text(
+                                              '1° POSTO UFFICIALE',
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 9.5,
+                                                fontWeight: FontWeight.w800,
+                                                color: const Color(0xFFCEFF32),
+                                                letterSpacing: 0.5,
+                                              ),
                                             ),
                                           ),
-                                          const SizedBox(height: 2),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                            '$evName',
+                                            style: GoogleFonts.poppins(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 14.5,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
                                           Row(
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                'Punti: $pts PT',
-                                                style: GoogleFonts.inter(
+                                                'Punteggio: $pts PT',
+                                                style: GoogleFonts.poppins(
                                                   fontSize: 12,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: const Color(0xFF100B20).withValues(alpha: 0.9),
+                                                  fontWeight: FontWeight.w700,
+                                                  color: const Color(0xFFCEFF32),
                                                 ),
                                               ),
                                               if (dataStr.isNotEmpty)
@@ -1750,7 +1813,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                   style: GoogleFonts.inter(
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w500,
-                                                    color: const Color(0xFF100B20).withValues(alpha: 0.75),
+                                                    color: const Color(0xFFAAA1C7),
                                                   ),
                                                 ),
                                             ],
@@ -1811,8 +1874,8 @@ class _ProfileViewState extends State<ProfileView> {
                     children: [
                       Row(
                         children: [
-                          const Text('🎖️', style: TextStyle(fontSize: 22)),
-                          const SizedBox(width: 8),
+                          const Acid3dIcon(AcidNightAssets.medagliaBadge, size: 27),
+                          const SizedBox(width: 9),
                           Text(
                             'Badge Sbloccati (${badges.length})',
                             style: GoogleFonts.poppins(
@@ -1842,7 +1905,10 @@ class _ProfileViewState extends State<ProfileView> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.military_tech_outlined, size: 48, color: Color(0xFF8177A8)),
+                                  const Opacity(
+                                    opacity: 0.55,
+                                    child: Acid3dIcon(AcidNightAssets.medagliaBadge, size: 56),
+                                  ),
                                   const SizedBox(height: 12),
                                   Text(
                                     'Nessun badge sbloccato',
@@ -1867,19 +1933,21 @@ class _ProfileViewState extends State<ProfileView> {
                             itemCount: badges.length,
                             itemBuilder: (context, index) {
                               final badge = badges[index];
+                              final visual = AcidBadgeStyler.resolveVisual(badge);
+                              final cleanTitle = AcidBadgeStyler.cleanText(badge);
                               return Container(
                                 margin: const EdgeInsets.only(bottom: 10),
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF100B20),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
-                                    color: const Color(0xFFCEFF32).withValues(alpha: 0.4),
+                                    color: visual.accentColor.withValues(alpha: 0.45),
                                     width: 1.2,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFFCEFF32).withValues(alpha: 0.08),
+                                      color: visual.accentColor.withValues(alpha: 0.08),
                                       blurRadius: 6,
                                       offset: const Offset(0, 2),
                                     ),
@@ -1888,17 +1956,23 @@ class _ProfileViewState extends State<ProfileView> {
                                 child: Row(
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.all(8),
+                                      width: 42,
+                                      height: 42,
+                                      padding: const EdgeInsets.all(5),
+                                      alignment: Alignment.center,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
+                                        color: visual.accentColor.withValues(alpha: 0.14),
                                         shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: visual.accentColor.withValues(alpha: 0.45),
+                                        ),
                                       ),
-                                      child: const Icon(Icons.stars_rounded, color: Color(0xFFCEFF32), size: 24),
+                                      child: Acid3dIcon(visual.assetPath, size: 28),
                                     ),
                                     const SizedBox(width: 14),
                                     Expanded(
                                       child: Text(
-                                        badge,
+                                        cleanTitle,
                                         style: GoogleFonts.poppins(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
@@ -1969,43 +2043,77 @@ class _ProfileViewState extends State<ProfileView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: const Color(0xFF1B1433),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          left: 24.0,
-          right: 24.0,
-          top: 24.0,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 24.0,
-        ),
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF5D4E89),
-                    borderRadius: BorderRadius.circular(2),
+      builder: (ctx) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragEnd: (details) {
+          if ((details.primaryVelocity ?? 0) > 320) {
+            Navigator.pop(ctx);
+          }
+        },
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 20.0,
+            right: 20.0,
+            top: 12.0,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24.0,
+          ),
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF5D4E89),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                'Foto Profilo',
-                style: GoogleFonts.poppins(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF100B20),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFF493B73)),
+                      ),
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: Colors.white,
+                          size: 21,
+                        ),
+                        tooltip: 'Torna indietro',
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        'Foto Profilo',
+                        style: GoogleFonts.poppins(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    const SizedBox(width: 40, height: 40),
+                  ],
                 ),
-                textAlign: TextAlign.center,
-              ),
               const SizedBox(height: 16),
 
               // ANTEPRIMA INGRANDITA DELLA FOTO ATTUALE
@@ -2257,6 +2365,7 @@ class _ProfileViewState extends State<ProfileView> {
               ),
             ),
           ],
+        ),
         ),
         ),
       ),
@@ -2639,9 +2748,20 @@ class _ProfileViewState extends State<ProfileView> {
                                       color: const Color(0xFF35E08A),
                                     ),
                                   ),
-                                  Text(
-                                    'Amici 👥',
-                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          'Amici',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Acid3dIcon(AcidNightAssets.amici, size: 15),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -2670,9 +2790,20 @@ class _ProfileViewState extends State<ProfileView> {
                                       color: const Color(0xFF6E10F7),
                                     ),
                                   ),
-                                  Text(
-                                    'Vittorie 🏆',
-                                    style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          'Vittorie',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Acid3dIcon(AcidNightAssets.trofeoVittoria, size: 15),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -2716,15 +2847,19 @@ class _ProfileViewState extends State<ProfileView> {
                   child: Row(
                     children: [
                       Container(
-                        width: 42,
-                        height: 42,
+                        width: 44,
+                        height: 44,
+                        padding: const EdgeInsets.all(5),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: (utente.isNoAds ? const Color(0xFF35E08A) : const Color(0xFFCEFF32))
-                              .withValues(alpha: 0.15),
+                          color: const Color(0xFF100B20),
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: (utente.isNoAds ? const Color(0xFF35E08A) : const Color(0xFFCEFF32))
+                                .withValues(alpha: 0.65),
+                          ),
                         ),
-                        child: CenteredEmoji(utente.isNoAds ? '👑' : '🚫', fontSize: 20),
+                        child: const Acid3dIcon(AcidNightAssets.vipCorona, size: 30),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -2786,12 +2921,18 @@ class _ProfileViewState extends State<ProfileView> {
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        width: 46,
+                        height: 46,
+                        padding: const EdgeInsets.all(6),
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFCEFF32).withValues(alpha: 0.15),
+                          color: const Color(0xFF100B20),
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: const Color(0xFFCEFF32).withValues(alpha: 0.55),
+                          ),
                         ),
-                        child: const Icon(Icons.emoji_events_rounded, color: Color(0xFFCEFF32), size: 24),
+                        child: const Acid3dIcon(AcidNightAssets.trofeoVittoria, size: 31),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -2865,12 +3006,18 @@ class _ProfileViewState extends State<ProfileView> {
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        width: 46,
+                        height: 46,
+                        padding: const EdgeInsets.all(6),
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6E10F7).withValues(alpha: 0.15),
+                          color: const Color(0xFF100B20),
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: const Color(0xFF6E10F7).withValues(alpha: 0.65),
+                          ),
                         ),
-                        child: const Text('🎖️', style: TextStyle(fontSize: 22)),
+                        child: const Acid3dIcon(AcidNightAssets.medagliaBadge, size: 31),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -2933,7 +3080,7 @@ class _ProfileViewState extends State<ProfileView> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.person_add_alt_1_rounded, color: Color(0xFFCEFF32), size: 22),
+                        const Acid3dIcon(AcidNightAssets.amici, size: 24),
                         const SizedBox(width: 8),
                         Text(
                           'Aggiungi Amico per Codice',
@@ -2995,14 +3142,17 @@ class _ProfileViewState extends State<ProfileView> {
 
               // Storico Attività con Filtro Temporale (24h, 3gg, 7gg)
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Storico Voti & Attività 📜',
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                  const Acid3dIcon(AcidNightAssets.storicoAttivita, size: 24),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Storico Voti & Attività',
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
@@ -3068,33 +3218,9 @@ class _ProfileViewState extends State<ProfileView> {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: storicoFiltrato.length,
                     itemBuilder: (context, index) {
-                      final item = storicoFiltrato[index];
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1B1433),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF493B73)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.history_toggle_off, color: Color(0xFF6E10F7), size: 18),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              item,
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
-                                color: Colors.white70,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                );
+                      return AcidActivityLogCard(rawItem: storicoFiltrato[index]);
+                    },
+                  );
               },
             ),
             ],
@@ -3872,7 +3998,7 @@ class _ProfileViewState extends State<ProfileView> {
         children: [
           Row(
             children: [
-              const Text('🎖️', style: TextStyle(fontSize: 18)),
+              const Acid3dIcon(AcidNightAssets.campione, size: 23),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

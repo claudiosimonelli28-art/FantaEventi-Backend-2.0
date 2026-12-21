@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/bonus_malus.dart';
+import 'acid_night_icons.dart';
 
 class BonusMalusCard extends StatefulWidget {
   final BonusMalus bonusMalus;
@@ -63,15 +64,17 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    width: 38,
+                    height: 38,
+                    padding: const EdgeInsets.all(4),
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: colorPunti.withValues(alpha: 0.15),
+                      color: colorPunti.withValues(alpha: 0.14),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      isBonus ? Icons.add_circle_outline : Icons.remove_circle_outline,
-                      color: colorPunti,
-                      size: 20,
+                    child: Acid3dIcon(
+                      isBonus ? AcidNightAssets.bonusPlus : AcidNightAssets.malusMinus,
+                      size: 28,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -124,7 +127,7 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('📺', style: TextStyle(fontSize: 11)),
+                            const Acid3dIcon(AcidNightAssets.giustiziere, size: 15),
                             const SizedBox(width: 4),
                             Text(
                               'F.E.A.R.',

@@ -6,6 +6,7 @@ import '../models/evento.dart';
 import '../models/bonus_malus.dart';
 import '../viewmodels/var_view_model.dart';
 import '../widgets/app_toast.dart';
+import '../widgets/acid_night_icons.dart';
 import '../widgets/context_info_modal.dart';
 
 class VarSubmissionModal extends StatefulWidget {
@@ -118,14 +119,16 @@ class _VarSubmissionModalState extends State<VarSubmissionModal> {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  width: 44,
+                  height: 44,
+                  padding: const EdgeInsets.all(5),
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF8B6CFF), Color(0xFF8C5CFF)],
-                    ),
+                    color: const Color(0xFF100B20),
                     shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFF8C5CFF), width: 1.4),
                   ),
-                  child: const Text('📺', style: TextStyle(fontSize: 20)),
+                  child: const Acid3dIcon(AcidNightAssets.fearTribunale, size: 30),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

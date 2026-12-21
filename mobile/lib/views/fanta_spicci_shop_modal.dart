@@ -7,6 +7,7 @@ import '../services/admob_service.dart';
 import '../services/api_service.dart';
 import '../services/subscription_service.dart';
 import '../widgets/app_toast.dart';
+import '../widgets/acid_night_icons.dart';
 import '../widgets/avatar_helper.dart';
 import '../widgets/fanta_store_widgets.dart';
 
@@ -326,11 +327,7 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                             ),
                             child: dailyClaimed
                                 ? const CenteredEmoji('✅', fontSize: 20)
-                                : Image.asset(
-                                    'assets/fantaspicci/pack_1_monete.png',
-                                    fit: BoxFit.contain,
-                                    filterQuality: FilterQuality.high,
-                                  ),
+                                : const Acid3dIcon(AcidNightAssets.regaloDaily, size: 32),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -429,7 +426,7 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                   ),
                   child: Row(
                     children: [
-                      const CenteredEmoji('🎬', fontSize: 21),
+                      const Acid3dIcon(AcidNightAssets.ciakVideo, size: 28),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(

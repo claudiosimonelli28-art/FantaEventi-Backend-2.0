@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'acid_night_icons.dart';
 
 enum ContextInfoType {
   creazioneEvento,
@@ -11,13 +12,13 @@ enum ContextInfoType {
 }
 
 class InfoSectionData {
-  final String icon;
+  final String assetPath;
   final String title;
   final String description;
   final List<String>? bulletPoints;
 
   const InfoSectionData({
-    required this.icon,
+    required this.assetPath,
     required this.title,
     required this.description,
     this.bulletPoints,
@@ -72,35 +73,32 @@ class ContextInfoModal extends StatelessWidget {
             ),
           ),
 
-          // INTESTAZIONE MODALE
+          // INTESTAZIONE MODALE CON ICONA 3D ACID NIGHT CENTRATA
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             child: Row(
               children: [
                 Container(
-                  width: 46,
-                  height: 46,
+                  width: 50,
+                  height: 50,
+                  padding: const EdgeInsets.all(6),
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: config.gradientColors,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: const Color(0xFF1B1433),
                     shape: BoxShape.circle,
+                    border: Border.all(
+                      color: config.gradientColors.first.withValues(alpha: 0.75),
+                      width: 1.6,
+                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: config.gradientColors.first.withValues(alpha: 0.35),
-                        blurRadius: 10,
+                        color: config.gradientColors.first.withValues(alpha: 0.28),
+                        blurRadius: 12,
                         offset: const Offset(0, 3),
                       ),
                     ],
                   ),
-                  child: Center(
-                    child: Text(
-                      config.badgeEmoji,
-                      style: const TextStyle(fontSize: 22),
-                    ),
-                  ),
+                  child: Acid3dIcon(config.badgeAsset, size: 33),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -186,17 +184,17 @@ class ContextInfoModal extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6E10F7),
-                    foregroundColor: Colors.white,
+                    backgroundColor: const Color(0xFFCEFF32),
+                    foregroundColor: const Color(0xFF100B20),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 0,
                   ),
                   child: Text(
-                    'Ho capito, grazie!',
+                    'HO CAPITO, GRAZIE!',
                     style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      color: const Color(0xFF100B20),
                     ),
                   ),
                 ),
@@ -208,14 +206,65 @@ class ContextInfoModal extends StatelessWidget {
     );
   }
 
+  List<InlineSpan> _buildTextWithFsLogo(String text, TextStyle style) {
+    final RegExp fsWord = RegExp(r'FantaSpicci(?:o)?', caseSensitive: false);
+    final matches = fsWord.allMatches(text).toList();
+    if (matches.isEmpty) {
+      return [TextSpan(text: text, style: style)];
+    }
+    final List<InlineSpan> spans = [];
+    int cursor = 0;
+    for (final m in matches) {
+      if (m.start > cursor) {
+        spans.add(TextSpan(text: text.substring(cursor, m.start), style: style));
+      }
+      final word = text.substring(m.start, m.end);
+      spans.add(
+        TextSpan(
+          text: '$word ',
+          style: style.copyWith(
+            color: const Color(0xFFCEFF32),
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
+      spans.add(
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 2),
+            child: Image.asset(
+              AcidNightAssets.logoMonete,
+              width: 14,
+              height: 14,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
+        ),
+      );
+      cursor = m.end;
+    }
+    if (cursor < text.length) {
+      spans.add(TextSpan(text: text.substring(cursor), style: style));
+    }
+    return spans;
+  }
+
   Widget _buildSectionCard(InfoSectionData section) {
+    final descStyle = GoogleFonts.inter(
+      fontSize: 12.5,
+      color: const Color(0xFFD8D2EE),
+      height: 1.45,
+    );
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: const Color(0xFF1B1433),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF493B73).withValues(alpha: 0.6)),
+        border: Border.all(color: const Color(0xFF493B73).withValues(alpha: 0.7)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,7 +272,20 @@ class ContextInfoModal extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(section.icon, style: const TextStyle(fontSize: 18)),
+              Container(
+                width: 34,
+                height: 34,
+                padding: const EdgeInsets.all(4),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF100B20),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFF6E10F7).withValues(alpha: 0.5),
+                  ),
+                ),
+                child: Acid3dIcon(section.assetPath, size: 23),
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -231,37 +293,36 @@ class ContextInfoModal extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: const Color(0xFFCEFF32),
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            section.description,
-            style: GoogleFonts.inter(
-              fontSize: 12.5,
-              color: const Color(0xFFAAA1C7),
-              height: 1.45,
-            ),
+          Text.rich(
+            TextSpan(children: _buildTextWithFsLogo(section.description, descStyle)),
           ),
           if (section.bulletPoints != null && section.bulletPoints!.isNotEmpty) ...[
             const SizedBox(height: 8),
             ...section.bulletPoints!.map(
               (bp) => Padding(
-                padding: const EdgeInsets.only(bottom: 4, left: 4),
+                padding: const EdgeInsets.only(bottom: 5, left: 4),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text('• ', style: TextStyle(color: Color(0xFFCEFF32), fontWeight: FontWeight.bold)),
                     Expanded(
-                      child: Text(
-                        bp,
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          color: const Color(0xFFD8D2EE),
-                          height: 1.4,
+                      child: Text.rich(
+                        TextSpan(
+                          children: _buildTextWithFsLogo(
+                            bp,
+                            GoogleFonts.inter(
+                              fontSize: 12,
+                              color: const Color(0xFFD8D2EE),
+                              height: 1.4,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -278,16 +339,16 @@ class ContextInfoModal extends StatelessWidget {
   _ModalConfig _getConfig(ContextInfoType type) {
     switch (type) {
       case ContextInfoType.creazioneEvento:
-        return _ModalConfig(
+        return const _ModalConfig(
           title: 'Creazione Evento',
           categoryTag: 'Guida Schermata',
-          badgeEmoji: '🎉',
-          gradientColors: const [Color(0xFF6E10F7), Color(0xFF8B6CFF)],
+          badgeAsset: AcidNightAssets.eventoFesta,
+          gradientColors: [Color(0xFFCEFF32), Color(0xFF6E10F7)],
           subtitle:
               'Questa schermata ti permette di allestire un nuovo evento FantaEventi. Qui sotto trovi tutti i parametri e come influiscono sulla serata:',
-          sections: const [
+          sections: [
             InfoSectionData(
-              icon: '🎨',
+              assetPath: AcidNightAssets.fotocameraAlbum,
               title: 'Tema & Copertina dell\'Evento',
               description:
                   'Definisce l\'identità visiva della festa. Puoi impostare la copertina in due modalità:',
@@ -297,244 +358,217 @@ class ContextInfoModal extends StatelessWidget {
               ],
             ),
             InfoSectionData(
-              icon: '📝',
-              title: 'Titolo & Descrizione',
+              assetPath: AcidNightAssets.storicoAttivita,
+              title: 'Titolo, Descrizione & Luogo su Mappa',
               description:
-                  'Il Titolo identifica l\'evento nell\'elenco principale di tutti i partecipanti. La Descrizione serve per specificare dettagli logistici, dress code, luogo di ritrovo o regole speciali concordate con gli amici.',
+                  'Il Titolo identifica l\'evento nel feed di tutti i partecipanti. La Descrizione e la Destinazione su Mappa permettono a tutti gli invitati di aprire il punto di ritrovo con Google Maps o Waze.',
             ),
             InfoSectionData(
-              icon: '⏰',
+              assetPath: AcidNightAssets.eventoFesta,
               title: 'Data, Ora di Inizio e Fine',
               description:
                   'I timestamp temporali regolano la vita dell\'evento attraverso 3 stati automatici:',
               bulletPoints: [
                 'In Programma: L\'evento è in attesa dell\'orario stabilito; le iscrizioni sono aperte e puoi invitare altri amici.',
-                'In Corso: Scoccata l\'ora di inizio, le iscrizioni si chiudono ufficialmente! Partono le Votazioni Live e l\'assegnazione delle regole.',
-                'Concluso: Al termine dell\'evento, le votazioni vengono bloccate, i punteggi si congelano e viene proclamato il Podio Ufficiale dei vincitori.',
+                'In Corso: Scoccata l\'ora di inizio, partono le Votazioni Live e l\'assegnazione delle regole.',
+                'Concluso: Al termine dell\'evento i punteggi si congelano, si sblocca l\'Album AI e viene proclamato il Podio Ufficiale.',
               ],
             ),
             InfoSectionData(
-              icon: '📍',
-              title: 'Destinazione & Luogo',
-              description:
-                  'Indica il locale, la città o l\'indirizzo in cui si svolge l\'evento, consentendo a tutti i partecipanti di visualizzare dove ci si incontra.',
-            ),
-            InfoSectionData(
-              icon: '⚖️',
+              assetPath: AcidNightAssets.avvocato,
               title: 'Penalità Falsa Testimonianza F.E.A.R.',
               description:
-                  'È la sanzione disciplinare anti-imbroglio dell\'evento. Se un partecipante apre una contestazione F.E.A.R. (Fanta Eventi Assistant Referee) inventata o palesemente infondata, e il Giudice designato la respinge, il richiedente subirà questa sottrazione di punti come malus immediato.',
+                  'È la sanzione disciplinare anti-imbroglio dell\'evento. Se un partecipante apre una contestazione F.E.A.R. inventata o infondata e il Giudice designato la respinge, il richiedente subirà questa sottrazione di punti.',
             ),
             InfoSectionData(
-              icon: '👥',
+              assetPath: AcidNightAssets.amici,
               title: 'Selezione & Invito Partecipanti',
               description:
-                  'Tu che crei l\'evento sei registrato automaticamente come Organizzatore e partecipante confermato. Gli amici selezionati dalla lista riceveranno una notifica di invito e risulteranno "In Sospeso" finché non premeranno Accetta.',
+                  'Tu che crei l\'evento sei registrato automaticamente come Organizzatore. Gli amici selezionati dalla lista riceveranno una notifica di invito e risulteranno "In Sospeso" finché non premeranno Accetta.',
             ),
           ],
         );
 
       case ContextInfoType.dettaglioEvento:
-        return _ModalConfig(
+        return const _ModalConfig(
           title: 'Dettagli Evento',
           categoryTag: 'Guida Schermata',
-          badgeEmoji: '📋',
-          gradientColors: const [Color(0xFF8B6CFF), Color(0xFF24A9E8)],
+          badgeAsset: AcidNightAssets.trofeoVittoria,
+          gradientColors: [Color(0xFFCEFF32), Color(0xFF55C7FF)],
           subtitle:
               'Il centro di controllo della serata. Qui monitori punteggi, classifica, stato dei partecipanti e le regole attive:',
-          sections: const [
+          sections: [
             InfoSectionData(
-              icon: '🏆',
+              assetPath: AcidNightAssets.trofeoVittoria,
               title: 'Classifica Live & Punteggi in Tempo Reale',
               description:
-                  'Elenca tutti i partecipanti ordinati dal primo all\'ultimo. Mentre l\'evento è In Corso la classifica si sincronizza automaticamente; ogni volta che una proposta viene approvata o un F.E.A.R. viene convalidato, i punteggi si ricalcolano all\'istante.',
+                  'Elenca tutti i partecipanti ordinati dal primo all\'ultimo. Mentre l\'evento è In Corso la classifica si sincronizza automaticamente; ogni volta che una regola o un F.E.A.R. viene convalidato, i punteggi si ricalcolano all\'istante.',
             ),
             InfoSectionData(
-              icon: '🔍',
-              title: 'Scheda Giocatore, Amicizia Rapida & Moderazione',
+              assetPath: AcidNightAssets.amici,
+              title: 'Scheda Giocatore, Inviti, Moderazione & Esci dall\'Evento',
               description:
-                  'Toccando il nome o la card di qualsiasi giocatore nella classifica, puoi aprire la sua scheda nell\'evento:',
+                  'Toccando un giocatore in classifica apri il suo riepilogo punti e puoi aggiungerlo agli amici o segnalarlo al Centro Moderazione:',
               bulletPoints: [
-                'Dettaglio Bonus/Malus: Vedi tutti i punti, bonus e malus accumulati dal giocatore.',
-                'Aggiungi Amico al Volo: Se un partecipante non è ancora nella tua lista amici, puoi inviargli la richiesta di amicizia direttamente con un tocco!',
-                'Segnala Partecipante (🚩): Puoi segnalare qualsiasi comportamento o contenuto inappropriato di un partecipante (anche dalla bandierina in alto nella schermata evento) direttamente al Centro Moderazione.',
-                'Cambia Copertina (📷): Se sei l\'Organizzatore e l\'evento non è ancora concluso, puoi aggiornare in qualsiasi momento la foto di copertina toccando l\'icona della fotocamera in alto a destra.',
-                'Storno Disciplinare (Esclusivo per l\'Organizzatore): Se una regola è stata assegnata per errore o scambio di persona, esclusivamente l\'organizzatore dell\'evento può stornarla dalla scheda del giocatore, ripristinando il punteggio corretto!',
+                'Storno Disciplinare (Solo Organizzatore): Se un bonus/malus normale è stato assegnato per errore, l\'organizzatore può stornarlo dalla scheda del giocatore.',
+                'Esci dall\'Evento & Regola Anti-Furbetto: Chi non può più partecipare può premere "Esci dall\'Evento". Se ad evento In Corso escono tutti e resta solo l\'organizzatore, l\'evento si interrompe senza assegnare trofei o FantaSpicci.',
               ],
             ),
             InfoSectionData(
-              icon: '🗳️',
+              assetPath: AcidNightAssets.votoUrna,
               title: 'Quorum Votazioni Live Dinamico',
               description:
-                  'Mostra la soglia di voti favorevoli necessaria per convalidare qualsiasi proposta di bonus. Il Quorum si basa sulla maggioranza assoluta: (Partecipanti / 2) + 1. Ad esempio, con 8 partecipanti effettivi servono almeno 5 voti a favore. Se un nuovo amico entra nell\'evento, il Quorum si ricalcola istantaneamente in tempo reale!',
+                  'Mostra la soglia di voti favorevoli necessaria per convalidare qualsiasi proposta: maggioranza assoluta (Partecipanti / 2) + 1, ricalcolata in tempo reale!',
             ),
             InfoSectionData(
-              icon: '👥',
-              title: 'Stato Partecipanti, Inviti & Esci dall\'Evento',
+              assetPath: AcidNightAssets.fotocameraAlbum,
+              title: 'Rullino Segreto, Album con Roast AI & Condivisione Card',
               description:
-                  'Distingue i partecipanti confermati, gli inviti in sospeso e i rifiutati. Se un invitato ha accettato per errore o non può più esserci, può premere "Esci dall\'Evento" (l\'organizzatore ha invece "Elimina Evento"). Regola Anti-Furbetto: se durante un evento In Corso escono tutti i partecipanti e resta solo l\'organizzatore, l\'evento si interrompe automaticamente senza assegnare trofei o FantaSpicci.',
+                  'Negli eventi di almeno 20 minuti, tutti i partecipanti confermati possono scattare foto illimitate che restano sigillate fino alla fine. Ad evento Concluso si sblocca il carosello con le battute pungenti dell\'AI e l\'esportazione delle Card complete!',
             ),
             InfoSectionData(
-              icon: '⚡',
-              title: 'Proponi Bonus / Malus',
+              assetPath: AcidNightAssets.campione,
+              title: 'Podio Finale, 6 Titoli Speciali & Card Social',
               description:
-                  'Ti permette di lanciare al volo una nuova proposta di bonus/malus da sottoporre immediatamente al voto democratico di tutti i partecipanti.',
-            ),
-            InfoSectionData(
-              icon: '🎞️',
-              title: 'Rullino Segreto, Album con Roast AI & Salvataggio Completo',
-              description:
-                  'Disponibile per tutti i partecipanti confermati negli eventi di almeno 20 minuti: finché l\'evento è in programma o in corso puoi scattare o caricare foto illimitate che restano sigillate e invisibili a tutti fino alla fine. Appena l\'evento diventa Concluso, si sblocca il carosello orizzontale in ordine cronologico con le battute pungenti dell\'Intelligenza Artificiale e il pulsante "Salva Tutto l\'Album" per scaricare o esportare l\'intero set di foto con un tocco!',
-            ),
-            InfoSectionData(
-              icon: '🥇',
-              title: 'Podio Finale & Condivisione Instagram / Social',
-              description:
-                  'Quando l\'evento è concluso, appare la schermata del podio ufficiale con le medaglie d\'oro, d\'argento e di bronzo, e si attiva il pulsante di esportazione per condividere la card ad alta risoluzione direttamente nelle storie di Instagram o sui gruppi WhatsApp!',
+                  'A fine evento vengono incoronati il Podio e i 6 Titoli Speciali (Campione, Re dei Malus, Avvocato, Fantasma, Lo Sbirro, Il Giustiziere) con Card grafica pronta per Instagram e WhatsApp!',
             ),
           ],
         );
 
       case ContextInfoType.propostaBonusMalus:
-        return _ModalConfig(
+        return const _ModalConfig(
           title: 'Proposta Regola',
           categoryTag: 'Guida Schermata',
-          badgeEmoji: '💡',
-          gradientColors: const [Color(0xFFFF4FB3), Color(0xFF6E10F7)],
+          badgeAsset: AcidNightAssets.bonusPlus,
+          gradientColors: [Color(0xFFFF4FB3), Color(0xFF6E10F7)],
           subtitle:
               'In questa schermata puoi ideare una nuova regola goliardica per la serata e sottoporla al giudizio del gruppo:',
-          sections: const [
+          sections: [
             InfoSectionData(
-              icon: '➕ / ➖',
-              title: 'Differenza tra Bonus e Malus',
+              assetPath: AcidNightAssets.bonusPlus,
+              title: 'Bonus (+) vs Malus (-)',
               description:
-                  'I Bonus premiano azioni epiche, goliardiche, brindisi o sfide con punti positivi. I Malus penalizzano figuracce, ritardi, bevande rovesciate o comportamenti buffi con punti negativi.',
+                  'I Bonus premiano azioni epiche, brindisi o sfide con punti positivi. I Malus penalizzano figuracce, ritardi o gaffe con punti negativi.',
             ),
             InfoSectionData(
-              icon: '🎯',
+              assetPath: AcidNightAssets.amici,
               title: 'Validità della Regola per Tutti',
               description:
-                  'Tutti i Bonus e i Malus approvati dal Quorum sono validi per tutti i partecipanti all\'evento. Chiunque compia l\'azione durante la festa potrà vedersi assegnata la regola con i relativi punti.',
+                  'Tutti i Bonus e i Malus approvati dal Quorum entrano nel regolamento dell\'evento e sono validi per tutti i partecipanti confermati.',
             ),
             InfoSectionData(
-              icon: '👍',
-              title: 'Voto Favorevole (PRO) Automatico',
+              assetPath: AcidNightAssets.votoUrna,
+              title: 'Voto PRO Automatico & Quorum Live',
               description:
-                  'Poiché stai proponendo tu questa regola, il tuo voto favorevole è già automaticamente convalidato e registrato dal sistema. Tutti gli altri partecipanti riceveranno la notifica per votare.',
-            ),
-            InfoSectionData(
-              icon: '🗳️',
-              title: 'Iter Votazioni Live & Quorum',
-              description:
-                  'La proposta viene pubblicata immediatamente nelle Votazioni Live. Per entrare nel regolamento ufficiale dell\'evento e assegnare i punti, i voti "PRO" devono raggiungere il Quorum richiesto.',
+                  'Poiché proponi tu la regola, il tuo voto favorevole (PRO) viene registrato automaticamente e gli altri partecipanti ricevono subito la notifica per votare nelle Votazioni Live.',
             ),
           ],
         );
 
       case ContextInfoType.profilo:
-        return _ModalConfig(
+        return const _ModalConfig(
           title: 'Profilo Giocatore',
           categoryTag: 'Guida Schermata',
-          badgeEmoji: '👤',
-          gradientColors: const [Color(0xFF35E08A), Color(0xFF24A9E8)],
+          badgeAsset: AcidNightAssets.medagliaBadge,
+          gradientColors: [Color(0xFF35E08A), Color(0xFF55C7FF)],
           subtitle:
-              'La tua identità su FantaEventi. Da qui gestisci foto, amicizie, punti esperienza e consulti la tua storia di gioco:',
-          sections: const [
+              'La tua identità su FantaEventi. Da qui gestisci foto, personaggi, amicizie, trofei, FantaSpicci e cronologia di gioco:',
+          sections: [
             InfoSectionData(
-              icon: '📸',
-              title: 'Foto Profilo & Avatar',
+              assetPath: AcidNightAssets.fotocameraAlbum,
+              title: 'Foto Profilo & 10 Personaggi Ufficiali',
               description:
-                  'Toccando l\'icona della fotocamera puoi personalizzare la tua immagine scattando un selfie in tempo reale, caricando una foto dalla galleria del telefono oppure scegliendo uno dei nostri avatar grafici.',
+                  'Toccando l\'icona della fotocamera sul tuo avatar puoi scattare un selfie, caricare una foto dalla galleria oppure scegliere uno dei 10 Personaggi 3D ufficiali FantaEventi!',
             ),
             InfoSectionData(
-              icon: '🤝',
+              assetPath: AcidNightAssets.amici,
               title: 'Codice Amico Personale Univoco',
               description:
-                  'Ogni giocatore possiede un codice personale unico. Puoi copiarlo con un tocco per inviarlo agli amici su WhatsApp, oppure incollare il codice di un amico nella casella sottostante per connettervi all\'istante e potervi invitare a vicenda a tutti gli eventi!',
+                  'Copia il tuo codice personale con un tocco o incolla quello dei tuoi amici per aggiungerli alla tua cerchia e sfidarli nei prossimi eventi.',
             ),
             InfoSectionData(
-              icon: '⭐',
-              title: 'Livello XP, Punti Esperienza & Badge di Carriera',
+              assetPath: AcidNightAssets.medagliaBadge,
+              title: 'Livello XP, Sala Trofei & Bacheca dei 6 Titoli',
               description:
-                  'Accumuli XP e sali di livello esclusivamente giocando gli eventi: creando feste, partecipando, proponendo regole convalidate e votando. Salire di livello ti permette di sbloccare gli oggetti più rari ed epici nel FantaStore!',
+                  'Accumuli XP giocando gli eventi per salire di livello e sbloccare gli oggetti più epici nel Negozio, collezionando trofei permanenti nella Sala Trofei e nella Bacheca Titoli.',
             ),
             InfoSectionData(
-              icon: '🪙',
+              assetPath: AcidNightAssets.logoMonete,
               title: 'Shop FantaSpicci, Conversione Punti Fanta, Negozio & Armadietto',
               description:
-                  'Dal pulsante lime con il Carrello in basso a sinistra nella Home apri "Shop FantaSpicci", "Negozio" e "Armadietto". Nello Shop puoi riscattare gratuitamente +20 FantaSpicci ogni giorno a mezzanotte, guardare fino a 5 spot (+10 FS) o acquistare i pacchetti di FantaSpicci. Nel Profilo puoi anche toccare la card "Punti Fanta" per convertire i tuoi Punti Fanta in FantaSpicci (20 Punti Fanta = 1 FantaSpiccio, scalando i punti convertiti). Inoltre vinci FS sul podio (🥇+25, 🥈+15, 🥉+10 FS) e +250 FS/mese con il VIP No-Ads!',
+                  'Dal pulsante lime con il Carrello nella Home apri Shop FantaSpicci (+20 FS gratis ogni mezzanotte, spot video e pacchetti), Negozio e Armadietto. Nel Profilo puoi toccare "Punti Fanta" per convertirli in FantaSpicci (20 Punti Fanta = 1 FantaSpiccio), oltre ai premi podio (+25/+15/+10 FantaSpicci) e ai +250 FantaSpicci mensili del VIP No-Ads!',
             ),
             InfoSectionData(
-              icon: '📜',
-              title: 'Storico Voti Personale',
+              assetPath: AcidNightAssets.storicoAttivita,
+              title: 'Storico Voti & Attività',
               description:
-                  'Un archivio completo che tiene traccia di tutte le decisioni che hai espresso nelle votazioni passate. Puoi filtrare comodamente lo storico per periodo: Ultime 24 ore, Ultimi 3 giorni o Ultimi 7 giorni.',
+                  'Tiene traccia di tutte le tue azioni, votazioni, vittorie e movimenti di FantaSpicci, filtrabili per Ultime 24 ore, Ultimi 3 giorni o Ultimi 7 giorni.',
             ),
           ],
         );
 
       case ContextInfoType.varSubmission:
-        return _ModalConfig(
+        return const _ModalConfig(
           title: 'Richiesta F.E.A.R.',
           categoryTag: 'Fanta Eventi Assistant Referee',
-          badgeEmoji: '📺',
-          gradientColors: const [Color(0xFFFFB547), Color(0xFFFF5C6C)],
+          badgeAsset: AcidNightAssets.fearTribunale,
+          gradientColors: [Color(0xFFFFB547), Color(0xFFFF5C6C)],
           subtitle:
               'Il F.E.A.R. (Fanta Eventi Assistant Referee) è il tribunale goliardico di FantaEventi per convalidare accadimenti contestati durante la festa:',
-          sections: const [
+          sections: [
             InfoSectionData(
-              icon: '⚖️',
+              assetPath: AcidNightAssets.giustiziere,
               title: 'Il Ruolo del Giudice Designato',
               description:
-                  'Ogni evento ha un Giudice imparziale. Solo il Giudice ha l\'autorità ufficiale di esaminare la richiesta F.E.A.R., visionare le prove fotografiche, ricevere in tempo reale i voti dei testimoni e decretare il verdetto definitivo (CONVALIDA o RESPINGI).',
+                  'Il Giudice imparziale esamina la richiesta F.E.A.R., visiona la prova fotografica, riceve i voti dei testimoni ed emette il verdetto definitivo (CONVALIDA o RESPINGI).',
             ),
             InfoSectionData(
-              icon: '👁️',
-              title: 'Selezione dei Testimoni Oculari (Live Sync)',
+              assetPath: AcidNightAssets.amici,
+              title: 'Testimoni Oculari in Diretta Live',
               description:
-                  'Puoi selezionare uno o più partecipanti presenti al momento del fatto. I testimoni riceveranno una notifica per confermare o smentire l\'accaduto e il loro voto apparirà istantaneamente in diretta sulla schermata del Giudice!',
+                  'Puoi convocare uno o più partecipanti presenti al fatto: i loro voti si aggiornano automaticamente in tempo reale sulla schermata del Giudice!',
             ),
             InfoSectionData(
-              icon: '📸',
+              assetPath: AcidNightAssets.fotocameraAlbum,
               title: 'Prova Fotografica Schiacciante',
               description:
-                  'Puoi scattare o allegare la foto dell\'azione (o del colpevole) per fornire una prova visiva inconfutabile al Giudice.',
+                  'Scatta o allega la foto dell\'azione per fornire una prova visiva inconfutabile al Giudice.',
             ),
             InfoSectionData(
-              icon: '⚠️',
+              assetPath: AcidNightAssets.malusMinus,
               title: 'Attenzione alla Falsa Testimonianza',
               description:
-                  'Se il Giudice stabilisce che la denuncia è inventata, fittizia o un tentativo di sabotaggio, respingerà la chiamata F.E.A.R. applicando la penalità di punti impostata per l\'evento al denunciante!',
+                  'Se il Giudice respinge una denuncia inventata o infondata, al denunciante viene applicata automaticamente la penalità punti per Falsa Testimonianza!',
             ),
           ],
         );
 
       case ContextInfoType.votazioniLive:
-        return _ModalConfig(
+        return const _ModalConfig(
           title: 'Votazioni Live',
           categoryTag: 'Guida Schermata',
-          badgeEmoji: '🗳️',
-          gradientColors: const [Color(0xFF8C5CFF), Color(0xFF4D8DFF)],
+          badgeAsset: AcidNightAssets.votoUrna,
+          gradientColors: [Color(0xFF8C5CFF), Color(0xFF55C7FF)],
           subtitle:
               'La democrazia diretta della festa. Qui ogni partecipante ha diritto di voto sulle regole proposte:',
-          sections: const [
+          sections: [
             InfoSectionData(
-              icon: '🗳️',
+              assetPath: AcidNightAssets.votoUrna,
               title: 'Espressione del Voto (PRO o CONTRO)',
               description:
-                  'Ogni partecipante all\'evento può votare a favore ("PRO") o contro ("CONTRO") ciascuna regola proposta dagli amici.',
+                  'Ogni partecipante confermato all\'evento può votare a favore ("PRO") o contro ("CONTRO") ciascuna regola proposta.',
             ),
             InfoSectionData(
-              icon: '📊',
+              assetPath: AcidNightAssets.bonusPlus,
               title: 'Barra di Avanzamento Quorum',
               description:
-                  'La barra mostra visivamente la percentuale di voti raggiunta rispetto alla soglia necessaria. Quando i voti favorevoli raggiungono la maggioranza assoluta richiesta, la proposta si chiude all\'istante con esito positivo e la regola entra in vigore!',
+                  'Quando i voti PRO raggiungono la maggioranza assoluta richiesta, la proposta si approva all\'istante ed entra nel regolamento attivo!',
             ),
             InfoSectionData(
-              icon: '❌',
+              assetPath: AcidNightAssets.malusMinus,
               title: 'Bocciatura della Regola',
               description:
-                  'Se i voti contrari superano matematicamente la metà dei partecipanti o rendono impossibile il raggiungimento del quorum, la proposta viene respinta e archiviata.',
+                  'Se i voti CONTRO rendono matematicamente impossibile il raggiungimento del quorum, la proposta viene respinta.',
             ),
           ],
         );
@@ -545,7 +579,7 @@ class ContextInfoModal extends StatelessWidget {
 class _ModalConfig {
   final String title;
   final String categoryTag;
-  final String badgeEmoji;
+  final String badgeAsset;
   final String subtitle;
   final List<Color> gradientColors;
   final List<InfoSectionData> sections;
@@ -553,7 +587,7 @@ class _ModalConfig {
   const _ModalConfig({
     required this.title,
     required this.categoryTag,
-    required this.badgeEmoji,
+    required this.badgeAsset,
     required this.subtitle,
     required this.gradientColors,
     required this.sections,
