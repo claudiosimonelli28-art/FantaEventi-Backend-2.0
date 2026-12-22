@@ -801,10 +801,13 @@ class _NotificationsModalState extends State<NotificationsModal> {
                             final bool isVarEsito = tipo == 'var_esito' || tipo.contains('var_esito');
                             final bool isVarRelated = isVarGiudice || isVarTestimone || isVarEsito;
 
-                            // Notifiche ciclo di vita evento (-10 minuti e conclusione)
+                            // Notifiche ciclo di vita evento (-10 minuti, conclusione, risposta invito, uscita partecipante)
                             final bool isEventoInScadenza = tipo == 'evento_in_scadenza';
                             final bool isEventoConcluso = tipo == 'evento_concluso';
-                            final bool isEventoLifecycle = isEventoInScadenza || isEventoConcluso;
+                            final bool isEventoInfoUpdate =
+                                tipo == 'risposta_invito' || tipo == 'info_evento' || tipo == 'evento_annullato';
+                            final bool isEventoLifecycle =
+                                isEventoInScadenza || isEventoConcluso || isEventoInfoUpdate;
                             bool isLinkedEventAlreadyEnded = false;
                             if (isEventoInScadenza) {
                               final String evSt = (not['eventoStato'] ?? '').toString().toLowerCase();
@@ -824,8 +827,12 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                 }
                               }
                             }
+                            final bool hasLinkedEventId = (not['eventoId'] ?? '').toString().trim().isNotEmpty;
                             final bool showEventoLifecycleButton =
-                                isEventoLifecycle && !isLetto && !(isEventoInScadenza && isLinkedEventAlreadyEnded);
+                                isEventoLifecycle &&
+                                hasLinkedEventId &&
+                                !isLetto &&
+                                !(isEventoInScadenza && isLinkedEventAlreadyEnded);
 
                             // 1. Notifica di amicizia
                             final bool isAmicizia = !isEventoLifecycle &&
@@ -1048,24 +1055,32 @@ class _NotificationsModalState extends State<NotificationsModal> {
                                                 _apriEventoDaNotifica(
                                                   notId,
                                                   evId,
-                                                  forceRefresh: isEventoConcluso,
+                                                  forceRefresh: isEventoConcluso || isEventoInfoUpdate,
                                                 );
                                               },
                                               icon: Icon(
-                                                isEventoConcluso ? Icons.emoji_events_rounded : Icons.timer_rounded,
+                                                isEventoConcluso
+                                                    ? Icons.emoji_events_rounded
+                                                    : (isEventoInfoUpdate
+                                                        ? Icons.event_note_rounded
+                                                        : Icons.timer_rounded),
                                                 size: 16,
                                                 color: isEventoConcluso ? const Color(0xFF100B20) : Colors.white,
                                               ),
                                               label: Text(
                                                 isEventoConcluso
                                                     ? '🏆 VEDI CLASSIFICA FINALE & TITOLI'
-                                                    : '⏳ VAI ALL\'EVENTO IN CORSO',
+                                                    : (isEventoInfoUpdate
+                                                        ? 'APRI DETTAGLI EVENTO'
+                                                        : '⏳ VAI ALL\'EVENTO IN CORSO'),
                                                 style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.bold),
                                               ),
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor: isEventoConcluso
                                                     ? const Color(0xFFCEFF32)
-                                                    : const Color(0xFF24A9E8),
+                                                    : (isEventoInfoUpdate
+                                                        ? const Color(0xFF6E10F7)
+                                                        : const Color(0xFF24A9E8)),
                                                 foregroundColor: isEventoConcluso
                                                     ? const Color(0xFF100B20)
                                                     : Colors.white,

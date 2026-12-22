@@ -131,6 +131,16 @@ class EventDetailViewModel extends BaseViewModel {
     });
   }
 
+  bool get isInvitatoInSospeso {
+    if (giaPartecipa || isCreatore) return false;
+    final curId = _apiService.currentUser?.id.trim().toLowerCase() ?? '';
+    return _invitatiInSospeso.any((i) {
+      if (curId.isNotEmpty && i.trim().toLowerCase() == curId) return true;
+      return _apiService.isSamePerson(i, currentUserNick) ||
+          _apiService.isSamePerson(i, _apiService.currentUser?.nome);
+    });
+  }
+
   int get totalePartecipanti => _partecipantiConfermati.length;
   // Formula maggioranza assoluta: (N / 2).floor() + 1
   int get quorumCalcolato => totalePartecipanti <= 0 ? 1 : (totalePartecipanti / 2).floor() + 1;
@@ -507,12 +517,24 @@ class EventDetailViewModel extends BaseViewModel {
   Future<void> partecipaAdEvento() async {
     final nick = currentUserNick;
     await _apiService.partecipaAdEvento(_evento.id, nick);
-    if (!_partecipantiConfermati.contains(nick)) {
+    if (!_partecipantiConfermati.any((p) => _apiService.isSamePerson(p, nick))) {
       _partecipantiConfermati.add(nick);
     }
-    _invitatiInSospeso.remove(nick);
+    _invitatiInSospeso.removeWhere((i) => _apiService.isSamePerson(i, nick));
     _aggiornaStatoTimerClassificaLive();
     notifyListeners();
+  }
+
+  /// Rifiuta un invito in sospeso direttamente dalla scheda Dettaglio Evento
+  Future<String> rifiutaInvitoEvento() async {
+    final msg = await _apiService.rifiutaInvitoEvento(_evento.id);
+    final nick = currentUserNick;
+    _invitatiInSospeso.removeWhere((i) => _apiService.isSamePerson(i, nick));
+    _partecipantiConfermati.removeWhere((p) => _apiService.isSamePerson(p, nick));
+    _invitatiRifiutati.add(nick);
+    _aggiornaStatoTimerClassificaLive();
+    notifyListeners();
+    return msg;
   }
 
   /// Uscita volontaria dall'evento (consentita solo ai partecipanti non organizzatori)

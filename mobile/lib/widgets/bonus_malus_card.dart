@@ -37,13 +37,13 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isBonus
-              ? const Color(0xFF35E08A).withValues(alpha: 0.25)
-              : const Color(0xFFFF5C6C).withValues(alpha: 0.25),
+              ? const Color(0xFF35E08A).withValues(alpha: 0.28)
+              : const Color(0xFFFF5C6C).withValues(alpha: 0.28),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
+            color: Colors.black.withValues(alpha: 0.22),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -51,7 +51,9 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
       ),
       child: Column(
         children: [
-          // INTESTAZIONE (LIVELLO 2 DROPDOWN: Titolo + Punti + Freccia)
+          // INTESTAZIONE SU 2 LIVELLI ARIOSI:
+          // Riga 1 a tutta larghezza per il Titolo completo (così non spezza mai le parole a metà!)
+          // Riga 2 compatta per Punti (+PT/-PT) e chiamata rapida F.E.A.R.
           InkWell(
             onTap: () {
               setState(() {
@@ -60,8 +62,9 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
             },
             borderRadius: BorderRadius.circular(14),
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     width: 38,
@@ -79,74 +82,94 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      bm.titolo,
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: colorPunti,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '${isBonus ? "+" : ""}${bm.punti} PT',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 11,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  if (widget.onRichiediVar != null) ...[
-                    const SizedBox(width: 8),
-                    InkWell(
-                      onTap: widget.onRichiediVar,
-                      borderRadius: BorderRadius.circular(8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF8B6CFF), Color(0xFF8C5CFF)],
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          bm.titolo,
+                          softWrap: true,
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            height: 1.32,
+                            color: Colors.white,
                           ),
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF8B6CFF).withValues(alpha: 0.4),
-                              blurRadius: 4,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Acid3dIcon(AcidNightAssets.giustiziere, size: 15),
-                            const SizedBox(width: 4),
-                            Text(
-                              'F.E.A.R.',
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 10,
-                                color: Colors.white,
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
+                              decoration: BoxDecoration(
+                                color: colorPunti,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                '${isBonus ? "+" : ""}${bm.punti} PT',
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 11,
+                                  color: isBonus ? const Color(0xFF100B20) : Colors.white,
+                                ),
                               ),
                             ),
+                            if (widget.onRichiediVar != null)
+                              InkWell(
+                                onTap: widget.onRichiediVar,
+                                borderRadius: BorderRadius.circular(8),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [Color(0xFF8B6CFF), Color(0xFF6E10F7)],
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: const Color(0xFFB99AFF).withValues(alpha: 0.45),
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFF8B6CFF).withValues(alpha: 0.35),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 1),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Acid3dIcon(AcidNightAssets.giustiziere, size: 15),
+                                      const SizedBox(width: 4.5),
+                                      Text(
+                                        'F.E.A.R.',
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 10.5,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                  const SizedBox(width: 8),
-                  Icon(
-                    _isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                    color: const Color(0xFFCEFF32),
-                    size: 24,
+                  ),
+                  const SizedBox(width: 6),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Icon(
+                      _isExpanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      color: const Color(0xFFCEFF32),
+                      size: 24,
+                    ),
                   ),
                 ],
               ),
@@ -164,17 +187,23 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                   if (bm.descrizione.isNotEmpty) ...[
                     Text(
                       'Descrizione:',
-                      style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFFAAA1C7)),
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFFAAA1C7),
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       bm.descrizione,
-                      style: GoogleFonts.inter(fontSize: 13, color: Colors.white),
+                      style: GoogleFonts.inter(fontSize: 13, color: Colors.white, height: 1.38),
                     ),
                     const SizedBox(height: 10),
                   ],
 
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -185,10 +214,13 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                         ),
                         child: Text(
                           'Cat: ${bm.categoria}',
-                          style: GoogleFonts.inter(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w600),
+                          style: GoogleFonts.inter(
+                            fontSize: 10,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 8),
                       if (bm.riassegnabileMoltepliciVolte)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -197,9 +229,20 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: const Color(0xFFCEFF32)),
                           ),
-                          child: Text(
-                            '🔁 Riassegnabile più volte',
-                            style: GoogleFonts.inter(fontSize: 10, color: const Color(0xFFCEFF32), fontWeight: FontWeight.bold),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.repeat_rounded, size: 12, color: Color(0xFFCEFF32)),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Riassegnabile più volte',
+                                style: GoogleFonts.inter(
+                                  fontSize: 10,
+                                  color: const Color(0xFFCEFF32),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                     ],
@@ -212,18 +255,21 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                         Expanded(
                           child: ElevatedButton.icon(
                             onPressed: widget.onRichiediVar,
-                            icon: const Text('📺', style: TextStyle(fontSize: 14)),
-                            label: Text(
-                              'RICHIEDI F.E.A.R.',
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 11,
-                                color: Colors.white,
+                            icon: const Acid3dIcon(AcidNightAssets.giustiziere, size: 17),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'RICHIEDI F.E.A.R.',
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF8B6CFF),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                           ),
@@ -237,7 +283,11 @@ class _BonusMalusCardState extends State<BonusMalusCard> {
                             icon: const Icon(Icons.emoji_events_rounded, size: 16, color: Color(0xFF100B20)),
                             label: Text(
                               'ASSEGNA',
-                              style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 11, color: const Color(0xFF100B20)),
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11,
+                                color: const Color(0xFF100B20),
+                              ),
                             ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFFCEFF32),

@@ -4058,6 +4058,66 @@ class ApiService {
     await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
   }
 
+  /// Rifiuta un invito in sospeso direttamente dalla scheda Dettaglio Evento
+  Future<String> rifiutaInvitoEvento(String eventoId) async {
+    final cur = _currentUser;
+    if (cur == null) throw Exception('Utente non autenticato');
+    final nick = cur.nickname.isNotEmpty ? cur.nickname : cur.nome;
+    final cleanEvId = eventoId.trim();
+
+    bool receivedHttp = false;
+    bool got404FallbackNeeded = false;
+    for (final url in baseUrls) {
+      String? serverRuleError;
+      try {
+        final res = await http
+            .post(
+              Uri.parse('$url/eventi/rifiuta'),
+              headers: defaultHeaders,
+              body: jsonEncode({
+                'eventoId': cleanEvId,
+                'utente': nick,
+              }),
+            )
+            .timeout(const Duration(seconds: 10));
+        receivedHttp = true;
+
+        if (res.statusCode == 404) {
+          got404FallbackNeeded = true;
+          continue;
+        }
+
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        if (res.statusCode == 200 && (data['success'] == true || data['message'] != null)) {
+          invalidateCache();
+          return (data['message'] ?? 'Invito rifiutato.').toString();
+        } else if (res.statusCode >= 400 && res.statusCode < 500 && data['error'] != null) {
+          serverRuleError = data['error'].toString();
+        }
+      } catch (_) {}
+      if (serverRuleError != null) {
+        throw Exception(serverRuleError);
+      }
+    }
+
+    // Fallback retrocompatibile su /notifiche/rispondi nel caso il server non sia ancora stato rideployato
+    if (got404FallbackNeeded) {
+      final nots = await getNotifiche(nick);
+      for (final n in nots) {
+        final nEvId = (n['eventoId'] ?? '').toString().trim().toLowerCase();
+        final nTipo = (n['tipo'] ?? '').toString().trim().toLowerCase();
+        final nId = (n['id'] ?? n['notificaId'] ?? '').toString().trim();
+        if (nId.isNotEmpty && nTipo == 'invito' && nEvId == cleanEvId.toLowerCase()) {
+          await rispondiNotifica(nId, 'rifiuta', nick);
+          invalidateCache();
+          return 'Invito rifiutato.';
+        }
+      }
+    }
+
+    await _throwActionNetworkError(receivedHttpResponse: receivedHttp);
+  }
+
   /// Uscita volontaria di un partecipante confermato (NON organizzatore) da un evento
   Future<({bool eventoAnnullato, String message})> esciDaEvento(String eventoId) async {
     final cur = _currentUser;

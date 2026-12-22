@@ -1013,21 +1013,27 @@ class EventoController {
         }
 
         final utentiDocs = await UtenteController.getCachedUtentiDocs();
+        final resolvedCaller = NicknameHelper.resolve(utenteName, utentiDocs);
         final rawCreator = (doc['propostoDa'] ?? doc['creatore'] ?? '').toString().trim();
+        final resolvedCreator = NicknameHelper.resolve(rawCreator, utentiDocs);
+        final evTitolo = (doc['titolo'] ?? doc['nome'] ?? 'Evento').toString().trim();
+        final canonicalEvId = objId != null
+            ? objId.oid
+            : (doc['_id'] is ObjectId ? (doc['_id'] as ObjectId).oid : eventoId);
         final rawPart = (doc['partecipanti'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
         final rawInv = (doc['invitati'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
         final rawRifiutati = (doc['rifiutati'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
 
-        if (rawRifiutati.any((r) => NicknameHelper.isSame(r, utenteName, utentiDocs))) {
+        if (rawRifiutati.any((r) => NicknameHelper.isSame(r, resolvedCaller, utentiDocs))) {
           return Response.forbidden(
             jsonEncode({'error': 'Non sei nella lista degli invitati: hai già rifiutato l\'invito a questo evento!'}),
             headers: {'content-type': 'application/json'},
           );
         }
 
-        final bool isCreatore = NicknameHelper.isSame(rawCreator, utenteName, utentiDocs);
-        final bool isGiaPart = rawPart.any((p) => NicknameHelper.isSame(p, utenteName, utentiDocs));
-        final bool isInvitato = rawInv.any((i) => NicknameHelper.isSame(i, utenteName, utentiDocs));
+        final bool isCreatore = NicknameHelper.isSame(resolvedCreator, resolvedCaller, utentiDocs);
+        final bool isGiaPart = rawPart.any((p) => NicknameHelper.isSame(p, resolvedCaller, utentiDocs));
+        final bool isInvitato = rawInv.any((i) => NicknameHelper.isSame(i, resolvedCaller, utentiDocs));
 
         if (!isCreatore && !isGiaPart && !isInvitato) {
           return Response.forbidden(
@@ -1041,27 +1047,232 @@ class EventoController {
           utenteName.toLowerCase(),
           utenteName.toUpperCase(),
           utenteName.trim(),
+          resolvedCaller,
+          resolvedCaller.toLowerCase(),
+          resolvedCaller.toUpperCase(),
         }.toList();
 
         await DbService.instance.eventiCollection.update(
           selector,
           modify
-            .addToSet('partecipanti', utenteName)
+            .addToSet('partecipanti', resolvedCaller)
             .pullAll('invitati', pullList),
         );
 
         // Se c'era una notifica di invito per questo utente, segnalala come accettata e letta
         try {
-          await DbService.instance.notificheCollection.update(
-            where.eq('eventoId', eventoId).and(where.eq('destinatario', utenteName)).and(where.eq('tipo', 'invito')),
-            modify.set('stato', 'accettato').set('letto', true),
-            multiUpdate: true,
+          final invNots = await DbService.instance.notificheCollection
+              .find(where.eq('tipo', 'invito'))
+              .toList();
+          for (final n in invNots) {
+            if (n['_id'] is! ObjectId) continue;
+            final nDest = (n['destinatario'] ?? '').toString().trim();
+            final nEvId = (n['eventoId'] ?? '').toString().trim().toLowerCase();
+            if (NicknameHelper.isSame(nDest, resolvedCaller, utentiDocs) &&
+                (nEvId == canonicalEvId.toLowerCase() || nEvId == eventoId.toLowerCase())) {
+              await DbService.instance.notificheCollection.update(
+                where.id(n['_id'] as ObjectId),
+                modify.set('stato', 'accettato').set('votoEspresso', 'pro').set('letto', true),
+              );
+            }
+          }
+        } catch (_) {}
+
+        // Notifica all'organizzatore (in-app + push) quando un invitato accetta l'invito
+        if (!isCreatore && !isGiaPart && resolvedCreator.isNotEmpty) {
+          final notifTitle = '✅ Invito Accettato: $evTitolo';
+          final notifMsg = '@$resolvedCaller ha accettato il tuo invito e parteciperà all\'evento "$evTitolo"!';
+          try {
+            await DbService.instance.notificheCollection.insertOne({
+              'mittente': resolvedCaller,
+              'destinatario': resolvedCreator,
+              'titolo': notifTitle,
+              'messaggio': notifMsg,
+              'eventoId': canonicalEvId,
+              'eventoTitolo': evTitolo,
+              'tipo': 'risposta_invito',
+              'stato': 'consegnato',
+              'letto': false,
+              'data': now.toIso8601String(),
+            });
+            unawaited(
+              FcmService.instance.inviaPushAUtenti(
+                [resolvedCreator],
+                titolo: notifTitle,
+                messaggio: notifMsg,
+                data: {
+                  'tipo': 'risposta_invito',
+                  'eventoId': canonicalEvId,
+                },
+              ),
+            );
+          } catch (_) {}
+        }
+      }
+
+      return Response.ok(
+        jsonEncode({'message': 'Iscrizione all\'evento effettuata con successo!'}),
+        headers: {'content-type': 'application/json'},
+      );
+    } catch (e) {
+      return Response.internalServerError(
+        body: jsonEncode({'error': e.toString()}),
+        headers: {'content-type': 'application/json'},
+      );
+    }
+  }
+
+  // POST /api/eventi/rifiuta
+  /// Permette a un utente invitato (in sospeso) di rifiutare l'invito direttamente dalla scheda evento,
+  /// con lo stesso identico effetto del tasto "Rifiuta" nel Centro Notifiche + notifica all'organizzatore.
+  Future<Response> rifiutaInvitoEvento(Request request) async {
+    try {
+      final verifiedCaller = AuthTokenHelper.getVerifiedNickname(request) ?? '';
+      final isAdmin = AuthTokenHelper.isAdminRequest(request);
+      final body = await request.readAsString();
+      final data = body.isNotEmpty ? (jsonDecode(body) as Map<String, dynamic>) : <String, dynamic>{};
+      final String eventoId = (data['eventoId'] ?? '').toString().trim();
+      final String bodyUtente = (data['utente'] ?? '').toString().trim();
+      final String callerRaw = (!isAdmin && verifiedCaller.isNotEmpty)
+          ? verifiedCaller
+          : (bodyUtente.isNotEmpty ? bodyUtente : verifiedCaller);
+
+      if (eventoId.isEmpty || callerRaw.isEmpty) {
+        return Response.badRequest(
+          body: jsonEncode({'error': 'ID Evento ed Utente sono obbligatori.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      ObjectId? objId;
+      try {
+        objId = ObjectId.fromHexString(eventoId);
+      } catch (_) {}
+      final selector = objId != null ? where.id(objId) : where.eq('nome', eventoId);
+      final doc = await DbService.instance.eventiCollection.findOne(selector);
+
+      if (doc == null) {
+        return Response.notFound(
+          jsonEncode({'error': 'Evento non trovato nel database.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final utentiDocs = await UtenteController.getCachedUtentiDocs();
+      final String resolvedCaller = NicknameHelper.resolve(callerRaw, utentiDocs);
+      final String rawCreator = (doc['propostoDa'] ?? doc['creatore'] ?? '').toString().trim();
+      final String resolvedCreator = NicknameHelper.resolve(rawCreator, utentiDocs);
+      final String evTitolo = (doc['titolo'] ?? doc['nome'] ?? 'Evento').toString().trim();
+      final String canonicalEvId = objId != null
+          ? objId.oid
+          : (doc['_id'] is ObjectId ? (doc['_id'] as ObjectId).oid : eventoId);
+
+      if (NicknameHelper.isSame(resolvedCreator, resolvedCaller, utentiDocs)) {
+        return Response.forbidden(
+          jsonEncode({'error': 'Sei l\'organizzatore di questo evento, non puoi rifiutare l\'invito.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      final now = ItalianTime.now();
+      final List<String> currentInv = (doc['invitati'] as List<dynamic>?)
+              ?.map((e) => e.toString().trim())
+              .where((s) => s.isNotEmpty)
+              .toList() ??
+          <String>[];
+      final List<String> currentPart = (doc['partecipanti'] as List<dynamic>?)
+              ?.map((e) => e.toString().trim())
+              .where((s) => s.isNotEmpty)
+              .toList() ??
+          <String>[];
+      final List<String> currentRifiutati = (doc['rifiutati'] as List<dynamic>?)
+              ?.map((e) => e.toString().trim())
+              .where((s) => s.isNotEmpty)
+              .toList() ??
+          <String>[];
+
+      final bool eraGiaRifiutato =
+          currentRifiutati.any((r) => NicknameHelper.isSame(r, resolvedCaller, utentiDocs));
+      final bool eraInvitato =
+          currentInv.any((i) => NicknameHelper.isSame(i, resolvedCaller, utentiDocs));
+      final bool eraPartecipante =
+          currentPart.any((p) => NicknameHelper.isSame(p, resolvedCaller, utentiDocs));
+
+      if (!eraInvitato && !eraPartecipante && !eraGiaRifiutato) {
+        return Response.forbidden(
+          jsonEncode({'error': 'Non risulti tra gli invitati di questo evento.'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      currentInv.removeWhere((i) => NicknameHelper.isSame(i, resolvedCaller, utentiDocs));
+      currentPart.removeWhere((p) => NicknameHelper.isSame(p, resolvedCaller, utentiDocs));
+      if (!eraGiaRifiutato) {
+        currentRifiutati.add(resolvedCaller);
+      }
+
+      await DbService.instance.eventiCollection.update(
+        selector,
+        modify
+          .set('invitati', currentInv)
+          .set('partecipanti', currentPart)
+          .set('rifiutati', currentRifiutati),
+      );
+
+      // Rimuovi tutte le notifiche di questo evento per l'utente che ha rifiutato
+      try {
+        final allNots = await DbService.instance.notificheCollection.find().toList();
+        for (final n in allNots) {
+          if (n['_id'] is! ObjectId) continue;
+          final nDest = (n['destinatario'] ?? '').toString().trim();
+          if (!NicknameHelper.isSame(nDest, resolvedCaller, utentiDocs)) continue;
+          final nEvId = (n['eventoId'] ?? '').toString().trim().toLowerCase();
+          final bool sameEv = nEvId.isNotEmpty &&
+              (nEvId == eventoId.toLowerCase() ||
+                  nEvId == canonicalEvId.toLowerCase() ||
+                  (evTitolo.isNotEmpty && nEvId == evTitolo.toLowerCase()));
+          if (sameEv) {
+            await DbService.instance.notificheCollection.remove(where.id(n['_id'] as ObjectId));
+          }
+        }
+      } catch (_) {}
+
+      // Notifica all'organizzatore (in-app + push) del rifiuto invito
+      if (!eraGiaRifiutato && resolvedCreator.isNotEmpty) {
+        final notifTitle = '❌ Invito Rifiutato: $evTitolo';
+        final notifMsg = '@$resolvedCaller ha rifiutato l\'invito all\'evento "$evTitolo".';
+        try {
+          await DbService.instance.notificheCollection.insertOne({
+            'mittente': resolvedCaller,
+            'destinatario': resolvedCreator,
+            'titolo': notifTitle,
+            'messaggio': notifMsg,
+            'eventoId': canonicalEvId,
+            'eventoTitolo': evTitolo,
+            'tipo': 'risposta_invito',
+            'stato': 'consegnato',
+            'letto': false,
+            'data': now.toIso8601String(),
+          });
+          unawaited(
+            FcmService.instance.inviaPushAUtenti(
+              [resolvedCreator],
+              titolo: notifTitle,
+              messaggio: notifMsg,
+              data: {
+                'tipo': 'risposta_invito',
+                'eventoId': canonicalEvId,
+              },
+            ),
           );
         } catch (_) {}
       }
 
       return Response.ok(
-        jsonEncode({'message': 'Iscrizione all\'evento effettuata con successo!'}),
+        jsonEncode({
+          'success': true,
+          'message': 'Hai rifiutato l\'invito a "$evTitolo".',
+        }),
         headers: {'content-type': 'application/json'},
       );
     } catch (e) {
@@ -1202,39 +1413,93 @@ class EventoController {
       await DbService.instance.eventiCollection.update(selector, mod);
 
       final String canonicalEvId = objId != null ? objId.oid : eventoId;
-      if (resolvedCreator.isNotEmpty) {
-        final String notifTitle = eventoInterrottoPerUscitaTutti
-            ? '🚫 Evento Interrotto: Rimasto Solo Tu'
-            : '🚪 @$resolvedCaller è uscito dall\'evento';
-        final String notifMsg = eventoInterrottoPerUscitaTutti
-            ? '@$resolvedCaller ha lasciato "$titolo". Essendo usciti tutti gli altri partecipanti, l\'evento non può proseguire ed è stato interrotto.'
-            : '@$resolvedCaller ha lasciato l\'evento "$titolo".';
 
-        try {
-          await DbService.instance.notificheCollection.insertOne({
-            'destinatario': resolvedCreator,
-            'mittente': resolvedCaller,
-            'titolo': notifTitle,
-            'messaggio': notifMsg,
-            'tipo': eventoInterrottoPerUscitaTutti ? 'evento_annullato' : 'info_evento',
-            'eventoId': canonicalEvId,
-            'eventoTitolo': titolo,
-            'stato': 'info',
-            'letto': false,
-            'data': now.toIso8601String(),
-          });
-          unawaited(
-            FcmService.instance.inviaPushAUtenti(
-              [resolvedCreator],
-              titolo: notifTitle,
-              messaggio: notifMsg,
-              data: {
-                'tipo': eventoInterrottoPerUscitaTutti ? 'evento_annullato' : 'info_evento',
+      // Costruisci la lista unica di tutti i partecipanti confermati rimasti (organizzatore + altri giocatori)
+      final List<String> destinatariRimasti = [];
+      for (final p in updatedPart) {
+        final resolvedP = NicknameHelper.resolve(p, utentiDocs).trim();
+        if (resolvedP.isEmpty) continue;
+        if (NicknameHelper.isSame(resolvedP, resolvedCaller, utentiDocs)) continue;
+        if (!destinatariRimasti.any((x) => NicknameHelper.isSame(x, resolvedP, utentiDocs))) {
+          destinatariRimasti.add(resolvedP);
+        }
+      }
+
+      if (destinatariRimasti.isNotEmpty) {
+        final List<String> altriPartecipanti = destinatariRimasti
+            .where((d) => !NicknameHelper.isSame(d, resolvedCreator, utentiDocs))
+            .toList();
+
+        // 1. Notifica all'organizzatore
+        if (resolvedCreator.isNotEmpty) {
+          final String creatorTitle = eventoInterrottoPerUscitaTutti
+              ? '🚫 Evento Interrotto: Rimasto Solo Tu'
+              : '🚪 Uscita dall\'Evento: $titolo';
+          final String creatorMsg = eventoInterrottoPerUscitaTutti
+              ? '@$resolvedCaller ha lasciato "$titolo". Essendo usciti tutti gli altri partecipanti, l\'evento non può proseguire ed è stato interrotto.'
+              : '@$resolvedCaller è uscito dall\'evento "$titolo".';
+          final String creatorTipo =
+              eventoInterrottoPerUscitaTutti ? 'evento_annullato' : 'info_evento';
+
+          try {
+            await DbService.instance.notificheCollection.insertOne({
+              'destinatario': resolvedCreator,
+              'mittente': resolvedCaller,
+              'titolo': creatorTitle,
+              'messaggio': creatorMsg,
+              'tipo': creatorTipo,
+              'eventoId': canonicalEvId,
+              'eventoTitolo': titolo,
+              'stato': 'consegnato',
+              'letto': false,
+              'data': now.toIso8601String(),
+            });
+            unawaited(
+              FcmService.instance.inviaPushAUtenti(
+                [resolvedCreator],
+                titolo: creatorTitle,
+                messaggio: creatorMsg,
+                data: {
+                  'tipo': creatorTipo,
+                  'eventoId': canonicalEvId,
+                },
+              ),
+            );
+          } catch (_) {}
+        }
+
+        // 2. Notifica anche a tutti gli altri partecipanti confermati rimasti nell'evento
+        if (altriPartecipanti.isNotEmpty) {
+          final String otherTitle = '🚪 Uscita dall\'Evento: $titolo';
+          final String otherMsg = '@$resolvedCaller è uscito dall\'evento "$titolo".';
+          try {
+            for (final dest in altriPartecipanti) {
+              await DbService.instance.notificheCollection.insertOne({
+                'destinatario': dest,
+                'mittente': resolvedCaller,
+                'titolo': otherTitle,
+                'messaggio': otherMsg,
+                'tipo': 'info_evento',
                 'eventoId': canonicalEvId,
-              },
-            ),
-          );
-        } catch (_) {}
+                'eventoTitolo': titolo,
+                'stato': 'consegnato',
+                'letto': false,
+                'data': now.toIso8601String(),
+              });
+            }
+            unawaited(
+              FcmService.instance.inviaPushAUtenti(
+                altriPartecipanti,
+                titolo: otherTitle,
+                messaggio: otherMsg,
+                data: {
+                  'tipo': 'info_evento',
+                  'eventoId': canonicalEvId,
+                },
+              ),
+            );
+          } catch (_) {}
+        }
       }
 
       return Response.ok(

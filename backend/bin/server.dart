@@ -506,6 +506,7 @@ void main() async {
   app.get('/api/eventi', eventoCtrl.getEventi);
   app.post('/api/eventi/crea', eventoCtrl.creaEvento);
   app.post('/api/eventi/partecipa', eventoCtrl.partecipaEvento);
+  app.post('/api/eventi/rifiuta', eventoCtrl.rifiutaInvitoEvento);
   app.post('/api/eventi/esci', eventoCtrl.esciEvento);
   app.post('/api/eventi/elimina', eventoCtrl.eliminaEvento);
   app.post('/api/eventi/invita', eventoCtrl.invitaAmici);

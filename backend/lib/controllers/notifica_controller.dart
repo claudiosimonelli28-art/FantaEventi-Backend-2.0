@@ -785,6 +785,9 @@ class NotificaController {
             final List<dynamic> currentInv = List.from(evDoc['invitati'] ?? []);
             final List<dynamic> currentRifiutati = List.from(evDoc['rifiutati'] ?? []);
 
+            final resolvedCreator = NicknameHelper.resolve(rawCreator, uDocs);
+            final displayTitolo = evTitolo.isNotEmpty ? evTitolo : 'Evento';
+
             if (isPro) {
               if (currentRifiutati.any((r) => NicknameHelper.isSame(r.toString(), resolvedUtente, uDocs))) {
                 return Response.forbidden(
@@ -803,8 +806,11 @@ class NotificaController {
                 );
               }
 
+              final bool eraGiaPart =
+                  currentPart.any((p) => NicknameHelper.isSame(p.toString(), resolvedUtente, uDocs));
+
               currentInv.removeWhere((i) => NicknameHelper.isSame(i.toString(), resolvedUtente, uDocs));
-              if (!currentPart.any((p) => NicknameHelper.isSame(p.toString(), resolvedUtente, uDocs))) {
+              if (!eraGiaPart) {
                 currentPart.add(resolvedUtente);
               }
 
@@ -817,14 +823,51 @@ class NotificaController {
                 selector,
                 modify.set('stato', 'accettato').set('votoEspresso', 'pro').set('letto', true),
               );
+
+              // Notifica all'organizzatore (in-app + push) dell'invito accettato
+              if (!eraGiaPart &&
+                  resolvedCreator.isNotEmpty &&
+                  !NicknameHelper.isSame(resolvedCreator, resolvedUtente, uDocs)) {
+                final notifTitle = '✅ Invito Accettato: $displayTitolo';
+                final notifMsg =
+                    '@$resolvedUtente ha accettato il tuo invito e parteciperà all\'evento "$displayTitolo"!';
+                try {
+                  await DbService.instance.notificheCollection.insertOne({
+                    'mittente': resolvedUtente,
+                    'destinatario': resolvedCreator,
+                    'titolo': notifTitle,
+                    'messaggio': notifMsg,
+                    'eventoId': evRealHex,
+                    'eventoTitolo': displayTitolo,
+                    'tipo': 'risposta_invito',
+                    'stato': 'consegnato',
+                    'letto': false,
+                    'data': now.toIso8601String(),
+                  });
+                  unawaited(
+                    FcmService.instance.inviaPushAUtenti(
+                      [resolvedCreator],
+                      titolo: notifTitle,
+                      messaggio: notifMsg,
+                      data: {
+                        'tipo': 'risposta_invito',
+                        'eventoId': evRealHex,
+                      },
+                    ),
+                  );
+                } catch (_) {}
+              }
             } else {
               // RIFIUTO DEFINITIVO INVITO EVENTO:
+              final bool eraGiaRifiutato =
+                  currentRifiutati.any((r) => NicknameHelper.isSame(r.toString(), resolvedUtente, uDocs));
+
               // 1) Rimuovi da invitati (e da partecipanti se non creatore) e aggiungi in rifiutati
               currentInv.removeWhere((i) => NicknameHelper.isSame(i.toString(), resolvedUtente, uDocs));
-              if (!NicknameHelper.isSame(rawCreator, resolvedUtente, uDocs)) {
+              if (!NicknameHelper.isSame(resolvedCreator, resolvedUtente, uDocs)) {
                 currentPart.removeWhere((p) => NicknameHelper.isSame(p.toString(), resolvedUtente, uDocs));
               }
-              if (!currentRifiutati.any((r) => NicknameHelper.isSame(r.toString(), resolvedUtente, uDocs))) {
+              if (!eraGiaRifiutato) {
                 currentRifiutati.add(resolvedUtente);
               }
 
@@ -850,6 +893,41 @@ class NotificaController {
                 if (sameEv || n['_id'] == doc['_id']) {
                   await DbService.instance.notificheCollection.remove(where.id(n['_id'] as ObjectId));
                 }
+              }
+
+              // 3) Notifica all'organizzatore (in-app + push) del rifiuto invito
+              if (!eraGiaRifiutato &&
+                  resolvedCreator.isNotEmpty &&
+                  !NicknameHelper.isSame(resolvedCreator, resolvedUtente, uDocs)) {
+                final nowIso = ItalianTime.now().toIso8601String();
+                final notifTitle = '❌ Invito Rifiutato: $displayTitolo';
+                final notifMsg =
+                    '@$resolvedUtente ha rifiutato l\'invito all\'evento "$displayTitolo".';
+                try {
+                  await DbService.instance.notificheCollection.insertOne({
+                    'mittente': resolvedUtente,
+                    'destinatario': resolvedCreator,
+                    'titolo': notifTitle,
+                    'messaggio': notifMsg,
+                    'eventoId': evRealHex,
+                    'eventoTitolo': displayTitolo,
+                    'tipo': 'risposta_invito',
+                    'stato': 'consegnato',
+                    'letto': false,
+                    'data': nowIso,
+                  });
+                  unawaited(
+                    FcmService.instance.inviaPushAUtenti(
+                      [resolvedCreator],
+                      titolo: notifTitle,
+                      messaggio: notifMsg,
+                      data: {
+                        'tipo': 'risposta_invito',
+                        'eventoId': evRealHex,
+                      },
+                    ),
+                  );
+                } catch (_) {}
               }
             }
           } else {

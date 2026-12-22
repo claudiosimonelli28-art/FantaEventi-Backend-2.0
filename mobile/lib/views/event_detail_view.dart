@@ -683,118 +683,192 @@ class _EventDetailViewState extends State<EventDetailView> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Bottoni d'Azione
-                  Row(
-                    children: [
-                      if (!giaPartecipa)
+                  // Bottoni d'Azione (Accetta / Rifiuta Invito per invitati in sospeso, oppure Proponi Bonus / Malus per partecipanti)
+                  if (!giaPartecipa &&
+                      !_evento.isAnnullato &&
+                      !_evento.isConcluso &&
+                      !_evento.isInCorso &&
+                      _viewModel.isInvitatoInSospeso)
+                    Row(
+                      children: [
                         Expanded(
                           child: ElevatedButton.icon(
-                            onPressed: (_evento.isConcluso || _evento.isInCorso || _evento.isAnnullato)
-                                ? null
-                                : () async {
-                                    try {
-                                      final wasInvited = _invitatiInSospeso.contains(_viewModel.currentUserNick);
-                                      await _viewModel.partecipaAdEvento();
-                                      widget.onRefresh();
-                                      if (!mounted) return;
-                                      AppToast.showSuccess(
-                                        context,
-                                        wasInvited ? 'Invito accettato! 🎉' : 'Iscrizione completata! 🎉',
-                                        wasInvited
-                                            ? 'Hai accettato l\'invito a "${_evento.titolo}".'
-                                            : 'Ti sei iscritto a "${_evento.titolo}".',
-                                      );
-                                    } catch (e) {
-                                      if (!mounted) return;
-                                      AppToast.showError(
-                                        context,
-                                        'Errore iscrizione',
-                                        e.toString().replaceAll('Exception: ', ''),
-                                      );
-                                    }
-                                  },
-                            icon: Icon(
-                              _evento.isAnnullato
-                                  ? Icons.cancel_outlined
-                                  : (_evento.isConcluso
-                                      ? Icons.flag_rounded
-                                      : _evento.isInCorso
-                                          ? Icons.lock_clock_rounded
-                                          : (_invitatiInSospeso.contains(_viewModel.currentUserNick)
-                                              ? Icons.check_circle_rounded
-                                              : Icons.person_add)),
-                              color: (_evento.isAnnullato || _evento.isConcluso || _evento.isInCorso)
-                                  ? const Color(0xFF8177A8)
-                                  : (_invitatiInSospeso.contains(_viewModel.currentUserNick)
-                                      ? Colors.white
-                                      : const Color(0xFF100B20)),
-                            ),
-                            label: Text(
-                              _evento.isAnnullato
-                                  ? 'EVENTO ANNULLATO'
-                                  : (_evento.isConcluso
-                                      ? 'EVENTO CONCLUSO'
-                                      : _evento.isInCorso
-                                          ? 'ISCRIZIONI CHIUSE'
-                                          : (_invitatiInSospeso.contains(_viewModel.currentUserNick)
-                                              ? 'ACCETTA INVITO'
-                                              : 'PARTECIPA')),
+                            onPressed: () async {
+                              try {
+                                await _viewModel.partecipaAdEvento();
+                                widget.onRefresh();
+                                if (!mounted) return;
+                                AppToast.showSuccess(
+                                  context,
+                                  'Invito Accettato!',
+                                  'Hai accettato l\'invito a "${_evento.titolo}"!',
+                                );
+                              } catch (e) {
+                                if (!mounted) return;
+                                AppToast.showError(
+                                  context,
+                                  'Errore iscrizione',
+                                  e.toString().replaceAll('Exception: ', ''),
+                                );
+                              }
+                            },
+                            icon: const Icon(Icons.check_circle_rounded, color: Colors.white, size: 19),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'ACCETTA INVITO',
+                                style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12.5),
+                              ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: (_evento.isAnnullato || _evento.isConcluso || _evento.isInCorso)
-                                  ? const Color(0xFF493B73)
-                                  : (_invitatiInSospeso.contains(_viewModel.currentUserNick)
-                                      ? const Color(0xFF35E08A)
-                                      : const Color(0xFFCEFF32)),
-                              foregroundColor: (_evento.isAnnullato || _evento.isConcluso || _evento.isInCorso)
-                                  ? const Color(0xFF8177A8)
-                                  : (_invitatiInSospeso.contains(_viewModel.currentUserNick)
-                                      ? Colors.white
-                                      : const Color(0xFF100B20)),
-                              disabledBackgroundColor: const Color(0xFF493B73),
-                              disabledForegroundColor: const Color(0xFF8177A8),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              backgroundColor: const Color(0xFF35E08A),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             ),
                           ),
                         ),
-                      if (!giaPartecipa && (giaPartecipa || isCreatore)) const SizedBox(width: 12),
-
-                      if ((giaPartecipa || isCreatore) && !_evento.isAnnullato && _evento.stato.trim().toLowerCase() != 'concluso' && !DateTime.now().isAfter(_evento.dataFine))
+                        const SizedBox(width: 10),
                         Expanded(
-                          child: ElevatedButton.icon(
-                            key: TutorialController.instance.isTutorialEvent(_evento) ? TutorialController.instance.keyProponiBonus : null,
-                            onPressed: () async {
-                              if (TutorialController.instance.stage == TutorialStage.step5_in_event_detail &&
-                                  TutorialController.instance.isTutorialEvent(_evento)) {
-                                TutorialController.instance.setStage(TutorialStage.step6_in_add_bonus);
-                              }
-                              await Navigator.of(context).push(
-                                MaterialPageRoute(builder: (_) => AddBonusMalusView(evento: _evento)),
-                              );
-                              widget.onRefresh();
-                              if (TutorialController.instance.stage == TutorialStage.step7_view_votazioni && mounted) {
-                                Navigator.pop(context);
-                              }
-                            },
-                            icon: const Icon(Icons.stars, color: Colors.white),
-                            label: const Text('PROPONI BONUS'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF6E10F7),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                                side: (TutorialController.instance.stage == TutorialStage.step5_in_event_detail &&
-                                        TutorialController.instance.isTutorialEvent(_evento))
-                                    ? const BorderSide(color: Color(0xFFCEFF32), width: 2)
-                                    : BorderSide.none,
+                          child: OutlinedButton.icon(
+                            onPressed: _confermaERifiutaInvito,
+                            icon: const Icon(Icons.cancel_rounded, color: Color(0xFFFF5C6C), size: 19),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'RIFIUTA INVITO',
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12.5,
+                                  color: const Color(0xFFFF8A96),
+                                ),
                               ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: const Color(0xFFFF5C6C).withValues(alpha: 0.10),
+                              side: const BorderSide(color: Color(0xFFFF5C6C), width: 1.4),
+                              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             ),
                           ),
                         ),
-                    ],
-                  ),
+                      ],
+                    )
+                  else
+                    Row(
+                      children: [
+                        if (!giaPartecipa)
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: (_evento.isConcluso || _evento.isInCorso || _evento.isAnnullato)
+                                  ? null
+                                  : () async {
+                                      try {
+                                        await _viewModel.partecipaAdEvento();
+                                        widget.onRefresh();
+                                        if (!mounted) return;
+                                        AppToast.showSuccess(
+                                          context,
+                                          'Iscrizione completata!',
+                                          'Ti sei iscritto a "${_evento.titolo}".',
+                                        );
+                                      } catch (e) {
+                                        if (!mounted) return;
+                                        AppToast.showError(
+                                          context,
+                                          'Errore iscrizione',
+                                          e.toString().replaceAll('Exception: ', ''),
+                                        );
+                                      }
+                                    },
+                              icon: Icon(
+                                _evento.isAnnullato
+                                    ? Icons.cancel_outlined
+                                    : (_evento.isConcluso
+                                        ? Icons.flag_rounded
+                                        : _evento.isInCorso
+                                            ? Icons.lock_clock_rounded
+                                            : Icons.person_add),
+                                color: (_evento.isAnnullato || _evento.isConcluso || _evento.isInCorso)
+                                    ? const Color(0xFF8177A8)
+                                    : const Color(0xFF100B20),
+                              ),
+                              label: Text(
+                                _evento.isAnnullato
+                                    ? 'EVENTO ANNULLATO'
+                                    : (_evento.isConcluso
+                                        ? 'EVENTO CONCLUSO'
+                                        : _evento.isInCorso
+                                            ? 'ISCRIZIONI CHIUSE'
+                                            : 'PARTECIPA'),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: (_evento.isAnnullato || _evento.isConcluso || _evento.isInCorso)
+                                    ? const Color(0xFF493B73)
+                                    : const Color(0xFFCEFF32),
+                                foregroundColor: (_evento.isAnnullato || _evento.isConcluso || _evento.isInCorso)
+                                    ? const Color(0xFF8177A8)
+                                    : const Color(0xFF100B20),
+                                disabledBackgroundColor: const Color(0xFF493B73),
+                                disabledForegroundColor: const Color(0xFF8177A8),
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              ),
+                            ),
+                          ),
+                        if (!giaPartecipa && (giaPartecipa || isCreatore)) const SizedBox(width: 12),
+
+                        if ((giaPartecipa || isCreatore) &&
+                            !_evento.isAnnullato &&
+                            _evento.stato.trim().toLowerCase() != 'concluso' &&
+                            !DateTime.now().isAfter(_evento.dataFine))
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              key: TutorialController.instance.isTutorialEvent(_evento)
+                                  ? TutorialController.instance.keyProponiBonus
+                                  : null,
+                              onPressed: () async {
+                                if (TutorialController.instance.stage == TutorialStage.step5_in_event_detail &&
+                                    TutorialController.instance.isTutorialEvent(_evento)) {
+                                  TutorialController.instance.setStage(TutorialStage.step6_in_add_bonus);
+                                }
+                                await Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (_) => AddBonusMalusView(evento: _evento)),
+                                );
+                                widget.onRefresh();
+                                if (TutorialController.instance.stage == TutorialStage.step7_view_votazioni && mounted) {
+                                  Navigator.pop(context);
+                                }
+                              },
+                              icon: const Icon(Icons.stars_rounded, color: Color(0xFFCEFF32), size: 20),
+                              label: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  'PROPONI BONUS / MALUS',
+                                  style: GoogleFonts.poppins(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13.5,
+                                    letterSpacing: 0.3,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF6E10F7),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  side: (TutorialController.instance.stage == TutorialStage.step5_in_event_detail &&
+                                          TutorialController.instance.isTutorialEvent(_evento))
+                                      ? const BorderSide(color: Color(0xFFCEFF32), width: 2)
+                                      : BorderSide.none,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   if (giaPartecipa && !isCreatore && !_evento.isAnnullato && !_evento.isConcluso && !isTutorial) ...[
                     const SizedBox(height: 12),
                     SizedBox(
@@ -830,6 +904,91 @@ class _EventDetailViewState extends State<EventDetailView> {
   );
       },
     );
+  }
+
+  Future<void> _confermaERifiutaInvito() async {
+    final ev = _viewModel.evento;
+    final bool? conferma = await showDialog<bool>(
+      context: context,
+      builder: (dCtx) => AlertDialog(
+        backgroundColor: const Color(0xFF1B1433),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Color(0xFFFF5C6C), width: 1.4),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.cancel_rounded, color: Color(0xFFFF5C6C), size: 24),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Rifiuta Invito?',
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          'Vuoi rifiutare l\'invito all\'evento "${ev.titolo}"? L\'organizzatore riceverà una notifica e l\'evento verrà rimosso dal tuo feed.',
+          style: GoogleFonts.inter(
+            color: const Color(0xFFD8D2EE),
+            fontSize: 13.5,
+            height: 1.4,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dCtx, false),
+            child: Text(
+              'ANNULLA',
+              style: GoogleFonts.poppins(
+                color: const Color(0xFFAAA1C7),
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dCtx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF5C6C),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: Text(
+              'RIFIUTA INVITO',
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w800, fontSize: 12.5),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (conferma != true || !mounted) return;
+
+    try {
+      final msg = await _viewModel.rifiutaInvitoEvento();
+      widget.onRefresh();
+      if (!mounted) return;
+      AppToast.showInfo(
+        context,
+        'Invito Rifiutato',
+        msg,
+        const Duration(seconds: 3),
+      );
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      AppToast.showError(
+        context,
+        'Errore rifiuto invito',
+        e.toString().replaceAll('Exception: ', ''),
+      );
+    }
   }
 
   Future<void> _confermaEdEsciDallEvento() async {
@@ -991,25 +1150,33 @@ class _EventDetailViewState extends State<EventDetailView> {
                   children: [
                     Text(
                       'QUORUM VOTAZIONI LIVE',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.poppins(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: const Color(0xFFB99AFF),
-                        letterSpacing: 0.8,
+                        letterSpacing: 0.6,
                       ),
                     ),
+                    const SizedBox(height: 2),
                     Row(
                       children: [
-                        Text(
-                          'Maggioranza Assoluta Evento',
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            color: const Color(0xFFAAA1C7),
-                            fontWeight: FontWeight.w500,
+                        Flexible(
+                          child: Text(
+                            'Maggioranza Assoluta Evento',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.inter(
+                              fontSize: 11.5,
+                              color: const Color(0xFFAAA1C7),
+                              fontWeight: FontWeight.w500,
+                              height: 1.2,
+                            ),
                           ),
                         ),
                         if (_viewModel.isSyncing) ...[
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 6),
                           const SizedBox(
                             width: 10,
                             height: 10,
@@ -1021,6 +1188,7 @@ class _EventDetailViewState extends State<EventDetailView> {
                   ],
                 ),
               ),
+              const SizedBox(width: 10),
               InkWell(
                 onTap: () => ContextInfoModal.mostra(context, tipo: ContextInfoType.dettaglioEvento),
                 borderRadius: BorderRadius.circular(8),
@@ -2612,8 +2780,8 @@ class _EventDetailViewState extends State<EventDetailView> {
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  const Text('📺', style: TextStyle(fontSize: 10)),
-                                                  const SizedBox(width: 3),
+                                                  const Acid3dIcon(AcidNightAssets.giustiziere, size: 12),
+                                                  const SizedBox(width: 3.5),
                                                   Text(
                                                     'ASSEGNATO TRAMITE F.E.A.R.',
                                                     style: GoogleFonts.poppins(

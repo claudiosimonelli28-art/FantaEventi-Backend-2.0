@@ -279,57 +279,89 @@ class EventCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: isIscrizioniChiuse ? null : onPartecipa,
-                  icon: Icon(
-                    isAnnullato
-                        ? Icons.cancel_outlined
-                        : isConcluso
-                            ? Icons.flag_rounded
-                            : (isInCorso && !isPartecipante)
-                                ? Icons.lock_clock_rounded
-                                : isPartecipante
-                                    ? Icons.check_circle_rounded
-                                    : isInvitato
-                                        ? Icons.pending_actions_rounded
-                                        : Icons.lock_outline_rounded,
-                    size: 18,
-                  ),
-                  label: Text(
-                    isAnnullato
-                        ? 'EVENTO ANNULLATO (NESSUN PARTECIPANTE)'
-                        : isConcluso
-                            ? 'EVENTO CONCLUSO'
-                            : (isInCorso && !isPartecipante)
-                                ? (isInvitato ? 'TEMPO SCADUTO (EVENTO IN CORSO)' : 'ISCRIZIONI CHIUSE (IN CORSO)')
-                                : isPartecipante
-                                    ? 'GIÀ PARTECIPANTE'
-                                    : isInvitato
-                                        ? 'INVITO IN SOSPESO (RISPONDI)'
-                                        : 'EVENTO PRIVATO (SOLO SU INVITO)',
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
+              if (!isAnnullato && !isConcluso && isPartecipante)
+                // Banner verde statico e NON cliccabile per chi partecipa già all'evento
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {},
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF35E08A),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.check_circle_rounded,
+                          size: 18,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'GIÀ PARTECIPANTE',
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isIscrizioniChiuse
-                        ? const Color(0xFF493B73)
-                        : isPartecipante
-                            ? const Color(0xFF35E08A)
-                            : isInvitato
-                                ? const Color(0xFF8EBC12)
-                                : const Color(0xFF6E10F7),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                )
+              else
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: isIscrizioniChiuse
+                        ? null
+                        : (isInvitato ? onTap : onPartecipa),
+                    icon: Icon(
+                      isAnnullato
+                          ? Icons.cancel_outlined
+                          : isConcluso
+                              ? Icons.flag_rounded
+                              : (isInCorso && !isPartecipante)
+                                  ? Icons.lock_clock_rounded
+                                  : isInvitato
+                                      ? Icons.pending_actions_rounded
+                                      : Icons.lock_outline_rounded,
+                      size: 18,
+                    ),
+                    label: Text(
+                      isAnnullato
+                          ? 'EVENTO ANNULLATO (NESSUN PARTECIPANTE)'
+                          : isConcluso
+                              ? 'EVENTO CONCLUSO'
+                              : (isInCorso && !isPartecipante)
+                                  ? (isInvitato
+                                      ? 'TEMPO SCADUTO (EVENTO IN CORSO)'
+                                      : 'ISCRIZIONI CHIUSE (IN CORSO)')
+                                  : isInvitato
+                                      ? 'INVITO IN SOSPESO (RISPONDI)'
+                                      : 'EVENTO PRIVATO (SOLO SU INVITO)',
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isIscrizioniChiuse
+                          ? const Color(0xFF493B73)
+                          : isInvitato
+                              ? const Color(0xFF8EBC12)
+                              : const Color(0xFF6E10F7),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
