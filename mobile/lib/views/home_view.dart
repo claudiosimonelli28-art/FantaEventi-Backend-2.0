@@ -154,8 +154,26 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
         _viewModel.refreshNotifications();
       }
     };
+    PushNotificationService.instance.onSwitchHomeTab = (int tabIdx) {
+      if (mounted && tabIdx >= 0 && tabIdx < _tabController.length) {
+        _tabController.animateTo(tabIdx);
+        _loadData(forceRefresh: true);
+      }
+    };
+    PushNotificationService.instance.onRefreshHomeData = () {
+      if (mounted) {
+        _loadData(forceRefresh: true);
+      }
+    };
     _viewModel.inizializza();
     _checkInitialModals();
+
+    // Consuma eventuale notifica push cliccata ad app completamente chiusa (cold start con auto-login)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && PushNotificationService.hasPendingRoute) {
+        PushNotificationService.consumePendingRoute(context);
+      }
+    });
   }
 
   @override
@@ -620,6 +638,8 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
 
   @override
   void dispose() {
+    PushNotificationService.instance.onSwitchHomeTab = null;
+    PushNotificationService.instance.onRefreshHomeData = null;
     WidgetsBinding.instance.removeObserver(this);
     TutorialController.instance.removeListener(_onTutorialChanged);
     for (final c in _bmSearchControllers.values) {

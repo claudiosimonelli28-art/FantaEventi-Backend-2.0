@@ -25,22 +25,24 @@ void main() async {
     debugPrint('Firebase initializeApp notice: $e');
   }
 
-  // Inizializza notifiche push Firebase e canali di sistema
-  try {
-    await PushNotificationService.instance.initialize();
-  } catch (e) {
-    debugPrint('PushNotificationService initialize notice: $e');
-  }
-
+  // Esegui prima l'auto-login così ApiService().currentUser è già pronto
+  // quando PushNotificationService intercetta una push cliccata a freddo (app chiusa)!
   bool isLoggedIn = false;
   try {
     final initialUser = await ApiService().tryAutoLogin();
     isLoggedIn = initialUser != null;
+  } catch (e) {
+    debugPrint('AutoLogin notice: $e');
+  }
+
+  // Inizializza notifiche push Firebase e canali di sistema
+  try {
+    await PushNotificationService.instance.initialize();
     if (isLoggedIn) {
       unawaited(PushNotificationService.instance.syncCurrentDeviceToken());
     }
   } catch (e) {
-    debugPrint('AutoLogin notice: $e');
+    debugPrint('PushNotificationService initialize notice: $e');
   }
 
   runApp(FantaEventiApp(isLoggedIn: isLoggedIn));

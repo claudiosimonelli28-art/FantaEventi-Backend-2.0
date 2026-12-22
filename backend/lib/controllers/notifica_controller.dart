@@ -985,7 +985,7 @@ class NotificaController {
                 [mittente],
                 titolo: '👥 Richiesta di Amicizia Accettata!',
                 messaggio: acceptMsg,
-                data: {'tipo': 'amicizia'},
+                data: {'tipo': 'amicizia_accettata'},
               ),
             );
             UtenteController.invalidateCache();

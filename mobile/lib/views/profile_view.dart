@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../models/utente.dart';
 import '../services/api_service.dart';
 import '../services/push_notification_service.dart';
@@ -19,11 +18,17 @@ import '../widgets/acid_night_icons.dart';
 import '../widgets/no_ads_vip_modal.dart';
 import '../services/admob_service.dart';
 import 'fanta_spicci_shop_modal.dart';
+import 'gdpr_privacy_view.dart';
 
 class ProfileView extends StatefulWidget {
   final bool openModerationOnStart;
+  final bool openFriendsOnStart;
 
-  const ProfileView({super.key, this.openModerationOnStart = false});
+  const ProfileView({
+    super.key,
+    this.openModerationOnStart = false,
+    this.openFriendsOnStart = false,
+  });
 
   @override
   State<ProfileView> createState() => _ProfileViewState();
@@ -89,6 +94,12 @@ class _ProfileViewState extends State<ProfileView> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           _mostraModalCentroModerazione();
+        }
+      });
+    } else if (widget.openFriendsOnStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _mostraModalAmici();
         }
       });
     }
@@ -3519,9 +3530,9 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                   const SizedBox(height: 24),
 
-                  // TUTELA DELLA COMMUNITY & PRIVACY
+                  // TUTELA DELLA COMMUNITY, PRIVACY & GDPR
                   Text(
-                    'TUTELA DELLA COMMUNITY & PRIVACY',
+                    'TUTELA DELLA COMMUNITY, PRIVACY & GDPR',
                     style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -3604,27 +3615,60 @@ class _ProfileViewState extends State<ProfileView> {
                         const Divider(color: Color(0xFF493B73), height: 1),
                         ListTile(
                           leading: Container(
-                            padding: const EdgeInsets.all(8),
+                            width: 38,
+                            height: 38,
+                            padding: const EdgeInsets.all(6),
+                            alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF35E08A).withValues(alpha: 0.15),
+                              color: const Color(0xFF100B20),
                               borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.55)),
                             ),
-                            child: const Icon(Icons.privacy_tip_outlined, color: Color(0xFF6AF0AA), size: 20),
+                            child: const Acid3dIcon(AcidNightAssets.feMonogramma, size: 22),
                           ),
-                          title: Text(
-                            'Privacy Policy & Termini',
-                            style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                          title: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'GDPR, Privacy Policy & Termini',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF35E08A).withValues(alpha: 0.18),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: const Color(0xFF35E08A).withValues(alpha: 0.5)),
+                                ),
+                                child: Text(
+                                  '2.0',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w800,
+                                    color: const Color(0xFF6AF0AA),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                           subtitle: Text(
-                            'Consulta l\'informativa GDPR e i Termini di Servizio',
+                            'Informativa completa GDPR, F.E.A.R., Album IA, FantaStore & Termini',
                             style: GoogleFonts.inter(fontSize: 11, color: const Color(0xFFAAA1C7)),
                           ),
-                          trailing: const Icon(Icons.open_in_new_rounded, color: Color(0xFF8177A8), size: 14),
-                          onTap: () async {
-                            final uri = Uri.parse('https://fantaeventi-backend-2-0.onrender.com/privacy');
-                            try {
-                              await launchUrl(uri, mode: LaunchMode.externalApplication);
-                            } catch (_) {}
+                          trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFCEFF32), size: 14),
+                          onTap: () {
+                            final nav = Navigator.of(context);
+                            Navigator.of(ctx).pop();
+                            nav.push(
+                              MaterialPageRoute(builder: (_) => const GdprPrivacyView()),
+                            );
                           },
                         ),
                       ],

@@ -11,11 +11,14 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api_service.dart';
 import '../models/evento.dart';
+import '../models/votazione.dart';
 import '../views/event_detail_view.dart';
 import '../views/vote_view.dart';
 import '../views/notifications_modal.dart';
 import '../views/profile_view.dart';
 import '../views/login_view.dart';
+import '../views/var_decision_modal.dart';
+import '../views/var_witness_modal.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -36,6 +39,15 @@ class PushNotificationService {
 
   /// Callback invocato alla ricezione di una notifica push in primo piano
   VoidCallback? onNotificationReceived;
+
+  /// Callback registrato dalla HomeView per cambiare tab (0=Eventi, 1=Bonus/Malus, 2=Votazioni Live)
+  void Function(int tabIndex)? onSwitchHomeTab;
+
+  /// Callback registrato dalla HomeView per forzare un refresh dati al rientro da push
+  VoidCallback? onRefreshHomeData;
+
+  static String? _lastClickFingerprint;
+  static DateTime? _lastClickTimestamp;
 
   static bool _isShowingBanModal = false;
   static bool _isHandlingSessionDisplaced = false;
@@ -530,10 +542,10 @@ class PushNotificationService {
           handleNotificationClick(message.data);
         });
 
-        // 3. Notifica cliccata con App CHIUSA / TERMINATA
+        // 3. Notifica cliccata con App CHIUSA / TERMINATA (FCM remota o notifica locale Android)
         if (_messaging != null) {
           final initialMessage = await _messaging!.getInitialMessage();
-          if (initialMessage != null) {
+          if (initialMessage != null && initialMessage.data.isNotEmpty) {
             handleNotificationClick(initialMessage.data);
           }
 
@@ -542,6 +554,17 @@ class PushNotificationService {
             syncCurrentDeviceToken(overrideToken: newToken);
           });
         }
+
+        try {
+          final launchDetails = await _localNotifications.getNotificationAppLaunchDetails();
+          if (launchDetails?.didNotificationLaunchApp == true) {
+            final payloadStr = launchDetails?.notificationResponse?.payload;
+            if (payloadStr != null && payloadStr.isNotEmpty) {
+              final data = jsonDecode(payloadStr) as Map<String, dynamic>;
+              handleNotificationClick(data);
+            }
+          }
+        } catch (_) {}
       } catch (e) {
         debugPrint('Notice ascoltatori FirebaseMessaging: $e');
       }
@@ -832,26 +855,39 @@ class PushNotificationService {
   }
 
   /// Gestisce il tocco su una notifica da tendina:
-  /// - Se l'utente è loggato (Remember Me attivo): naviga subito alla destinazione.
+  /// - Se l'utente è loggato (Remember Me attivo): naviga subito alla destinazione (o la accoda se la UI sta ancora montando il primo frame).
   /// - Se NON è loggato: salva i dati in pendingNotificationData in attesa del Login.
   void handleNotificationClick(Map<String, dynamic> data) {
     if (data.isEmpty) return;
 
+    // Guardia anti-doppio tap / doppia emissione ravvicinata (FCM + local plugin)
+    final fp = '${data['tipo'] ?? ''}|${data['eventoId'] ?? ''}|${data['bonusId'] ?? ''}|${data['varId'] ?? ''}';
+    final now = DateTime.now();
+    if (_lastClickFingerprint == fp &&
+        _lastClickTimestamp != null &&
+        now.difference(_lastClickTimestamp!).inMilliseconds < 1800) {
+      return;
+    }
+    _lastClickFingerprint = fp;
+    _lastClickTimestamp = now;
+
     final curUser = ApiService().currentUser;
-    if (curUser != null) {
-      // Già autenticato: naviga direttamente
-      navigateWithData(data);
+    final navCtx = navigatorKey.currentContext;
+    if (curUser != null && navCtx != null) {
+      // Già autenticato e albero di navigazione pronto: naviga subito
+      navigateWithData(data, navCtx);
     } else {
-      // Non autenticato: memorizza per il post-login
+      // App appena avviata da chiusa (prima di runApp) oppure utente non ancora loggato:
+      // HomeView / LoginView consumeranno pendingNotificationData appena montate!
       pendingNotificationData = Map<String, dynamic>.from(data);
-      debugPrint('Notifica memorizzata per il post-login: $data');
+      debugPrint('Notifica memorizzata per apertura automatica all\'avvio: $data');
     }
   }
 
-  /// Indica se c'è una destinazione in attesa di essere aperta dopo il login
+  /// Indica se c'è una destinazione in attesa di essere aperta dopo l'avvio o il login
   static bool get hasPendingRoute => pendingNotificationData != null && pendingNotificationData!.isNotEmpty;
 
-  /// Consuma la destinazione pendente dopo l'avvenuto login
+  /// Consuma la destinazione pendente dopo l'avvio della HomeView o l'avvenuto login
   static void consumePendingRoute([BuildContext? context]) {
     if (pendingNotificationData == null) return;
     final data = Map<String, dynamic>.from(pendingNotificationData!);
@@ -863,11 +899,13 @@ class PushNotificationService {
   static void navigateWithData(Map<String, dynamic> data, [BuildContext? context]) {
     final navContext = context ?? navigatorKey.currentContext;
     if (navContext == null) {
-      // Se il BuildContext del navigator non è ancora disponibile, attende il frame successivo
+      pendingNotificationData = Map<String, dynamic>.from(data);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final retryCtx = navigatorKey.currentContext;
-        if (retryCtx != null) {
-          _performNavigation(retryCtx, data);
+        if (retryCtx != null && pendingNotificationData != null) {
+          final pending = Map<String, dynamic>.from(pendingNotificationData!);
+          pendingNotificationData = null;
+          _performNavigation(retryCtx, pending);
         }
       });
       return;
@@ -877,111 +915,265 @@ class PushNotificationService {
   }
 
   static void _apriCentroNotifiche(BuildContext context) {
+    final activeCtx = navigatorKey.currentContext ?? context;
+    if (!activeCtx.mounted) return;
     showModalBottomSheet(
-      context: context,
+      context: activeCtx,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: NotificationsModal(
-          onRefreshHome: () {},
+          onRefreshHome: () => instance.onRefreshHomeData?.call(),
+          onNavigateTab: (tabIdx) => instance.onSwitchHomeTab?.call(tabIdx),
         ),
       ),
     );
   }
 
+  static void _tornaAllaHomeRoot({int tabIndex = 0}) {
+    final nav = navigatorKey.currentState;
+    if (nav != null && nav.canPop()) {
+      nav.popUntil((route) => route.isFirst);
+    }
+    instance.onSwitchHomeTab?.call(tabIndex);
+    instance.onRefreshHomeData?.call();
+  }
+
   static void _performNavigation(BuildContext context, Map<String, dynamic> data) async {
-    final tipo = (data['tipo'] ?? '').toString().toLowerCase();
-    final eventoId = (data['eventoId'] ?? '').toString();
-    final bonusId = (data['bonusId'] ?? '').toString();
+    final tipo = (data['tipo'] ?? '').toString().trim().toLowerCase();
+    final eventoId = (data['eventoId'] ?? '').toString().trim();
+    final bonusId = (data['bonusId'] ?? '').toString().trim();
+    final varId = (data['varId'] ?? data['idRichiestaVar'] ?? '').toString().trim();
 
     try {
-      if (tipo == 'invito' ||
-          tipo == 'evento' ||
-          tipo == 'evento_in_scadenza' ||
-          tipo == 'evento_concluso') {
-        if (eventoId.isNotEmpty) {
+      // 1. GESTIONE IMMEDIATA BAN ACCOUNT
+      if (tipo == 'ban_utente') {
+        enforceAccountSuspension();
+        return;
+      }
+
+      // 2. NUOVA PROPOSTA BONUS/MALUS DA VOTARE -> Precisa sulla votazione cliccata (con Votazioni Live sotto!)
+      if (tipo == 'votazione' || tipo == 'bonus_malus' || tipo.contains('proposta')) {
+        _tornaAllaHomeRoot(tabIndex: 2);
+        final votazioni = await ApiService().getVotazioni();
+        Votazione? targetVote;
+
+        // Priorità 1: Match rigoroso ed esclusivo per bonusId (mai mischiare con altre proposte dello stesso evento!)
+        if (bonusId.isNotEmpty) {
+          final cleanBId = bonusId.toLowerCase();
+          for (final vot in votazioni) {
+            final vId = vot.id.trim().toLowerCase();
+            final vBmId = (vot.bonusMalus?.id ?? '').trim().toLowerCase();
+            if (vId == cleanBId || (vBmId.isNotEmpty && vBmId == cleanBId)) {
+              targetVote = vot;
+              break;
+            }
+          }
+        }
+
+        // Priorità 2: Solo se bonusId non era presente, cerca l'ULTIMA votazione ancora IN CORSO di quell'evento
+        if (targetVote == null && eventoId.isNotEmpty) {
+          final cleanEvId = eventoId.toLowerCase();
+          final activeForEvent = votazioni.where((vot) {
+            final bmEv = (vot.bonusMalus?.eventoId ?? '').trim().toLowerCase();
+            return bmEv == cleanEvId && vot.stato.trim().toLowerCase() == 'in_corso';
+          }).toList();
+          if (activeForEvent.isNotEmpty) {
+            targetVote = activeForEvent.last;
+          }
+        }
+
+        final nav = navigatorKey.currentState;
+        if (targetVote != null && nav != null) {
+          final vToOpen = targetVote;
+          nav.push(
+            MaterialPageRoute(builder: (_) => VoteView(votazione: vToOpen)),
+          );
+        }
+        // Se la proposta era già stata cancellata, l'utente si trova già nella tab "Votazioni Live" (Tab 2)!
+        return;
+      }
+
+      // 3. REGOLA APPROVATA O RIFIUTATA
+      if (tipo == 'bonus_approvato' ||
+          tipo == 'malus_approvato' ||
+          tipo == 'regola_approvata' ||
+          tipo.contains('approvat')) {
+        // Porta direttamente nella tab "Bonus / Malus" (Tab 1) dove la regola approvata è ora attiva!
+        _tornaAllaHomeRoot(tabIndex: 1);
+        return;
+      }
+      if (tipo == 'regola_rifiutata') {
+        _tornaAllaHomeRoot(tabIndex: 2);
+        if (bonusId.isNotEmpty) {
+          final votazioni = await ApiService().getVotazioni();
+          final cleanBId = bonusId.toLowerCase();
+          for (final vot in votazioni) {
+            if (vot.id.trim().toLowerCase() == cleanBId ||
+                (vot.bonusMalus?.id ?? '').trim().toLowerCase() == cleanBId) {
+              navigatorKey.currentState?.push(
+                MaterialPageRoute(builder: (_) => VoteView(votazione: vot)),
+              );
+              break;
+            }
+          }
+        }
+        return;
+      }
+
+      // 4. TRIBUNALE F.E.A.R. (Giudice, Testimone, Esito Sentenza)
+      if (tipo.startsWith('var')) {
+        if ((tipo == 'var_richiesta_giudice' ||
+                tipo == 'var_giudice' ||
+                tipo == 'richiesta_var' ||
+                tipo.contains('giudice')) &&
+            varId.isNotEmpty) {
+          _tornaAllaHomeRoot(tabIndex: 0);
+          final activeCtx = navigatorKey.currentContext ?? context;
+          if (activeCtx.mounted) {
+            showModalBottomSheet(
+              context: activeCtx,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (_) => VarDecisionModal(
+                varId: varId,
+                onResolved: () => instance.onRefreshHomeData?.call(),
+              ),
+            );
+          }
+          return;
+        }
+
+        if ((tipo == 'var_testimone' || tipo.contains('testimone')) && varId.isNotEmpty) {
+          _tornaAllaHomeRoot(tabIndex: 0);
+          final activeCtx = navigatorKey.currentContext ?? context;
+          if (activeCtx.mounted) {
+            showModalBottomSheet(
+              context: activeCtx,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (_) => VarWitnessModal(
+                varId: varId,
+                onVoted: () => instance.onRefreshHomeData?.call(),
+              ),
+            );
+          }
+          return;
+        }
+
+        // Esito sentenza F.E.A.R.: apri direttamente l'evento per vedere la classifica aggiornata!
+        if (tipo == 'var_esito' && eventoId.isNotEmpty) {
           final eventi = await ApiService().getEventi(forceRefresh: true);
           Evento? ev;
-          for (var e in eventi) {
-            if (e.id.toLowerCase() == eventoId.toLowerCase() || e.titolo.toLowerCase() == eventoId.toLowerCase()) {
+          for (final e in eventi) {
+            if (e.id.toLowerCase() == eventoId.toLowerCase() ||
+                e.titolo.toLowerCase() == eventoId.toLowerCase()) {
               ev = e;
               break;
             }
           }
-          if (ev != null && context.mounted) {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => EventDetailView(evento: ev!, onRefresh: () {})),
+          if (ev != null) {
+            _tornaAllaHomeRoot(tabIndex: 0);
+            final evToOpen = ev;
+            navigatorKey.currentState?.push(
+              MaterialPageRoute(
+                builder: (_) => EventDetailView(
+                  evento: evToOpen,
+                  onRefresh: () => instance.onRefreshHomeData?.call(),
+                ),
+              ),
             );
             return;
           }
         }
-      } else if (tipo == 'bonus_malus' || tipo.contains('proposta') || tipo == 'votazione') {
-        if (eventoId.isNotEmpty) {
-          final votazioni = await ApiService().getVotazioni();
-          final v = votazioni.firstWhere(
-            (vot) =>
-                (bonusId.isNotEmpty && (vot.id == bonusId || vot.bonusMalus?.id == bonusId)) ||
-                (vot.bonusMalus?.eventoId == eventoId),
-            orElse: () => votazioni.isNotEmpty ? votazioni.first : votazioni.first,
-          );
-          if (context.mounted) {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => VoteView(votazione: v)),
-            );
-            return;
-          }
+
+        _tornaAllaHomeRoot(tabIndex: 0);
+        final activeCtx = navigatorKey.currentContext ?? context;
+        if (activeCtx.mounted) {
+          _apriCentroNotifiche(activeCtx);
         }
-      } else if (tipo.startsWith('var')) {
-        if (context.mounted) {
-          _apriCentroNotifiche(context);
-          return;
-        }
-      } else if (tipo == 'ban_utente') {
-        enforceAccountSuspension();
         return;
-      } else if (tipo == 'segnalazione_utente') {
-        if (context.mounted) {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const ProfileView(openModerationOnStart: true)),
-          );
-          return;
-        }
-      } else if (tipo.contains('amicizia')) {
-        if (context.mounted) {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const ProfileView()),
-          );
-          return;
-        }
       }
 
-      // Fallback generico: se c'è un evento valido aprilo, altrimenti Centro Notifiche
-      if (eventoId.isNotEmpty) {
-        final eventi = await ApiService().getEventi(forceRefresh: true);
-        Evento? ev;
-        for (var e in eventi) {
-          if (e.id.toLowerCase() == eventoId.toLowerCase()) {
-            ev = e;
-            break;
+      // 5. EVENTI, INVITI, RISPOSTE INVITO, USCITE EVENTO E ASSEGNAZIONI PUNTI
+      if (tipo == 'invito' ||
+          tipo == 'risposta_invito' ||
+          tipo == 'info_evento' ||
+          tipo == 'evento_annullato' ||
+          tipo == 'evento' ||
+          tipo == 'evento_in_scadenza' ||
+          tipo == 'evento_concluso' ||
+          tipo == 'assegnazione_bonus' ||
+          tipo == 'assegnazione_malus' ||
+          eventoId.isNotEmpty) {
+        if (eventoId.isNotEmpty) {
+          final eventi = await ApiService().getEventi(forceRefresh: true);
+          Evento? ev;
+          for (final e in eventi) {
+            if (e.id.toLowerCase() == eventoId.toLowerCase() ||
+                e.titolo.toLowerCase() == eventoId.toLowerCase()) {
+              ev = e;
+              break;
+            }
+          }
+          if (ev != null) {
+            _tornaAllaHomeRoot(tabIndex: 0);
+            final evToOpen = ev;
+            navigatorKey.currentState?.push(
+              MaterialPageRoute(
+                builder: (_) => EventDetailView(
+                  evento: evToOpen,
+                  onRefresh: () => instance.onRefreshHomeData?.call(),
+                ),
+              ),
+            );
+            return;
           }
         }
-        if (ev != null && context.mounted) {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => EventDetailView(evento: ev!, onRefresh: () {})),
-          );
-          return;
-        }
+        _tornaAllaHomeRoot(tabIndex: 0);
+        return;
       }
 
-      if (context.mounted) {
-        _apriCentroNotifiche(context);
+      // 6. SEGNALAZIONI & MODERAZIONE
+      if (tipo == 'segnalazione_utente') {
+        _tornaAllaHomeRoot(tabIndex: 0);
+        navigatorKey.currentState?.push(
+          MaterialPageRoute(builder: (_) => const ProfileView(openModerationOnStart: true)),
+        );
+        return;
       }
+      if (tipo == 'ammonizione_utente' || tipo == 'riabilita_utente' || tipo == 'blocco_utente') {
+        _tornaAllaHomeRoot(tabIndex: 0);
+        final activeCtx = navigatorKey.currentContext ?? context;
+        if (activeCtx.mounted) {
+          _apriCentroNotifiche(activeCtx);
+        }
+        return;
+      }
+
+      // 7. AMICIZIE (Richiesta ricevuta -> Centro Notifiche per accettare; Accettata/Sblocco -> Lista Amici nel Profilo)
+      if (tipo == 'richiesta_amicizia') {
+        _tornaAllaHomeRoot(tabIndex: 0);
+        final activeCtx = navigatorKey.currentContext ?? context;
+        if (activeCtx.mounted) {
+          _apriCentroNotifiche(activeCtx);
+        }
+        return;
+      }
+      if (tipo.contains('amicizia') || tipo == 'sblocco_utente') {
+        _tornaAllaHomeRoot(tabIndex: 0);
+        navigatorKey.currentState?.push(
+          MaterialPageRoute(builder: (_) => const ProfileView(openFriendsOnStart: true)),
+        );
+        return;
+      }
+
+      // 8. NOTIFICHE GENERALI / BENVENUTO / TEST -> Porta direttamente sulla Home (Feed Eventi)
+      _tornaAllaHomeRoot(tabIndex: 0);
     } catch (e) {
       debugPrint('Errore durante il routing da notifica: $e');
-      if (context.mounted) {
-        _apriCentroNotifiche(context);
-      }
+      _tornaAllaHomeRoot(tabIndex: 0);
     }
   }
 
