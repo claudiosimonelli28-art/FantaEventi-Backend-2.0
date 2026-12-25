@@ -142,10 +142,13 @@ class NotificaController {
             }
             continue;
           } else {
-            // Se l'utente ha rifiutato definitivamente l'invito a questo evento, non deve più vedere alcuna notifica dell'evento
+            // Se l'utente ha rifiutato l'invito oppure NON ha mai accettato l'invito (non fa parte dei partecipanti confermati),
+            // non deve vedere alcuna notifica di ciò che accade dentro l'evento (gli invitati in sospeso possono vedere solo il proprio invito).
             if (cleanNick.isNotEmpty) {
               final rifiutatiEv = (evDoc['rifiutati'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
-              if (rifiutatiEv.any((r) => NicknameHelper.isSame(r, cleanNick, uDocs))) {
+              final bool haRifiutato = rifiutatiEv.any((r) => NicknameHelper.isSame(r, cleanNick, uDocs));
+              final bool isPartecipanteConfermato = NicknameHelper.isConfirmedParticipant(evDoc, cleanNick, uDocs);
+              if (haRifiutato || (!isPartecipanteConfermato && tipo != 'invito')) {
                 if (d['_id'] is ObjectId) {
                   try {
                     await DbService.instance.notificheCollection.remove(where.id(d['_id'] as ObjectId));
@@ -388,8 +391,41 @@ class NotificaController {
         );
       }
 
+      // Barriera server-side: per qualsiasi notifica push legata a un evento (diversa dall'invito iniziale),
+      // consenti l'invio SOLO ed ESCLUSIVAMENTE ai partecipanti confermati dell'evento!
+      List<String> targetDest = rawDest;
+      final String pushEvId = (payloadData['eventoId'] ?? '').toString().trim();
+      if (pushEvId.isNotEmpty && tipoPush != 'invito') {
+        try {
+          final uDocs = await UtenteController.getCachedUtentiDocs();
+          ObjectId? evObjId;
+          try {
+            evObjId = ObjectId.fromHexString(pushEvId);
+          } catch (_) {}
+          Map<String, dynamic>? evDoc;
+          if (evObjId != null) {
+            evDoc = await DbService.instance.eventiCollection.findOne(where.id(evObjId));
+          }
+          evDoc ??= await DbService.instance.eventiCollection.findOne(
+            where.eq('_id', pushEvId).or(where.eq('titolo', pushEvId)).or(where.eq('nome', pushEvId)),
+          );
+          if (evDoc != null && evDoc.isNotEmpty) {
+            targetDest = rawDest
+                .where((d) => NicknameHelper.isConfirmedParticipant(evDoc!, d, uDocs))
+                .toList();
+          }
+        } catch (_) {}
+      }
+
+      if (targetDest.isEmpty) {
+        return Response.ok(
+          jsonEncode({'success': true, 'sent': 0}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
       final sent = await FcmService.instance.inviaPushAUtenti(
-        rawDest,
+        targetDest,
         titolo: titolo,
         messaggio: messaggio,
         data: payloadData,

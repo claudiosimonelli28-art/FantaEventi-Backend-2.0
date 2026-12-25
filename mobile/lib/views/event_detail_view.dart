@@ -2487,16 +2487,8 @@ class _EventDetailViewState extends State<EventDetailView> {
   }
 
   void _mostraDettaglioStoricoGiocatore(String targetNick) {
-    final _evento = _viewModel.evento;
-    final curUser = _viewModel.currentUserNick;
-    final creatore = _viewModel.creatore;
-    final isEventoConcluso = _viewModel.isAnnullato || _viewModel.isConcluso || DateTime.now().isAfter(_evento.dataFine);
-    final isOrganizzatore = !isEventoConcluso && (creatore.trim().toLowerCase() == curUser.trim().toLowerCase());
-
-    final istanzeAssegnazioni = _viewModel.getIstanzeAssegnazioniGiocatore(targetNick);
-
-    final memUser = _viewModel.getUtenteInMemoria(targetNick);
-    String avatarUrl = memUser?.avatarUrl ?? _viewModel.getAvatarPerUtente(targetNick);
+    final memUserInitial = _viewModel.getUtenteInMemoria(targetNick);
+    String avatarUrl = memUserInitial?.avatarUrl ?? _viewModel.getAvatarPerUtente(targetNick);
     bool isSendingFriendReq = false;
 
     showModalBottomSheet(
@@ -2506,8 +2498,19 @@ class _EventDetailViewState extends State<EventDetailView> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
-        return StatefulBuilder(
-          builder: (modalCtx, setModalState) {
+        return ListenableBuilder(
+          listenable: _viewModel,
+          builder: (listenCtx, _) {
+            final _evento = _viewModel.evento;
+            final curUser = _viewModel.currentUserNick;
+            final creatore = _viewModel.creatore;
+            final isEventoConcluso = _viewModel.isAnnullato || _viewModel.isConcluso || DateTime.now().isAfter(_evento.dataFine);
+            final isOrganizzatore = !isEventoConcluso && _viewModel.isCreatore && (creatore.trim().isNotEmpty && curUser.trim().isNotEmpty);
+            final istanzeAssegnazioni = _viewModel.getIstanzeAssegnazioniGiocatore(targetNick);
+            final memUser = _viewModel.getUtenteInMemoria(targetNick);
+
+            return StatefulBuilder(
+              builder: (modalCtx, setModalState) {
             if (avatarUrl.isEmpty) {
               _viewModel.fetchUtenti().then((utenti) {
                 final found = utenti.firstWhere(
@@ -2817,12 +2820,13 @@ class _EventDetailViewState extends State<EventDetailView> {
                                 ),
                                 if (isOrganizzatore &&
                                     !isVar &&
-                                    bm.categoria != 'VAR' &&
-                                    bm.categoria != 'FEAR' &&
-                                    bm.categoria != 'F.E.A.R.' &&
-                                    !bm.titolo.contains('VAR') &&
-                                    !bm.titolo.contains('F.E.A.R.') &&
-                                    !bm.titolo.contains('Falsa Testimonianza')) ...[
+                                    bm.categoria.toUpperCase() != 'VAR' &&
+                                    bm.categoria.toUpperCase() != 'FEAR' &&
+                                    bm.categoria.toUpperCase() != 'F.E.A.R.' &&
+                                    !bm.titolo.toUpperCase().contains('VAR') &&
+                                    !bm.titolo.toUpperCase().contains('FEAR') &&
+                                    !bm.titolo.toUpperCase().contains('F.E.A.R.') &&
+                                    !bm.titolo.toUpperCase().contains('FALSA TESTIMONIANZA')) ...[
                                   const SizedBox(width: 8),
                                   IconButton(
                                     icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF5C6C), size: 20),
@@ -2851,6 +2855,7 @@ class _EventDetailViewState extends State<EventDetailView> {
                                             bonusId: bm.id,
                                             utenteDestinatario: targetNick,
                                             punti: bm.punti,
+                                            istanzaIndex: item['istanzaIndex'] as int?,
                                           );
                                           if (ctx.mounted) {
                                             Navigator.pop(ctx);
@@ -2884,6 +2889,8 @@ class _EventDetailViewState extends State<EventDetailView> {
                     ),
                 ],
               ),
+            );
+              },
             );
           },
         );

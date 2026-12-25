@@ -298,6 +298,20 @@ class ApiService {
   final List<BonusMalus> _bonusMalusList = [];
   final List<Votazione> _votazioniList = [];
   final List<RichiestaVar> _richiesteVar = [];
+  final Map<String, List<RichiestaVar>> _richiesteVarPerEventoCache = {};
+
+  /// Normalizza spazi multipli consecutivi e maiuscole/minuscole per confronti d'identità sicuri
+  /// (es. "Andrej  koyMaschi" == "Andrej koyMaschi").
+  static String normalizeKey(String? input) {
+    if (input == null) return '';
+    return input.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+  }
+
+  List<RichiestaVar> getCachedRichiesteVarEvento(String eventoId) {
+    final key = normalizeKey(eventoId);
+    if (key.isEmpty) return const <RichiestaVar>[];
+    return List<RichiestaVar>.unmodifiable(_richiesteVarPerEventoCache[key] ?? const <RichiestaVar>[]);
+  }
 
   DateTime? _lastFetchTime;
   static const Duration _cacheDuration = Duration(seconds: 45);
@@ -313,6 +327,7 @@ class ApiService {
     _bonusMalusList.clear();
     _votazioniList.clear();
     _richiesteVar.clear();
+    _richiesteVarPerEventoCache.clear();
   }
 
   Utente? get currentUser => _currentUser;
@@ -480,24 +495,30 @@ class ApiService {
     final trimmed = candidate.trim();
     if (trimmed.isEmpty) return _currentUser?.nickname ?? 'Cloud';
     final lower = trimmed.toLowerCase();
+    final norm = normalizeKey(trimmed);
 
-    if (lower == 'claudio' || lower == 'cloud' || lower == 'claude') return 'Cloud';
-    if (lower == 'filippo' || lower == 'pippoforte' || lower == 'pippo forte') return 'Pippoforte';
-    if (lower == 'antonio' || lower == 'ugnom' || lower == 'ugnome') return 'Ugnom';
+    if (norm == 'claudio' || norm == 'cloud' || norm == 'claude') return 'Cloud';
+    if (norm == 'filippo' || norm == 'pippoforte' || norm == 'pippo forte') return 'Pippoforte';
+    if (norm == 'antonio' || norm == 'ugnom' || norm == 'ugnome') return 'Ugnom';
 
     for (var u in _utenti) {
       if (u.nickname.isNotEmpty) {
-        if (u.nickname.toLowerCase() == lower) return u.nickname;
-        if (u.nome.isNotEmpty && u.nome.toLowerCase() == lower) return u.nickname;
-        if (u.cognome.isNotEmpty && '${u.nome} ${u.cognome}'.toLowerCase() == lower) return u.nickname;
-        if (u.username.isNotEmpty && u.username.toLowerCase() == lower) return u.nickname;
+        if (u.nickname.toLowerCase() == lower || normalizeKey(u.nickname) == norm) return u.nickname;
+        if (u.nome.isNotEmpty && (u.nome.toLowerCase() == lower || normalizeKey(u.nome) == norm)) return u.nickname;
+        if (u.cognome.isNotEmpty) {
+          final full = '${u.nome} ${u.cognome}';
+          if (full.toLowerCase() == lower || normalizeKey(full) == norm) return u.nickname;
+        }
+        if (u.username.isNotEmpty && (u.username.toLowerCase() == lower || normalizeKey(u.username) == norm)) {
+          return u.nickname;
+        }
       }
     }
 
     if (_currentUser != null && _currentUser!.nickname.isNotEmpty) {
-      if (_currentUser!.nome.toLowerCase() == lower ||
-          _currentUser!.username.toLowerCase() == lower ||
-          _currentUser!.nickname.toLowerCase() == lower) {
+      if (normalizeKey(_currentUser!.nome) == norm ||
+          normalizeKey(_currentUser!.username) == norm ||
+          normalizeKey(_currentUser!.nickname) == norm) {
         return _currentUser!.nickname;
       }
     }
@@ -507,13 +528,13 @@ class ApiService {
 
   bool isSamePerson(String? a, String? b) {
     if (a == null || b == null) return false;
-    final nickA = resolveNickname(a).toLowerCase();
-    final nickB = resolveNickname(b).toLowerCase();
-    if (nickA.isNotEmpty && nickA == nickB) return true;
-    final cleanA = a.trim().toLowerCase();
-    final cleanB = b.trim().toLowerCase();
-    if (cleanA.isNotEmpty && cleanA == cleanB) return true;
-    return false;
+    final cleanA = normalizeKey(a);
+    final cleanB = normalizeKey(b);
+    if (cleanA.isEmpty || cleanB.isEmpty) return false;
+    if (cleanA == cleanB) return true;
+    final nickA = normalizeKey(resolveNickname(a));
+    final nickB = normalizeKey(resolveNickname(b));
+    return nickA.isNotEmpty && nickA == nickB;
   }
 
   bool matchesUserDoc(Map<String, dynamic> uDoc, String? candidate) {
@@ -2572,7 +2593,6 @@ class ApiService {
 
           final List<String> allCandidates = [
             ...evMatch.partecipanti,
-            ...evMatch.invitati,
             evMatch.propostoDa,
             evMatch.creatore,
           ];
@@ -2714,13 +2734,25 @@ class ApiService {
         if (res.statusCode == 200) {
           for (int i = 0; i < _bonusMalusList.length; i++) {
             if (_bonusMalusList[i].id == bonusId ||
-                _bonusMalusList[i].titolo.toLowerCase() == bonusTitolo.toLowerCase()) {
+                (normalizeKey(_bonusMalusList[i].eventoId) == normalizeKey(eventoId) &&
+                    normalizeKey(_bonusMalusList[i].titolo) == normalizeKey(bonusTitolo))) {
               final List<String> list = List.from(_bonusMalusList[i].assegnatoA);
+              final List<bool> flags = List<bool>.generate(
+                list.length,
+                (idx) => idx < _bonusMalusList[i].assegnatoIsFear.length
+                    ? _bonusMalusList[i].assegnatoIsFear[idx]
+                    : false,
+                growable: true,
+              );
               final isMulti = _bonusMalusList[i].riassegnabileMoltepliciVolte;
-              if (isMulti || !list.any((u) => u.trim().toLowerCase() == cleanDest)) {
-                list.add(utenteDestinatario);
+              if (isMulti || !list.any((u) => isSamePerson(u, utenteDestinatario) || u.trim().toLowerCase() == cleanDest)) {
+                list.add(resolveNickname(utenteDestinatario));
+                flags.add(false);
               }
-              _bonusMalusList[i] = _bonusMalusList[i].copyWith(assegnatoA: list);
+              _bonusMalusList[i] = _bonusMalusList[i].copyWith(
+                assegnatoA: list,
+                assegnatoIsFear: flags,
+              );
             }
           }
 
@@ -3095,8 +3127,12 @@ class ApiService {
     if (nuovoStato == 'approvato') {
       final Set<String> allParticipants = {};
       if (evMatch.id.isNotEmpty) {
-        allParticipants.addAll(evMatch.partecipanti);
-        allParticipants.addAll(evMatch.invitati);
+        for (final p in [...evMatch.partecipanti, evMatch.creatore, evMatch.propostoDa]) {
+          final cleanP = p.trim();
+          if (cleanP.isNotEmpty) {
+            allParticipants.add(resolveNickname(cleanP));
+          }
+        }
       }
       if (allParticipants.isNotEmpty) {
         unawaited(
@@ -3152,6 +3188,7 @@ class ApiService {
     required String bonusId,
     required String utenteDestinatario,
     required int punti,
+    int? istanzaIndex,
   }) async {
     invalidateCache();
     final cleanDest = utenteDestinatario.trim().toLowerCase();
@@ -3163,6 +3200,7 @@ class ApiService {
             catUp == 'FEAR' ||
             catUp == 'F.E.A.R.' ||
             bm.titolo.contains('VAR') ||
+            bm.titolo.toUpperCase().contains('FEAR') ||
             bm.titolo.contains('F.E.A.R.') ||
             bm.titolo.contains('Falsa Testimonianza');
         if (isVarCat) {
@@ -3186,6 +3224,7 @@ class ApiService {
                 'bonusId': bonusId,
                 'utenteDestinatario': utenteDestinatario,
                 'punti': punti,
+                if (istanzaIndex != null) 'istanzaIndex': istanzaIndex,
               }),
             )
             .timeout(const Duration(seconds: 8));
@@ -3196,14 +3235,41 @@ class ApiService {
             if (_bonusMalusList[i].id == bonusId ||
                 _bonusMalusList[i].titolo.toLowerCase() == bonusId.toLowerCase()) {
               final List<String> list = List.from(_bonusMalusList[i].assegnatoA);
-              int idx = list.lastIndexWhere((u) => isSamePerson(u, utenteDestinatario));
-              if (idx == -1) {
-                idx = list.lastIndexWhere((u) => u.trim().toLowerCase() == cleanDest);
+              final List<bool> flags = List<bool>.generate(
+                list.length,
+                (idx) => idx < _bonusMalusList[i].assegnatoIsFear.length
+                    ? _bonusMalusList[i].assegnatoIsFear[idx]
+                    : false,
+                growable: true,
+              );
+              int idx = -1;
+              if (istanzaIndex != null &&
+                  istanzaIndex >= 0 &&
+                  istanzaIndex < list.length &&
+                  (isSamePerson(list[istanzaIndex], utenteDestinatario) ||
+                      list[istanzaIndex].trim().toLowerCase() == cleanDest) &&
+                  !flags[istanzaIndex]) {
+                idx = istanzaIndex;
+              } else {
+                for (int k = list.length - 1; k >= 0; k--) {
+                  final matchesUser = isSamePerson(list[k], utenteDestinatario) ||
+                      list[k].trim().toLowerCase() == cleanDest;
+                  if (matchesUser && !flags[k]) {
+                    idx = k;
+                    break;
+                  }
+                }
               }
               if (idx != -1) {
                 list.removeAt(idx);
+                if (idx < flags.length) {
+                  flags.removeAt(idx);
+                }
               }
-              _bonusMalusList[i] = _bonusMalusList[i].copyWith(assegnatoA: list);
+              _bonusMalusList[i] = _bonusMalusList[i].copyWith(
+                assegnatoA: list,
+                assegnatoIsFear: flags,
+              );
             }
           }
           if (_currentUser != null && isSamePerson(_currentUser!.nickname, utenteDestinatario)) {
@@ -3756,6 +3822,7 @@ class ApiService {
   }
 
   Future<List<RichiestaVar>> getRichiesteVarEvento(String eventoId) async {
+    final cacheKey = normalizeKey(eventoId);
     for (String url in baseUrls) {
       try {
         final res = await http
@@ -3766,11 +3833,17 @@ class ApiService {
             .timeout(const Duration(seconds: 8));
         if (res.statusCode == 200 && !res.body.contains('<html>')) {
           final List<dynamic> list = jsonDecode(res.body);
-          return list.map((d) => RichiestaVar.fromJson(Map<String, dynamic>.from(d as Map))).toList();
+          final parsed = list.map((d) => RichiestaVar.fromJson(Map<String, dynamic>.from(d as Map))).toList();
+          if (cacheKey.isNotEmpty) {
+            _richiesteVarPerEventoCache[cacheKey] = parsed;
+          }
+          return parsed;
         }
       } catch (_) {}
     }
-    return [];
+    return cacheKey.isNotEmpty
+        ? List<RichiestaVar>.from(_richiesteVarPerEventoCache[cacheKey] ?? const <RichiestaVar>[])
+        : <RichiestaVar>[];
   }
 
   Future<List<RichiestaVar>> getRichiesteVarInSospesoPerGiudice(String giudiceNick) async {
@@ -3851,6 +3924,7 @@ class ApiService {
           final bersaglio = (resData['bersaglio'] ?? '').toString();
           final evId = (resData['eventoId'] ?? '').toString();
           final evTitolo = (resData['eventoTitolo'] ?? 'Evento').toString();
+          final bmId = (resData['bonusMalusId'] ?? '').toString();
           final bmTitolo = (resData['bonusMalusTitolo'] ?? 'F.E.A.R.').toString();
           final int punti = (resData['punti'] as num?)?.toInt() ?? 0;
           final bool isSanzionato = resData['sanzionato'] == true;
@@ -3858,8 +3932,75 @@ class ApiService {
           final List<String> broadcastDests = rawDests.map((e) => e.toString()).toList();
 
           if (approva) {
-            final cleanBersaglio = resolveNickname(bersaglio);
+            final cleanBersaglio = resolveNickname(bersaglio.trim().isNotEmpty ? bersaglio : richiedente);
             final cleanRichiedente = resolveNickname(richiedente);
+
+            // Aggiorna ISTANTANEAMENTE la cache locale di BonusMalus e RichiesteVar così aprendo subito
+            // la Classifica Live dell'evento l'assegnazione compare già con la targhetta "ASSEGNATO TRAMITE F.E.A.R."
+            // e senza alcuna possibilità di storno nemmeno prima che termini il refresh di rete!
+            for (int i = 0; i < _bonusMalusList.length; i++) {
+              final bm = _bonusMalusList[i];
+              final sameEv = evId.trim().isEmpty ||
+                  normalizeKey(bm.eventoId) == normalizeKey(evId) ||
+                  normalizeKey(bm.eventoId) == normalizeKey(evTitolo);
+              final sameBm = (bmId.trim().isNotEmpty && bm.id == bmId.trim()) ||
+                  (sameEv && normalizeKey(bm.titolo) == normalizeKey(bmTitolo));
+              if (sameBm) {
+                final List<String> list = List.from(bm.assegnatoA);
+                final List<bool> flags = List<bool>.generate(
+                  list.length,
+                  (idx) => idx < bm.assegnatoIsFear.length ? bm.assegnatoIsFear[idx] : false,
+                  growable: true,
+                );
+                final existingIdx = list.indexWhere((u) => isSamePerson(u, cleanBersaglio));
+                if (bm.riassegnabileMoltepliciVolte || existingIdx == -1) {
+                  list.add(cleanBersaglio);
+                  flags.add(true);
+                } else if (existingIdx >= 0 && existingIdx < flags.length) {
+                  flags[existingIdx] = true;
+                }
+                _bonusMalusList[i] = bm.copyWith(
+                  assegnatoA: list,
+                  assegnatoIsFear: flags,
+                );
+              }
+            }
+
+            final evCacheKey = normalizeKey(evId);
+            if (evCacheKey.isNotEmpty) {
+              final curCachedVars = List<RichiestaVar>.from(
+                _richiesteVarPerEventoCache[evCacheKey] ?? const <RichiestaVar>[],
+              );
+              final existingVarIdx = curCachedVars.indexWhere((r) => r.id == varId);
+              if (existingVarIdx != -1) {
+                curCachedVars[existingVarIdx] = curCachedVars[existingVarIdx].copyWith(
+                  stato: 'approvata',
+                  dataDecisione: DateTime.now(),
+                );
+              } else {
+                curCachedVars.add(
+                  RichiestaVar(
+                    id: varId,
+                    eventoId: evId,
+                    eventoTitolo: evTitolo,
+                    tipo: punti >= 0 ? 'bonus' : 'malus',
+                    bonusMalusId: bmId,
+                    bonusMalusTitolo: bmTitolo,
+                    punti: punti,
+                    richiedente: cleanRichiedente,
+                    bersaglio: cleanBersaglio,
+                    descrizione: '',
+                    testimoni: const [],
+                    votiTestimoni: const {},
+                    giudice: resolveNickname(giudiceNick),
+                    stato: 'approvata',
+                    dataCreazione: DateTime.now(),
+                    dataDecisione: DateTime.now(),
+                  ),
+                );
+              }
+              _richiesteVarPerEventoCache[evCacheKey] = curCachedVars;
+            }
             final bool isBonus = punti >= 0;
             final String notificaTitolo = isBonus ? '🏆 Bonus Assegnato!' : '💀 Malus Assegnato!';
             final String ptSign = punti >= 0 ? '+$punti' : '$punti';

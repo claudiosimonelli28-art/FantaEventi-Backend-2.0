@@ -39,6 +39,9 @@ class VotazioneController {
       final bmDocs = await DbService.instance.bonusMalusCollection.find().toList();
       final votiDocs = await DbService.instance.votazioniCollection.find().toList();
       final evDocs = await DbService.instance.eventiCollection.find().toList();
+      final approvedVarDocs = await DbService.instance.richiesteVarCollection
+          .find(where.eq('stato', 'approvata').excludeFields(['fotoBase64']))
+          .toList();
       final uDocs = await UtenteController.getCachedUtentiDocs();
 
       final List<Map<String, dynamic>> resultList = [];
@@ -149,6 +152,11 @@ class VotazioneController {
           } catch (_) {}
         }
         final statoVot = isApprovato ? 'approvato' : (isRespinto ? 'respinto' : 'in_corso');
+        final alignedFearFlags = BonusMalus.computeAlignedFearFlags(
+          bmDoc: bm,
+          approvedVarDocs: approvedVarDocs,
+          uDocs: uDocs,
+        );
         final bmObj = BonusMalus(
           id: bmId,
           eventoId: evId,
@@ -160,6 +168,7 @@ class VotazioneController {
           approvato: isApprovato,
           stato: statoVot,
           assegnatoA: (bm['assegnatoA'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+          assegnatoIsFear: alignedFearFlags,
           riassegnabileMoltepliciVolte: bm['riassegnabileMoltepliciVolte'] == true,
         );
 
@@ -239,6 +248,33 @@ class VotazioneController {
           ? (bmDoc['_id'] is ObjectId ? (bmDoc['_id'] as ObjectId).oid : bmDoc['_id'].toString())
           : idOrEventoId;
 
+      // 0. Verifica che il votante sia effettivamente un partecipante confermato dell'evento (non un invitato in sospeso)
+      Map<String, dynamic>? preloadedEvDoc;
+      if (bmDoc != null) {
+        final preEvId = (bmDoc['eventoId'] ?? '').toString().trim();
+        if (preEvId.isNotEmpty) {
+          ObjectId? preEvObjId;
+          try {
+            preEvObjId = ObjectId.fromHexString(preEvId);
+          } catch (_) {}
+          if (preEvObjId != null) {
+            preloadedEvDoc = await DbService.instance.eventiCollection.findOne(where.id(preEvObjId));
+          }
+          preloadedEvDoc ??= await DbService.instance.eventiCollection.findOne(
+            where.eq('_id', preEvId).or(where.eq('titolo', preEvId)).or(where.eq('nome', preEvId)),
+          );
+          if (preloadedEvDoc != null &&
+              preloadedEvDoc['isTutorial'] != true &&
+              !isAdmin &&
+              !NicknameHelper.isConfirmedParticipant(preloadedEvDoc, userNick, uDocs)) {
+            return Response.forbidden(
+              jsonEncode({'error': 'Solo i partecipanti confermati dell\'evento possono votare le proposte!'}),
+              headers: {'content-type': 'application/json'},
+            );
+          }
+        }
+      }
+
       // 1. Verifica se l'utente ha già votato
       final existingVote = await DbService.instance.votazioniCollection.findOne(
         where.eq('utente', userNick).and(
@@ -310,15 +346,17 @@ class VotazioneController {
             votiUtenti[u.toLowerCase()] = voteStr;
           }
 
-          ObjectId? evObjId;
-          try { evObjId = ObjectId.fromHexString(evId); } catch (_) {}
-          Map<String, dynamic>? evDoc;
-          if (evObjId != null) {
-            evDoc = await DbService.instance.eventiCollection.findOne(where.id(evObjId));
+          Map<String, dynamic>? evDoc = preloadedEvDoc;
+          if (evDoc == null) {
+            ObjectId? evObjId;
+            try { evObjId = ObjectId.fromHexString(evId); } catch (_) {}
+            if (evObjId != null) {
+              evDoc = await DbService.instance.eventiCollection.findOne(where.id(evObjId));
+            }
+            evDoc ??= await DbService.instance.eventiCollection.findOne(
+              where.eq('_id', evId).or(where.eq('titolo', evId)).or(where.eq('nome', evId)),
+            );
           }
-          evDoc ??= await DbService.instance.eventiCollection.findOne(
-            where.eq('_id', evId).or(where.eq('titolo', evId)).or(where.eq('nome', evId)),
-          );
 
           final int numPartecipanti = _calcolaNumPartecipantiConfermati(evDoc ?? <String, dynamic>{}, uDocs);
           final int quorumCalcolato = (numPartecipanti / 2).floor() + 1;
@@ -365,24 +403,11 @@ class VotazioneController {
               modify.set('stato', 'approvato').set('approvato', true),
             );
             if (!wasAlreadyApproved && evDoc != null) {
-              final rifiutatiRaw = List<dynamic>.from(evDoc['rifiutati'] ?? []);
-              final Set<String> pushTargets = {};
-              final rawCreator = (evDoc['creatore'] ?? evDoc['propostoDa'] ?? '').toString().trim();
-              if (rawCreator.isNotEmpty) {
-                pushTargets.add(NicknameHelper.resolve(rawCreator, uDocs));
-              }
-              for (final p in [...List.from(evDoc['partecipanti'] ?? []), ...List.from(evDoc['invitati'] ?? [])]) {
-                final s = p.toString().trim();
-                if (s.isEmpty) continue;
-                final resolved = NicknameHelper.resolve(s, uDocs);
-                if (!rifiutatiRaw.any((r) => NicknameHelper.isSame(r.toString(), resolved, uDocs))) {
-                  pushTargets.add(resolved);
-                }
-              }
+              final pushTargets = NicknameHelper.extractConfirmedParticipants(evDoc, uDocs);
               if (pushTargets.isNotEmpty) {
                 unawaited(
                   FcmService.instance.inviaPushAUtenti(
-                    pushTargets.toList(),
+                    pushTargets,
                     titolo: '🎉 Nuova Regola Approvata: $nomeBM',
                     messaggio: 'La regola "$nomeBM" ha raggiunto il quorum ed è ora attiva nel catalogo!',
                     data: {

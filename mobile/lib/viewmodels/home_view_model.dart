@@ -224,9 +224,27 @@ class HomeViewModel extends BaseViewModel {
 
   // --- FILTRI & LOGICA DI PRESENTAZIONE ---
   List<Evento> get activeEvents {
-    return _eventi.where((e) =>
-      e.stato.trim().toLowerCase() != 'concluso' && !DateTime.now().isAfter(e.dataFine)
-    ).toList();
+    final cur = _apiService.currentUser;
+    final myNick = currentUserNick;
+    final myName = (cur?.nome ?? '').trim();
+    final myId = (cur?.id ?? '').trim();
+
+    return _eventi.where((e) {
+      final st = e.stato.trim().toLowerCase();
+      if (st == 'concluso' || st == 'annullato' || DateTime.now().isAfter(e.dataFine)) {
+        return false;
+      }
+      final cleanCreatore = (e.creatore.isNotEmpty ? e.creatore : e.propostoDa).trim();
+      final bool isCreatore = _apiService.isSamePerson(cleanCreatore, myNick) ||
+          (myName.isNotEmpty && _apiService.isSamePerson(cleanCreatore, myName)) ||
+          (myId.isNotEmpty && cleanCreatore.toLowerCase() == myId.toLowerCase());
+      if (isCreatore) return true;
+
+      return e.partecipanti.any((p) =>
+          _apiService.isSamePerson(p, myNick) ||
+          (myName.isNotEmpty && _apiService.isSamePerson(p, myName)) ||
+          (myId.isNotEmpty && p.trim().toLowerCase() == myId.toLowerCase()));
+    }).toList();
   }
 
   List<BonusMalus> getApprovedBonusMalusForEvent(Evento ev, String cleanUser) {
@@ -263,13 +281,12 @@ class HomeViewModel extends BaseViewModel {
 
       final cleanCreatore = (evMatch.creatore.isNotEmpty ? evMatch.creatore : evMatch.propostoDa).trim();
       final pList = evMatch.partecipanti.map((p) => p.trim()).toList();
-      final iList = evMatch.invitati.map((p) => p.trim()).toList();
 
+      // Solo l'organizzatore e i partecipanti confermati (che hanno accettato l'invito) possono vedere e votare le proposte!
       final bool isCoinvolto = _apiService.isSamePerson(cleanCreatore, cleanUser) ||
                                _apiService.isSamePerson(cleanCreatore, cleanNick) ||
                                _apiService.isSamePerson(cleanCreatore, cleanId) ||
-                               pList.any((p) => _apiService.isSamePerson(p, cleanUser) || _apiService.isSamePerson(p, cleanNick) || _apiService.isSamePerson(p, cleanId)) ||
-                               iList.any((p) => _apiService.isSamePerson(p, cleanUser) || _apiService.isSamePerson(p, cleanNick) || _apiService.isSamePerson(p, cleanId));
+                               pList.any((p) => _apiService.isSamePerson(p, cleanUser) || _apiService.isSamePerson(p, cleanNick) || _apiService.isSamePerson(p, cleanId));
 
       return isCoinvolto;
     }).toList();

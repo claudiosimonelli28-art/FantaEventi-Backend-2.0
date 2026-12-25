@@ -46,8 +46,7 @@ class VoteViewModel extends BaseViewModel {
     if (evMatch.id.isNotEmpty) {
       final cleanCreatore = (evMatch.creatore.isNotEmpty ? evMatch.creatore : evMatch.propostoDa).trim();
       return _apiService.isSamePerson(cleanCreatore, cleanNick) ||
-             evMatch.partecipanti.any((p) => _apiService.isSamePerson(p, cleanNick)) ||
-             evMatch.invitati.any((p) => _apiService.isSamePerson(p, cleanNick));
+             evMatch.partecipanti.any((p) => _apiService.isSamePerson(p, cleanNick));
     }
     return true;
   }

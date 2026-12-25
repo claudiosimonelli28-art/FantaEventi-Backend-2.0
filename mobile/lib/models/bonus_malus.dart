@@ -9,6 +9,7 @@ class BonusMalus {
   final String stato;
   final String eventoId;
   final List<String> assegnatoA;
+  final List<bool> assegnatoIsFear;
   final bool riassegnabileMoltepliciVolte;
 
   BonusMalus({
@@ -22,6 +23,7 @@ class BonusMalus {
     this.stato = 'in_votazione',
     this.eventoId = '',
     this.assegnatoA = const [],
+    this.assegnatoIsFear = const [],
     this.riassegnabileMoltepliciVolte = false,
   });
 
@@ -30,6 +32,20 @@ class BonusMalus {
   factory BonusMalus.fromJson(Map<String, dynamic> json) {
     final rawId = json['id'] ?? json['_id'] ?? '';
     final rawEvId = json['eventoId'] ?? json['eventoTitolo'] ?? '';
+    final assList = (json['assegnatoA'] as List<dynamic>?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const <String>[];
+    final rawFlags = (json['assegnatoIsFear'] as List<dynamic>?)
+            ?.map((e) => e == true)
+            .toList() ??
+        const <bool>[];
+    final alignedFlags = rawFlags.isEmpty
+        ? const <bool>[]
+        : List<bool>.generate(
+            assList.length,
+            (i) => i < rawFlags.length ? rawFlags[i] : false,
+          );
 
     return BonusMalus(
       id: rawId.toString(),
@@ -41,10 +57,8 @@ class BonusMalus {
       approvato: json['approvato'] as bool? ?? (json['stato'] == 'approvato' || json['stato'] == 'confermato'),
       stato: json['stato'] as String? ?? 'in_votazione',
       eventoId: rawEvId.toString(),
-      assegnatoA: (json['assegnatoA'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          const [],
+      assegnatoA: assList,
+      assegnatoIsFear: alignedFlags,
       riassegnabileMoltepliciVolte: json['riassegnabileMoltepliciVolte'] as bool? ?? false,
     );
   }
@@ -61,6 +75,7 @@ class BonusMalus {
       'stato': stato,
       'eventoId': eventoId,
       'assegnatoA': assegnatoA,
+      'assegnatoIsFear': assegnatoIsFear,
       'riassegnabileMoltepliciVolte': riassegnabileMoltepliciVolte,
     };
   }
@@ -76,6 +91,7 @@ class BonusMalus {
     String? stato,
     String? eventoId,
     List<String>? assegnatoA,
+    List<bool>? assegnatoIsFear,
     bool? riassegnabileMoltepliciVolte,
   }) {
     return BonusMalus(
@@ -89,6 +105,7 @@ class BonusMalus {
       stato: stato ?? this.stato,
       eventoId: eventoId ?? this.eventoId,
       assegnatoA: assegnatoA ?? this.assegnatoA,
+      assegnatoIsFear: assegnatoIsFear ?? this.assegnatoIsFear,
       riassegnabileMoltepliciVolte: riassegnabileMoltepliciVolte ?? this.riassegnabileMoltepliciVolte,
     );
   }

@@ -2445,10 +2445,6 @@ class _HomeViewState extends State<HomeView> with TickerProviderStateMixin, Widg
                                           bonusTitolo: bm.titolo,
                                         );
 
-                                        if (!bm.assegnatoA.any((u) => u.trim().toLowerCase() == part.trim().toLowerCase())) {
-                                          bm.assegnatoA.add(part);
-                                        }
-
                                         // Chiude il selettore bottom sheet per visualizzare la Home e il toast di conferma
                                         Navigator.of(ctx).pop();
 

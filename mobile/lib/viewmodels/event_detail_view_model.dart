@@ -63,7 +63,7 @@ class EventDetailViewModel extends BaseViewModel {
     final creatoreNick = creatore;
     final List<String> confermati = [creatoreNick];
     for (var p in _evento.partecipanti) {
-      if (!confermati.any((c) => c.trim().toLowerCase() == p.trim().toLowerCase())) {
+      if (!confermati.any((c) => _apiService.isSamePerson(c, p))) {
         confermati.add(p);
       }
     }
@@ -73,7 +73,7 @@ class EventDetailViewModel extends BaseViewModel {
     for (var rif in _evento.rifiutati) {
       final cleanRif = rif.trim();
       if (cleanRif.isNotEmpty &&
-          !confermati.any((c) => c.trim().toLowerCase() == cleanRif.toLowerCase())) {
+          !confermati.any((c) => _apiService.isSamePerson(c, cleanRif))) {
         rifiutatiSet.add(cleanRif);
       }
     }
@@ -83,17 +83,22 @@ class EventDetailViewModel extends BaseViewModel {
     for (var inv in _evento.invitati) {
       final cleanInv = inv.trim();
       if (cleanInv.isNotEmpty &&
-          !confermati.any((c) => c.trim().toLowerCase() == cleanInv.toLowerCase()) &&
-          !rifiutatiSet.any((r) => r.trim().toLowerCase() == cleanInv.toLowerCase())) {
+          !confermati.any((c) => _apiService.isSamePerson(c, cleanInv)) &&
+          !rifiutatiSet.any((r) => _apiService.isSamePerson(r, cleanInv))) {
         inSospeso.add(cleanInv);
       }
     }
     _invitatiInSospeso = inSospeso;
 
-    // Popola immediatamente i bonus/malus dalla memoria locale già presente in ApiService
+    // Popola immediatamente sia i bonus/malus sia le sentenze F.E.A.R. dalla memoria locale di ApiService
+    // così la targhetta "ASSEGNATO TRAMITE F.E.A.R." e il blocco storno sono attivi a millisecondo zero!
     final cachedBm = _apiService.bonusMalusList;
     if (cachedBm.isNotEmpty) {
       _allBonusMalus = List.from(cachedBm);
+    }
+    final cachedVars = _apiService.getCachedRichiesteVarEvento(_evento.id);
+    if (cachedVars.isNotEmpty) {
+      _richiesteVarEvento = List.from(cachedVars);
     }
   }
 
@@ -191,16 +196,22 @@ class EventDetailViewModel extends BaseViewModel {
     _isSyncing = true;
     notifyListeners();
     try {
-      // Sincronizza anche lo stato aggiornato dell'evento (partecipanti, invitati, rifiutati, stato in_corso)
-      try {
-        final updatedEvents = await _apiService.getEventi().catchError((_) => <Evento>[]);
-        for (final ev in updatedEvents) {
-          if (ev.id.trim().isNotEmpty && ev.id.trim().toLowerCase() == _evento.id.trim().toLowerCase()) {
-            _evento = ev;
-            break;
-          }
+      // Esegue in PARALLELO tutte le chiamate di sincronizzazione (eventi, bonus/malus, utenti e richieste F.E.A.R.)
+      // così _allBonusMalus e _richiesteVarEvento si aggiornano insieme senza mai creare finestre temporali disallineate!
+      final results = await Future.wait<dynamic>([
+        _apiService.getEventi().catchError((_) => <Evento>[]),
+        _apiService.getBonusMalusList().catchError((_) => <BonusMalus>[]),
+        _apiService.getUtenti().catchError((_) => <Utente>[]),
+        _apiService.getRichiesteVarEvento(_evento.id).catchError((_) => <RichiestaVar>[]),
+      ]);
+
+      final updatedEvents = results[0] is List<Evento> ? results[0] as List<Evento> : const <Evento>[];
+      for (final ev in updatedEvents) {
+        if (ev.id.trim().isNotEmpty && ev.id.trim().toLowerCase() == _evento.id.trim().toLowerCase()) {
+          _evento = ev;
+          break;
         }
-      } catch (_) {}
+      }
 
       final creatoreNick = creatore;
       final List<String> confermati = [creatoreNick];
@@ -208,7 +219,7 @@ class EventDetailViewModel extends BaseViewModel {
       final Set<String> rifiutatiSet = {};
 
       for (var p in _evento.partecipanti) {
-        if (!confermati.any((c) => c.trim().toLowerCase() == p.trim().toLowerCase())) {
+        if (!confermati.any((c) => _apiService.isSamePerson(c, p))) {
           confermati.add(p);
         }
       }
@@ -216,7 +227,7 @@ class EventDetailViewModel extends BaseViewModel {
       for (var rif in _evento.rifiutati) {
         final cleanRif = rif.trim();
         if (cleanRif.isNotEmpty &&
-            !confermati.any((c) => c.trim().toLowerCase() == cleanRif.toLowerCase())) {
+            !confermati.any((c) => _apiService.isSamePerson(c, cleanRif))) {
           rifiutatiSet.add(cleanRif);
         }
       }
@@ -224,35 +235,32 @@ class EventDetailViewModel extends BaseViewModel {
       for (var inv in _evento.invitati) {
         final cleanInv = inv.trim();
         if (cleanInv.isNotEmpty &&
-            !confermati.any((c) => c.trim().toLowerCase() == cleanInv.toLowerCase()) &&
-            !rifiutatiSet.any((r) => r.trim().toLowerCase() == cleanInv.toLowerCase())) {
+            !confermati.any((c) => _apiService.isSamePerson(c, cleanInv)) &&
+            !rifiutatiSet.any((r) => _apiService.isSamePerson(r, cleanInv))) {
           inSospeso.add(cleanInv);
         }
       }
 
-      List<BonusMalus> bmList = [];
-      try {
-        bmList = await _apiService.getBonusMalusList().catchError((_) => <BonusMalus>[]);
-        await _apiService.getUtenti().catchError((_) => <Utente>[]);
-        final varReqs = await _apiService.getRichiesteVarEvento(_evento.id).catchError((_) => <RichiestaVar>[]);
+      final List<BonusMalus> bmList = results[1] is List<BonusMalus> ? results[1] as List<BonusMalus> : <BonusMalus>[];
+      final List<RichiestaVar> varReqs = results[3] is List<RichiestaVar> ? results[3] as List<RichiestaVar> : <RichiestaVar>[];
 
-        for (var bm in bmList) {
-          final isSameEv = bm.eventoId.trim().toLowerCase() == _evento.id.trim().toLowerCase() ||
-              bm.eventoId.trim().toLowerCase() == _evento.titolo.trim().toLowerCase();
-          if (isSameEv) {
-            for (var u in bm.assegnatoA) {
-              if (u.trim().isNotEmpty && !confermati.any((c) => c.trim().toLowerCase() == u.trim().toLowerCase())) {
-                confermati.add(u.trim());
-                inSospeso.removeWhere((i) => i.trim().toLowerCase() == u.trim().toLowerCase());
-                rifiutatiSet.removeWhere((r) => r.trim().toLowerCase() == u.trim().toLowerCase());
-              }
+      for (var bm in bmList) {
+        final isSameEv = ApiService.normalizeKey(bm.eventoId) == ApiService.normalizeKey(_evento.id) ||
+            ApiService.normalizeKey(bm.eventoId) == ApiService.normalizeKey(_evento.titolo);
+        if (isSameEv) {
+          for (var u in bm.assegnatoA) {
+            if (u.trim().isNotEmpty && !confermati.any((c) => _apiService.isSamePerson(c, u))) {
+              confermati.add(u.trim());
+              inSospeso.removeWhere((i) => _apiService.isSamePerson(i, u));
+              rifiutatiSet.removeWhere((r) => _apiService.isSamePerson(r, u));
             }
           }
         }
+      }
 
+      if (varReqs.isNotEmpty || _richiesteVarEvento.isEmpty) {
         _richiesteVarEvento = varReqs;
-      } catch (_) {}
-
+      }
       _partecipantiConfermati = confermati;
       _invitatiInSospeso = inSospeso;
       _invitatiRifiutati = rifiutatiSet;
@@ -272,11 +280,11 @@ class EventDetailViewModel extends BaseViewModel {
     }
 
     for (var bm in _allBonusMalus) {
-      final isSameEv = bm.eventoId.trim().toLowerCase() == _evento.id.trim().toLowerCase() ||
-          bm.eventoId.trim().toLowerCase() == _evento.titolo.trim().toLowerCase();
+      final isSameEv = ApiService.normalizeKey(bm.eventoId) == ApiService.normalizeKey(_evento.id) ||
+          ApiService.normalizeKey(bm.eventoId) == ApiService.normalizeKey(_evento.titolo);
       if (isSameEv || _allBonusMalus.length == 1) {
         for (var p in _partecipantiConfermati) {
-          final count = bm.assegnatoA.where((u) => u.trim().toLowerCase() == p.trim().toLowerCase()).length;
+          final count = bm.assegnatoA.where((u) => _apiService.isSamePerson(u, p)).length;
           if (count > 0) {
             puntiPerPartecipante[p] = (puntiPerPartecipante[p] ?? 0) + (bm.punti * count);
           }
@@ -472,41 +480,66 @@ class EventDetailViewModel extends BaseViewModel {
   List<Map<String, dynamic>> getIstanzeAssegnazioniGiocatore(String targetNick) {
     final List<Map<String, dynamic>> istanzeAssegnazioni = [];
     for (var bm in _allBonusMalus) {
-      final isSameEv = bm.eventoId.trim().toLowerCase() == _evento.id.trim().toLowerCase() ||
-          bm.eventoId.trim().toLowerCase() == _evento.titolo.trim().toLowerCase();
+      final isSameEv = ApiService.normalizeKey(bm.eventoId) == ApiService.normalizeKey(_evento.id) ||
+          ApiService.normalizeKey(bm.eventoId) == ApiService.normalizeKey(_evento.titolo);
       if (isSameEv || _allBonusMalus.length == 1) {
-        final count = bm.assegnatoA.where((u) => u.trim().toLowerCase() == targetNick.trim().toLowerCase()).length;
-        
+        final List<int> userGlobalIndices = <int>[];
+        for (int idx = 0; idx < bm.assegnatoA.length; idx++) {
+          if (_apiService.isSamePerson(bm.assegnatoA[idx], targetNick)) {
+            userGlobalIndices.add(idx);
+          }
+        }
+        final int count = userGlobalIndices.length;
+        if (count == 0) continue;
+
         final catUp = bm.categoria.toUpperCase();
+        final titUp = bm.titolo.toUpperCase();
         final bool isVarCategory = catUp == 'VAR' ||
             catUp == 'FEAR' ||
             catUp == 'F.E.A.R.' ||
-            bm.titolo.contains('VAR') ||
-            bm.titolo.contains('F.E.A.R.') ||
-            bm.titolo.contains('Falsa Testimonianza');
+            titUp.contains('VAR') ||
+            titUp.contains('FEAR') ||
+            titUp.contains('F.E.A.R.') ||
+            titUp.contains('FALSA TESTIMONIANZA');
 
-        final approvedVarCount = _richiesteVarEvento.where((r) =>
-            r.isApprovata &&
-            _apiService.isSamePerson(r.bersaglio, targetNick) &&
-            (r.bonusMalusId == bm.id || r.bonusMalusTitolo.trim().toLowerCase() == bm.titolo.trim().toLowerCase())).length;
+        final approvedVarCount = _richiesteVarEvento.where((r) {
+          if (!r.isApprovata) return false;
+          final effectiveTarget = r.bersaglio.trim().isNotEmpty ? r.bersaglio : r.richiedente;
+          if (!_apiService.isSamePerson(effectiveTarget, targetNick)) return false;
+          return r.bonusMalusId == bm.id ||
+              ApiService.normalizeKey(r.bonusMalusTitolo) == ApiService.normalizeKey(bm.titolo);
+        }).length;
 
         final sanzioneVarCount = _richiesteVarEvento.where((r) =>
             r.sanzioneApplicata &&
             _apiService.isSamePerson(r.richiedente, targetNick) &&
-            (bm.titolo.contains('Falsa Testimonianza') ||
-                catUp == 'VAR' ||
-                catUp == 'FEAR' ||
-                catUp == 'F.E.A.R.')).length;
+            isVarCategory).length;
 
-        final totalVarForThisBm = approvedVarCount + sanzioneVarCount;
+        final int totalVarFromRequests = approvedVarCount + sanzioneVarCount;
+
+        // Legge direttamente i flag incorporati in BonusMalus (disponibili a millisecondo zero!)
+        // e li riconcilia con _richiesteVarEvento per retrocompatibilità totale.
+        final List<bool> instanceFearFlags = List<bool>.generate(count, (i) {
+          if (isVarCategory) return true;
+          final globalIdx = userGlobalIndices[i];
+          return globalIdx < bm.assegnatoIsFear.length && bm.assegnatoIsFear[globalIdx];
+        });
+
+        int flaggedCount = instanceFearFlags.where((f) => f).length;
+        for (int i = 0; i < count && flaggedCount < totalVarFromRequests; i++) {
+          if (!instanceFearFlags[i]) {
+            instanceFearFlags[i] = true;
+            flaggedCount++;
+          }
+        }
 
         for (int i = 0; i < count; i++) {
-          final bool isFromVar = isVarCategory || (i < totalVarForThisBm);
           istanzeAssegnazioni.add({
             'bonus': bm,
             'numIstanza': i + 1,
             'totaleIstanze': count,
-            'isVar': isFromVar,
+            'isVar': instanceFearFlags[i],
+            'istanzaIndex': userGlobalIndices[i],
           });
         }
       }
@@ -596,48 +629,62 @@ class EventDetailViewModel extends BaseViewModel {
     required String bonusId,
     required String utenteDestinatario,
     required int punti,
+    int? istanzaIndex,
   }) async {
     // Controllo preventivo: blocca lo storno SOLO se tutte le istanze di questa regola per il giocatore
     // provengono dal F.E.A.R. (se invece il giocatore ha 1 istanza F.E.A.R. + 1 istanza normale, lo storno
     // rimuove regolarmente l'istanza normale lasciando intatta quella del F.E.A.R.!).
     int totaleAssegnazioniGiocatore = 0;
+    int totaleFearDaModello = 0;
     String resolvedBmId = bonusId;
-    String resolvedBmTitoloLower = bonusId.trim().toLowerCase();
+    String resolvedBmTitoloNorm = ApiService.normalizeKey(bonusId);
 
     for (final bm in _allBonusMalus) {
-      final isSameEv = bm.eventoId.trim().toLowerCase() == _evento.id.trim().toLowerCase() ||
-          bm.eventoId.trim().toLowerCase() == _evento.titolo.trim().toLowerCase();
+      final isSameEv = ApiService.normalizeKey(bm.eventoId) == ApiService.normalizeKey(_evento.id) ||
+          ApiService.normalizeKey(bm.eventoId) == ApiService.normalizeKey(_evento.titolo);
       if (!isSameEv && _allBonusMalus.length > 1) continue;
 
-      if (bm.id == bonusId || bm.titolo.trim().toLowerCase() == bonusId.trim().toLowerCase()) {
+      if (bm.id == bonusId || ApiService.normalizeKey(bm.titolo) == ApiService.normalizeKey(bonusId)) {
         resolvedBmId = bm.id;
-        resolvedBmTitoloLower = bm.titolo.trim().toLowerCase();
+        resolvedBmTitoloNorm = ApiService.normalizeKey(bm.titolo);
         final catUp = bm.categoria.toUpperCase();
+        final titUp = bm.titolo.toUpperCase();
         final bool isVarCategory = catUp == 'VAR' ||
             catUp == 'FEAR' ||
             catUp == 'F.E.A.R.' ||
-            bm.titolo.contains('VAR') ||
-            bm.titolo.contains('F.E.A.R.') ||
-            bm.titolo.contains('Falsa Testimonianza');
+            titUp.contains('VAR') ||
+            titUp.contains('FEAR') ||
+            titUp.contains('F.E.A.R.') ||
+            titUp.contains('FALSA TESTIMONIANZA');
         if (isVarCategory) {
           throw Exception(
             'Non è consentito stornare una sanzione disciplinare applicata dal F.E.A.R.!',
           );
         }
-        totaleAssegnazioniGiocatore +=
-            bm.assegnatoA.where((u) => _apiService.isSamePerson(u, utenteDestinatario)).length;
+        for (int idx = 0; idx < bm.assegnatoA.length; idx++) {
+          if (_apiService.isSamePerson(bm.assegnatoA[idx], utenteDestinatario)) {
+            totaleAssegnazioniGiocatore++;
+            if (idx < bm.assegnatoIsFear.length && bm.assegnatoIsFear[idx]) {
+              totaleFearDaModello++;
+            }
+          }
+        }
       }
     }
 
-    final int approvedFearCount = _richiesteVarEvento
-        .where((r) =>
-            r.isApprovata &&
-            _apiService.isSamePerson(r.bersaglio, utenteDestinatario) &&
-            (r.bonusMalusId == resolvedBmId ||
-                r.bonusMalusTitolo.trim().toLowerCase() == resolvedBmTitoloLower))
-        .length;
+    final int approvedFearFromRequests = _richiesteVarEvento.where((r) {
+      if (!r.isApprovata) return false;
+      final effectiveTarget = r.bersaglio.trim().isNotEmpty ? r.bersaglio : r.richiedente;
+      if (!_apiService.isSamePerson(effectiveTarget, utenteDestinatario)) return false;
+      return r.bonusMalusId == resolvedBmId ||
+          ApiService.normalizeKey(r.bonusMalusTitolo) == resolvedBmTitoloNorm;
+    }).length;
 
-    if (approvedFearCount > 0 && totaleAssegnazioniGiocatore <= approvedFearCount) {
+    final int effectiveFearCount = totaleFearDaModello > approvedFearFromRequests
+        ? totaleFearDaModello
+        : approvedFearFromRequests;
+
+    if (effectiveFearCount > 0 && totaleAssegnazioniGiocatore <= effectiveFearCount) {
       throw Exception(
         'Non è consentito stornare un\'assegnazione o sanzione convalidata ufficialmente dal F.E.A.R.!',
       );
@@ -648,6 +695,7 @@ class EventDetailViewModel extends BaseViewModel {
       bonusId: bonusId,
       utenteDestinatario: utenteDestinatario,
       punti: punti,
+      istanzaIndex: istanzaIndex,
     );
     await calcolaCoerenzaInvitiEVotazioni();
   }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:mongo_dart/mongo_dart.dart';
 import 'package:shelf/shelf.dart';
 import '../db/db_service.dart';
+import '../models/bonus_malus.dart';
 import '../models/richiesta_var.dart';
 import '../models/utente.dart';
 import '../services/fcm_service.dart';
@@ -55,13 +56,42 @@ class VarController {
       final bersaglio = rawBersaglio.isNotEmpty ? NicknameHelper.resolve(rawBersaglio, uDocs) : richiedente;
       final descrizione = data['descrizione']?.toString() ?? '';
       final fotoBase64 = data['fotoBase64'] as String?;
-      final testimoni = (data['testimoni'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
-      final giudice = data['giudice']?.toString() ?? '';
+      final rawTestimoni = (data['testimoni'] as List<dynamic>?)
+              ?.map((e) => NicknameHelper.resolve(e.toString(), uDocs))
+              .where((s) => s.trim().isNotEmpty)
+              .toList() ??
+          <String>[];
+      final rawGiudice = data['giudice']?.toString().trim() ?? '';
+      final giudice = rawGiudice.isNotEmpty ? NicknameHelper.resolve(rawGiudice, uDocs) : '';
       final penalitaPunti = (data['penalitaPunti'] as num?)?.toInt() ?? -10;
 
       if (eventoId.isEmpty || richiedente.isEmpty || giudice.isEmpty) {
         return _errorResponse('Campi obbligatori mancanti: eventoId, richiedente o giudice');
       }
+
+      // Se l'evento esiste, filtra i testimoni tenendo solo i partecipanti confermati (mai invitati in sospeso)
+      List<String> testimoni = rawTestimoni;
+      try {
+        ObjectId? evObjId;
+        try {
+          evObjId = ObjectId.fromHexString(eventoId.trim());
+        } catch (_) {}
+        Map<String, dynamic>? evDoc;
+        if (evObjId != null) {
+          evDoc = await DbService.instance.eventiCollection.findOne(where.id(evObjId));
+        }
+        evDoc ??= await DbService.instance.eventiCollection.findOne(
+          where.eq('_id', eventoId.trim()).or(where.eq('titolo', eventoId.trim())).or(where.eq('nome', eventoId.trim())),
+        );
+        if (evDoc != null && evDoc.isNotEmpty) {
+          if (!isAdmin && !NicknameHelper.isConfirmedParticipant(evDoc, richiedente, uDocs)) {
+            return _errorResponse('Solo i partecipanti confermati dell\'evento possono inviare richieste F.E.A.R.', statusCode: 403);
+          }
+          testimoni = rawTestimoni
+              .where((t) => NicknameHelper.isConfirmedParticipant(evDoc!, t, uDocs))
+              .toList();
+        }
+      } catch (_) {}
 
       final now = ItalianTime.now();
       final varDoc = {
@@ -379,22 +409,24 @@ class VarController {
         eventoNome = (targetEv['nome'] ?? targetEv['titolo'] ?? eventoNome).toString();
       }
 
-      final Set<String> eventParticipants = {};
+      // Invia notifiche ESCLUSIVAMENTE ai partecipanti confermati dell'evento (MAI agli invitati in sospeso!)
+      final List<String> eventParticipants = <String>[];
       if (targetEv.isNotEmpty) {
-        final pList = List.from(targetEv['partecipanti'] ?? []);
-        final iList = List.from(targetEv['invitati'] ?? []);
-        final cUser = (targetEv['propostoDa'] ?? targetEv['creatore'] ?? '').toString().trim();
-        if (cUser.isNotEmpty) eventParticipants.add(NicknameHelper.resolve(cUser, uDocs));
-        for (var p in [...pList, ...iList]) {
-          final s = p.toString().trim();
-          if (s.isNotEmpty) eventParticipants.add(NicknameHelper.resolve(s, uDocs));
-        }
+        eventParticipants.addAll(NicknameHelper.extractConfirmedParticipants(targetEv, uDocs));
       }
       final cleanRichiedente = NicknameHelper.resolve(richiesta.richiedente, uDocs);
-      final cleanBersaglio = NicknameHelper.resolve(richiesta.bersaglio, uDocs);
+      final cleanBersaglio = NicknameHelper.resolve(
+        richiesta.bersaglio.trim().isNotEmpty ? richiesta.bersaglio : richiesta.richiedente,
+        uDocs,
+      );
       final cleanGiudice = NicknameHelper.resolve(giudice, uDocs);
       if (eventParticipants.isEmpty) {
-        eventParticipants.addAll([cleanRichiedente, cleanBersaglio, cleanGiudice]);
+        for (final fallbackUser in [cleanRichiedente, cleanBersaglio, cleanGiudice]) {
+          if (fallbackUser.isNotEmpty &&
+              !eventParticipants.any((p) => NicknameHelper.isSame(p, fallbackUser, uDocs))) {
+            eventParticipants.add(fallbackUser);
+          }
+        }
       }
       bool isSanzionato = false;
       int penaltyApplied = 0;
@@ -431,22 +463,48 @@ class VarController {
           }
         }
 
-        // Aggiorna BonusMalus corrispondente
+        // Aggiorna BonusMalus corrispondente marcando l'istanza come assegnata tramite F.E.A.R. (assegnatoIsFear = true)
         ObjectId? bmObjId;
         try {
           bmObjId = ObjectId.fromHexString(richiesta.bonusMalusId);
         } catch (_) {}
-        final bmSelector = bmObjId != null ? where.id(bmObjId) : where.eq('_id', richiesta.bonusMalusId);
-        final bmDoc = await DbService.instance.bonusMalusCollection.findOne(bmSelector);
+        Map<String, dynamic>? bmDoc;
+        if (bmObjId != null) {
+          bmDoc = await DbService.instance.bonusMalusCollection.findOne(where.id(bmObjId));
+        }
+        if (bmDoc == null && richiesta.bonusMalusId.trim().isNotEmpty) {
+          bmDoc = await DbService.instance.bonusMalusCollection.findOne(where.eq('_id', richiesta.bonusMalusId.trim()));
+        }
+        if (bmDoc == null && richiesta.bonusMalusTitolo.trim().isNotEmpty) {
+          bmDoc = await DbService.instance.bonusMalusCollection.findOne(
+            where.eq('eventoId', richiesta.eventoId.trim()).and(
+              where.eq('nome', richiesta.bonusMalusTitolo.trim()).or(where.eq('titolo', richiesta.bonusMalusTitolo.trim())),
+            ),
+          );
+        }
         if (bmDoc != null) {
+          final approvedVarsBefore = await DbService.instance.richiesteVarCollection
+              .find(where.eq('stato', 'approvata').excludeFields(['fotoBase64']))
+              .toList();
+          final List<bool> curFlags = BonusMalus.computeAlignedFearFlags(
+            bmDoc: bmDoc,
+            approvedVarDocs: approvedVarsBefore,
+            uDocs: uDocs,
+          );
           final curAss = List<dynamic>.from(bmDoc['assegnatoA'] ?? []);
           final bool isMulti = bmDoc['riassegnabileMoltepliciVolte'] == true;
-          if (isMulti || !curAss.any((u) => NicknameHelper.isSame(u.toString(), cleanBersaglio, uDocs))) {
+          final int existingIdx = curAss.indexWhere(
+            (u) => NicknameHelper.isSame(u.toString(), cleanBersaglio, uDocs),
+          );
+          if (isMulti || existingIdx == -1) {
             curAss.add(cleanBersaglio);
+            curFlags.add(true);
+          } else if (existingIdx >= 0 && existingIdx < curFlags.length) {
+            curFlags[existingIdx] = true;
           }
           await DbService.instance.bonusMalusCollection.update(
             where.id(bmDoc['_id'] as ObjectId),
-            modify.set('assegnatoA', curAss),
+            modify.set('assegnatoA', curAss).set('assegnatoIsFear', curFlags),
           );
         }
 
@@ -586,11 +644,13 @@ class VarController {
           if (existingBmDoc != null) {
             final curAss = List<dynamic>.from(existingBmDoc['assegnatoA'] ?? []);
             curAss.add(cleanRichiedente);
+            final curFlags = List<bool>.filled(curAss.length, true);
             await DbService.instance.bonusMalusCollection.update(
               where.id(existingBmDoc['_id'] as ObjectId),
               modify
                   .set('nome', '🚨 Falsa Testimonianza F.E.A.R.')
                   .set('assegnatoA', curAss)
+                  .set('assegnatoIsFear', curFlags)
                   .set('punti', penalty)
                   .set('riassegnabileMoltepliciVolte', true),
             );
@@ -601,6 +661,7 @@ class VarController {
               'descrizione': 'Penalità inflitta dal Giudice F.E.A.R. per denuncia infondata o falsa testimonianza.',
               'punti': penalty,
               'assegnatoA': [cleanRichiedente],
+              'assegnatoIsFear': [true],
               'riassegnabileMoltepliciVolte': true,
               'propostoDa': cleanGiudice,
               'approvato': true,
@@ -756,6 +817,7 @@ class VarController {
         'giudice': cleanGiudice,
         'eventoId': richiesta.eventoId,
         'eventoTitolo': richiesta.eventoTitolo,
+        'bonusMalusId': richiesta.bonusMalusId,
         'bonusMalusTitolo': richiesta.bonusMalusTitolo,
         'punti': richiesta.punti,
         'tipo': richiesta.tipo,

@@ -16,7 +16,18 @@ class BonusMalusController {
   Future<Response> getBonusMalus(Request request) async {
     try {
       final docs = await DbService.instance.bonusMalusCollection.find().toList();
-      final lista = docs.map((d) => BonusMalus.fromMap(d).toJson()).toList();
+      final approvedVars = await DbService.instance.richiesteVarCollection
+          .find(where.eq('stato', 'approvata').excludeFields(['fotoBase64']))
+          .toList();
+      final uDocs = await UtenteController.getCachedUtentiDocs();
+      final lista = docs.map((d) {
+        final flags = BonusMalus.computeAlignedFearFlags(
+          bmDoc: d,
+          approvedVarDocs: approvedVars,
+          uDocs: uDocs,
+        );
+        return BonusMalus.fromMap(d, alignedFearFlags: flags).toJson();
+      }).toList();
       return Response.ok(
         jsonEncode(lista),
         headers: {'content-type': 'application/json'},
@@ -90,6 +101,7 @@ class BonusMalusController {
           'stato': data['stato'] ?? 'in_votazione',
           'approvato': false,
           'assegnatoA': <String>[],
+          'assegnatoIsFear': <bool>[],
           'riassegnabileMoltepliciVolte': data['riassegnabileMoltepliciVolte'] == true,
         };
 
@@ -158,8 +170,8 @@ class BonusMalusController {
         }
       } catch (_) {}
 
-      // Invia notifica ai partecipanti ed invitati dell'evento
-      final Set<String> destinatariSet = {};
+      // Invia notifica ESCLUSIVAMENTE ai partecipanti confermati dell'evento (MAI agli invitati in sospeso o ai rifiutati)
+      final List<String> destinatariConfermati = <String>[];
       String eventoNome = eventoTitolo.isNotEmpty ? eventoTitolo : 'Evento';
       try {
         final allEventi = await DbService.instance.eventiCollection.find().toList();
@@ -185,31 +197,16 @@ class BonusMalusController {
 
         if (evDoc.isNotEmpty) {
           eventoNome = (evDoc['nome'] ?? evDoc['titolo'] ?? (eventoTitolo.isNotEmpty ? eventoTitolo : 'Evento')).toString();
+          for (final p in NicknameHelper.extractConfirmedParticipants(evDoc, allUtenti)) {
+            if (!NicknameHelper.isSame(p, propostoDaUtente, allUtenti) &&
+                !destinatariConfermati.any((d) => NicknameHelper.isSame(d, p, allUtenti))) {
+              destinatariConfermati.add(p);
+            }
+          }
         }
 
-        final creatore = (evDoc.isNotEmpty ? (evDoc['propostoDa'] ?? evDoc['creatore'] ?? '') : '').toString().trim();
-        if (creatore.isNotEmpty) destinatariSet.add(creatore);
-
-        final rawPart = (evDoc['partecipanti'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
-        destinatariSet.addAll(rawPart);
-
-        final rawInv = (evDoc['invitati'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
-        destinatariSet.addAll(rawInv);
-
-        final rawRifiutati = (evDoc['rifiutati'] as List<dynamic>?)?.map((e) => e.toString().trim()).toList() ?? [];
-
-        // Esclude categoricamente il proponente e chi ha rifiutato l'invito da ricezione notifiche
-        destinatariSet.removeWhere((d) {
-          final cleanD = d.trim();
-          if (cleanD.isEmpty) return true;
-          if (NicknameHelper.isSame(cleanD, propostoDaUtente, allUtenti)) return true;
-          if (rawRifiutati.any((r) => NicknameHelper.isSame(r, cleanD, allUtenti))) return true;
-          return false;
-        });
-
         final now = ItalianTime.now();
-        for (var rawDest in destinatariSet) {
-          final destUser = NicknameHelper.resolve(rawDest, allUtenti);
+        for (final destUser in destinatariConfermati) {
           final existingNot = await DbService.instance.notificheCollection.findOne(
             where.eq('destinatario', destUser).and(where.eq('bonusId', bmHexId)),
           );
@@ -233,7 +230,7 @@ class BonusMalusController {
         }
       } catch (_) {}
 
-      final resolvedDests = destinatariSet.map((d) => NicknameHelper.resolve(d, allUtenti)).toSet().toList();
+      final resolvedDests = List<String>.from(destinatariConfermati);
       if (resolvedDests.isNotEmpty) {
         unawaited(
           FcmService.instance.inviaPushAUtenti(
@@ -312,28 +309,46 @@ class BonusMalusController {
         }
       }
 
-      // 2. Aggiorna documento BonusMalus (aggiungi in assegnatoA)
+      final uDocs = await UtenteController.getCachedUtentiDocs();
+      final cleanDestUser = NicknameHelper.resolve(utenteDestinatario, uDocs);
+
+      // 2. Aggiorna documento BonusMalus (aggiungi in assegnatoA + flag assegnatoIsFear = false)
       ObjectId? bmObjId;
       try { bmObjId = ObjectId.fromHexString(bonusId); } catch (_) {}
       final bmSelector = bmObjId != null ? where.id(bmObjId) : where.eq('_id', bonusId);
       var bmDoc = await DbService.instance.bonusMalusCollection.findOne(bmSelector);
+      if (bmDoc == null && eventoId.trim().isNotEmpty && bonusId.trim().isNotEmpty) {
+        bmDoc = await DbService.instance.bonusMalusCollection.findOne(
+          where.eq('eventoId', eventoId.trim()).and(where.eq('nome', bonusId.trim())),
+        );
+      }
+      bmDoc ??= await DbService.instance.bonusMalusCollection.findOne(
+        where.eq('eventoId', eventoId).and(where.eq('nome', bonusTitolo)),
+      );
       bmDoc ??= await DbService.instance.bonusMalusCollection.findOne(where.eq('nome', bonusTitolo));
 
       if (bmDoc != null) {
+        final approvedVars = await DbService.instance.richiesteVarCollection
+            .find(where.eq('stato', 'approvata').excludeFields(['fotoBase64']))
+            .toList();
+        final List<bool> curFlags = BonusMalus.computeAlignedFearFlags(
+          bmDoc: bmDoc,
+          approvedVarDocs: approvedVars,
+          uDocs: uDocs,
+        );
         final List<dynamic> assList = List.from(bmDoc['assegnatoA'] ?? []);
         final bool isMulti = bmDoc['riassegnabileMoltepliciVolte'] == true;
-        final cleanDest = utenteDestinatario.trim().toLowerCase();
-        if (isMulti || !assList.any((u) => u.toString().trim().toLowerCase() == cleanDest)) {
-          assList.add(utenteDestinatario);
+        if (isMulti || !assList.any((u) => NicknameHelper.isSame(u.toString(), cleanDestUser, uDocs))) {
+          assList.add(cleanDestUser);
+          curFlags.add(false);
         }
         await DbService.instance.bonusMalusCollection.update(
           where.id(bmDoc['_id'] as ObjectId),
-          modify.set('assegnatoA', assList),
+          modify.set('assegnatoA', assList).set('assegnatoIsFear', curFlags),
         );
       }
 
       // 3. Aggiorna punti e storico utente con carry-over XP
-      final uDocs = await UtenteController.getCachedUtentiDocs();
       for (var uDoc in uDocs) {
         final uNick = (uDoc['nickname'] ?? uDoc['username'] ?? uDoc['nome'] ?? '').toString().trim();
 
@@ -370,9 +385,8 @@ class BonusMalusController {
         }
       }
 
-      // 4. Inserimento notifiche in-app per TUTTI i partecipanti dell'evento
-      final Set<String> destList = {};
-      final cleanDestUser = NicknameHelper.resolve(utenteDestinatario, uDocs);
+      // 4. Inserimento notifiche in-app e push ESCLUSIVAMENTE per i partecipanti confermati dell'evento (MAI invitati in sospeso)
+      final List<String> destList = <String>[];
       String eventoNome = eventoTitolo.isNotEmpty ? eventoTitolo : 'Evento';
       try {
         final allEventi = await DbService.instance.eventiCollection.find().toList();
@@ -398,14 +412,7 @@ class BonusMalusController {
 
         if (targetEv.isNotEmpty) {
           eventoNome = (targetEv['nome'] ?? targetEv['titolo'] ?? (eventoTitolo.isNotEmpty ? eventoTitolo : 'Evento')).toString();
-          final creatore = (targetEv['propostoDa'] ?? targetEv['creatore'] ?? '').toString().trim();
-          if (creatore.isNotEmpty) destList.add(NicknameHelper.resolve(creatore, uDocs));
-          final List<dynamic> pList = List.from(targetEv['partecipanti'] ?? []);
-          final List<dynamic> iList = List.from(targetEv['invitati'] ?? []);
-          for (var item in [...pList, ...iList]) {
-            final s = item.toString().trim();
-            if (s.isNotEmpty) destList.add(NicknameHelper.resolve(s, uDocs));
-          }
+          destList.addAll(NicknameHelper.extractConfirmedParticipants(targetEv, uDocs));
         }
         if (destList.isEmpty) {
           destList.add(cleanDestUser);
@@ -482,63 +489,74 @@ class BonusMalusController {
       final eventoId = data['eventoId']?.toString() ?? '';
       final bonusId = data['bonusId']?.toString() ?? data['bonusMalusId']?.toString() ?? '';
       final utenteDestinatario = data['utenteDestinatario']?.toString() ?? data['partecipante']?.toString() ?? '';
+      final int? requestedIstanzaIdx = (data['istanzaIndex'] as num?)?.toInt();
       final rawPunti = (data['punti'] as num?)?.toInt() ?? 0;
       final safePunti = rawPunti > 100 ? 100 : (rawPunti < -100 ? -100 : rawPunti);
       final uDocs = await UtenteController.getCachedUtentiDocs();
 
-      // 1. Blocco se si tenta di stornare una sanzione disciplinare F.E.A.R. o un'istanza convalidata dal F.E.A.R.
-      // (Consentito invece lo storno se il giocatore possiede ANCHE almeno un'assegnazione normale oltre a quelle F.E.A.R.!)
+      // 1. Blocco rigoroso se si tenta di stornare una sanzione disciplinare F.E.A.R. o un'istanza convalidata dal F.E.A.R.
+      // (Se il giocatore possiede sia assegnazioni F.E.A.R. sia assegnazioni normali, rimuove ESCLUSIVAMENTE un'istanza normale!)
       ObjectId? bmObjId;
       try { bmObjId = ObjectId.fromHexString(bonusId); } catch (_) {}
       final bmSelector = bmObjId != null ? where.id(bmObjId) : where.eq('_id', bonusId);
       var bmDoc = await DbService.instance.bonusMalusCollection.findOne(bmSelector);
+      if (bmDoc == null && eventoId.trim().isNotEmpty && bonusId.trim().isNotEmpty) {
+        bmDoc = await DbService.instance.bonusMalusCollection.findOne(
+          where.eq('eventoId', eventoId.trim()).and(where.eq('nome', bonusId.trim())),
+        );
+      }
       if (bmDoc != null) {
-        final bmCat = (bmDoc['categoria'] ?? '').toString().toUpperCase();
+        final bmCat = (bmDoc['categoria'] ?? '').toString();
         final bmTit = (bmDoc['titolo'] ?? bmDoc['nome'] ?? '').toString();
-        if (bmCat == 'VAR' || bmCat == 'FEAR' || bmCat == 'F.E.A.R.' || bmTit.contains('VAR') || bmTit.contains('FEAR') || bmTit.contains('F.E.A.R.') || bmTit.contains('Falsa Testimonianza')) {
+        if (BonusMalus.isSanctionCategoryOrTitle(bmCat, bmTit)) {
           return Response.badRequest(
             body: jsonEncode({'error': 'Non è possibile stornare un bonus/malus o sanzione assegnata tramite sentenza F.E.A.R.'}),
             headers: {'content-type': 'application/json'},
           );
         }
 
-        final List<dynamic> assList = List.from(bmDoc['assegnatoA'] ?? []);
-        final int totaleAssegnazioniUtente = assList
-            .where((u) => NicknameHelper.isSame(u.toString(), utenteDestinatario, uDocs))
-            .length;
-
-        final realBmId = bmDoc['_id'] is ObjectId ? (bmDoc['_id'] as ObjectId).oid : bmDoc['_id']?.toString() ?? bonusId;
         final approvedVarDocs = await DbService.instance.richiesteVarCollection
-            .find(
-              where.eq('eventoId', eventoId).and(where.eq('stato', 'approvata')),
-            )
+            .find(where.eq('stato', 'approvata').excludeFields(['fotoBase64']))
             .toList();
+        final List<bool> curFlags = BonusMalus.computeAlignedFearFlags(
+          bmDoc: bmDoc,
+          approvedVarDocs: approvedVarDocs,
+          uDocs: uDocs,
+        );
+        final List<dynamic> assList = List.from(bmDoc['assegnatoA'] ?? []);
 
-        final int totaleApprovateFearUtente = approvedVarDocs.where((r) {
-          final rBersaglio = (r['bersaglio'] ?? '').toString();
-          if (!NicknameHelper.isSame(rBersaglio, utenteDestinatario, uDocs)) return false;
-          final rBmId = (r['bonusMalusId'] ?? '').toString();
-          final rBmTit = (r['bonusMalusTitolo'] ?? '').toString().trim().toLowerCase();
-          return rBmId == realBmId || (bmTit.trim().isNotEmpty && rBmTit == bmTit.trim().toLowerCase());
-        }).length;
+        final List<int> normalUserIndices = <int>[];
+        final List<int> fearUserIndices = <int>[];
+        for (int i = 0; i < assList.length; i++) {
+          if (NicknameHelper.isSame(assList[i].toString(), utenteDestinatario, uDocs)) {
+            if (i < curFlags.length && curFlags[i]) {
+              fearUserIndices.add(i);
+            } else {
+              normalUserIndices.add(i);
+            }
+          }
+        }
 
-        if (totaleApprovateFearUtente > 0 && totaleAssegnazioniUtente <= totaleApprovateFearUtente) {
+        if (normalUserIndices.isEmpty && fearUserIndices.isNotEmpty) {
           return Response.badRequest(
             body: jsonEncode({'error': 'Non è possibile stornare un bonus/malus convalidato tramite F.E.A.R.'}),
             headers: {'content-type': 'application/json'},
           );
         }
 
-        final idx = assList.lastIndexWhere(
-          (u) => NicknameHelper.isSame(u.toString(), utenteDestinatario, uDocs),
-        );
-        if (idx != -1) {
-          assList.removeAt(idx);
+        if (normalUserIndices.isNotEmpty) {
+          final int idxToRemove = (requestedIstanzaIdx != null && normalUserIndices.contains(requestedIstanzaIdx))
+              ? requestedIstanzaIdx
+              : normalUserIndices.last;
+          assList.removeAt(idxToRemove);
+          if (idxToRemove < curFlags.length) {
+            curFlags.removeAt(idxToRemove);
+          }
+          await DbService.instance.bonusMalusCollection.update(
+            where.id(bmDoc['_id'] as ObjectId),
+            modify.set('assegnatoA', assList).set('assegnatoIsFear', curFlags),
+          );
         }
-        await DbService.instance.bonusMalusCollection.update(
-          where.id(bmDoc['_id'] as ObjectId),
-          modify.set('assegnatoA', assList),
-        );
       }
 
       // 2. Storna i punti dall'utente (XP PERMANENTI: NON vengono sottratti)
