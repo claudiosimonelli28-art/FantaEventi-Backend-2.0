@@ -32,7 +32,7 @@ class FantaStoreItems {
         clean == 'ziogab';
   }
 
-  /// Restituisce l'ID della targhetta esclusiva Fondatore / Co-Fondatore per Cloud, Zio Gab e Ale04
+  /// Restituisce l'ID della targhetta esclusiva Fondatore / Co-Fondatore / Team Ufficiale
   static String? founderTagIdForNickname(String? nick) {
     final clean = normalizeNick(nick);
     if (clean == 'cloud' || clean == 'claudio' || clean == 'claude') {
@@ -43,6 +43,12 @@ class FantaStoreItems {
     }
     if (clean == 'ale04') {
       return 'tag_cofounder_ale04';
+    }
+    if (clean == 'ca(senzatet)terina' || clean == 'casenzatetterina') {
+      return 'tag_cofounder_caterina';
+    }
+    if (clean == 'andrejkoymaschi' || clean == 'andrejkoimaschi') {
+      return 'tag_cofounder_andrej';
     }
     return null;
   }
@@ -118,6 +124,8 @@ class FantaStoreItems {
     FantaStoreItemSpec(id: 'tag_founder_cloud', categoria: 'targhetta', nome: '👑 FONDATORE • MASTERMIND', prezzo: 0, livelloRichiesto: 1, founderOnly: true),
     FantaStoreItemSpec(id: 'tag_cofounder_ziogab', categoria: 'targhetta', nome: '🛡️ CO-FONDATORE • PILASTRO', prezzo: 0, livelloRichiesto: 1, founderOnly: true),
     FantaStoreItemSpec(id: 'tag_cofounder_ale04', categoria: 'targhetta', nome: '🚀 CO-FONDATORE • PIONIERE', prezzo: 0, livelloRichiesto: 1, founderOnly: true),
+    FantaStoreItemSpec(id: 'tag_cofounder_caterina', categoria: 'targhetta', nome: '🎨 GRAPHIC DESIGNER • ART DIRECTOR', prezzo: 0, livelloRichiesto: 1, founderOnly: true),
+    FantaStoreItemSpec(id: 'tag_cofounder_andrej', categoria: 'targhetta', nome: '🎩 PAPPONE • BUONGUSTAIO', prezzo: 0, livelloRichiesto: 1, founderOnly: true),
   ];
 
   /// Solo gli oggetti acquistabili con FantaSpicci nel Negozio

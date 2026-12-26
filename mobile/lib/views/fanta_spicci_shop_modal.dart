@@ -9,18 +9,22 @@ import '../services/subscription_service.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/acid_night_icons.dart';
 import '../widgets/fanta_store_widgets.dart';
+import 'fanta_store_modal.dart';
 
 class FantaSpicciShopModal extends StatefulWidget {
   final VoidCallback? onBalanceUpdated;
+  final FantaModalMode? openedFromStoreMode;
 
   const FantaSpicciShopModal({
     super.key,
     this.onBalanceUpdated,
+    this.openedFromStoreMode,
   });
 
   static Future<void> mostra(
     BuildContext context, {
     VoidCallback? onBalanceUpdated,
+    FantaModalMode? openedFromStoreMode,
   }) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -29,6 +33,7 @@ class FantaSpicciShopModal extends StatefulWidget {
       barrierColor: Colors.black87,
       builder: (_) => FantaSpicciShopModal(
         onBalanceUpdated: onBalanceUpdated,
+        openedFromStoreMode: openedFromStoreMode,
       ),
     );
   }
@@ -220,6 +225,29 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
     return buf.toString().split('').reversed.join();
   }
 
+  void _apriNegozioPersonalizzazioni() {
+    if (widget.openedFromStoreMode == FantaModalMode.negozio) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final nav = Navigator.of(context);
+    final rootCtx = nav.context;
+    final cb = widget.onBalanceUpdated;
+    nav.pop();
+    if (widget.openedFromStoreMode == FantaModalMode.armadietto) {
+      nav.pop();
+    }
+    Future.microtask(() {
+      if (rootCtx.mounted) {
+        FantaStoreModal.mostra(
+          rootCtx,
+          mode: FantaModalMode.negozio,
+          onProfileUpdated: cb,
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final u = _utente;
@@ -271,6 +299,113 @@ class _FantaSpicciShopModalState extends State<FantaSpicciShopModal> {
                   icon: const Icon(Icons.close_rounded, color: Color(0xFFAAA1C7)),
                 ),
               ],
+            ),
+          ),
+
+          // ACCESSO DIRETTO BEN VISIBILE AL NEGOZIO PERSONALIZZAZIONI
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+            child: InkWell(
+              onTap: _apriNegozioPersonalizzazioni,
+              borderRadius: BorderRadius.circular(18),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF3A1278), Color(0xFF1F1342)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFCEFF32), width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF6E10F7).withValues(alpha: 0.35),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      padding: const EdgeInsets.all(5),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF100B20),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFFCEFF32).withValues(alpha: 0.75),
+                          width: 1.2,
+                        ),
+                      ),
+                      child: const FantaNegozioIcon(size: 30),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Negozio Personalizzazioni',
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          Text(
+                            'Accessori, Cornici e Targhette per il tuo profilo',
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              color: const Color(0xFFD8D2EE),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFCEFF32),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFFCEFF32).withValues(alpha: 0.35),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.openedFromStoreMode == FantaModalMode.negozio
+                                ? 'TORNA'
+                                : 'NEGOZIO',
+                            style: GoogleFonts.poppins(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF100B20),
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                          const SizedBox(width: 3),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 15,
+                            color: Color(0xFF100B20),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
 

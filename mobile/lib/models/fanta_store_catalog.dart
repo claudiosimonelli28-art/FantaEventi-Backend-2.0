@@ -20,7 +20,7 @@ class TesterHelper {
         clean == 'ziogab';
   }
 
-  /// Restituisce l'ID della targhetta esclusiva Fondatore/Co-Fondatore per Cloud, Zio Gab e Ale04
+  /// Restituisce l'ID della targhetta esclusiva Fondatore/Co-Fondatore/Team Ufficiale
   static String? founderTagIdForNickname(String? nickname) {
     final clean = normalize(nickname);
     if (clean == 'cloud' || clean == 'claudio' || clean == 'claude') {
@@ -31,6 +31,12 @@ class TesterHelper {
     }
     if (clean == 'ale04') {
       return 'tag_cofounder_ale04';
+    }
+    if (clean == 'ca(senzatet)terina' || clean == 'casenzatetterina') {
+      return 'tag_cofounder_caterina';
+    }
+    if (clean == 'andrejkoymaschi' || clean == 'andrejkoimaschi') {
+      return 'tag_cofounder_andrej';
     }
     return null;
   }
@@ -714,6 +720,32 @@ class FantaStoreCatalog {
       secondaryColor: Color(0xFF4720B8),
       emojiPreview: '🚀',
       iconAsset: AcidNightAssets.trofeoVittoria,
+    ),
+    FantaStoreItem(
+      id: 'tag_cofounder_caterina',
+      categoria: FantaStoreCategory.targhetta,
+      nome: 'GRAPHIC DESIGNER • ART DIRECTOR',
+      descrizione: 'Targhetta leggendaria esclusiva — Firma Visiva & Stile Ufficiale di FantaEventi.',
+      prezzo: 0,
+      livelloRichiesto: 1,
+      founderOnly: true,
+      primaryColor: Color(0xFFCEFF32),
+      secondaryColor: Color(0xFF9A45FF),
+      emojiPreview: '🎨',
+      iconAsset: AcidNightAssets.graphicDesignerBadge,
+    ),
+    FantaStoreItem(
+      id: 'tag_cofounder_andrej',
+      categoria: FantaStoreCategory.targhetta,
+      nome: 'PAPPONE • BUONGUSTAIO',
+      descrizione: 'Targhetta leggendaria esclusiva — Co-Fondatore & Socio in Azioni.',
+      prezzo: 0,
+      livelloRichiesto: 1,
+      founderOnly: true,
+      primaryColor: Color(0xFFFFD54F),
+      secondaryColor: Color(0xFF9A45FF),
+      emojiPreview: '🎩',
+      iconAsset: AcidNightAssets.papponeBadge,
     ),
   ];
 

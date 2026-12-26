@@ -535,6 +535,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
                   onTap: () async {
                     await FantaSpicciShopModal.mostra(
                       context,
+                      openedFromStoreMode: widget.mode,
                       onBalanceUpdated: () {
                         if (mounted) setState(() {});
                         widget.onProfileUpdated?.call();
@@ -961,6 +962,7 @@ class _FantaStoreModalState extends State<FantaStoreModal> {
             onPressed: () async {
               await FantaSpicciShopModal.mostra(
                 context,
+                openedFromStoreMode: widget.mode,
                 onBalanceUpdated: () {
                   if (mounted) setState(() {});
                   widget.onProfileUpdated?.call();

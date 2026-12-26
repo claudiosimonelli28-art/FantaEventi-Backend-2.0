@@ -34,28 +34,33 @@ class AcidNightAssets {
   static const String votoUrna = 'assets/ui_icons/voto_urna.png';
   static const String fotocameraAlbum = 'assets/ui_icons/fotocamera_album.png';
   static const String fearTribunale = 'assets/ui_icons/fear_tribunale.png';
+  static const String graphicDesignerBadge = 'assets/ui_icons/graphic_designer_badge.png';
+  static const String papponeBadge = 'assets/ui_icons/pappone_badge.png';
 }
 
 /// Widget universale per visualizzare un'icona 3D Acid Night centrata al pixel.
 class Acid3dIcon extends StatelessWidget {
   final String assetPath;
   final double size;
+  final double? width;
 
   const Acid3dIcon(
     this.assetPath, {
     super.key,
     this.size = 24,
+    this.width,
   });
 
   @override
   Widget build(BuildContext context) {
+    final effectiveWidth = width ?? size;
     return SizedBox(
-      width: size,
+      width: effectiveWidth,
       height: size,
       child: Center(
         child: Image.asset(
           assetPath,
-          width: size,
+          width: effectiveWidth,
           height: size,
           fit: BoxFit.contain,
           alignment: Alignment.center,

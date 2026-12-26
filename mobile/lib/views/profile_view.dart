@@ -2048,337 +2048,503 @@ class _ProfileViewState extends State<ProfileView> {
     }
   }
 
+  void _apriFotoProfiloFullScreen(ImageProvider avatarImage, String displayNick) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.94),
+      barrierDismissible: true,
+      builder: (dialogCtx) {
+        final double maxSide = (MediaQuery.of(dialogCtx).size.width * 0.86).clamp(240.0, 380.0);
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(dialogCtx).pop(),
+          onVerticalDragEnd: (details) {
+            if ((details.primaryVelocity ?? 0).abs() > 260) {
+              Navigator.of(dialogCtx).pop();
+            }
+          },
+          child: Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Center(
+                    child: GestureDetector(
+                      onTap: () {}, // Evita chiusura toccando direttamente la foto
+                      child: InteractiveViewer(
+                        panEnabled: true,
+                        minScale: 0.85,
+                        maxScale: 4.5,
+                        boundaryMargin: const EdgeInsets.all(32),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: maxSide,
+                              height: maxSide,
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(32),
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFFCEFF32), Color(0xFF6E10F7)],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFF6E10F7).withValues(alpha: 0.45),
+                                    blurRadius: 28,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(28),
+                                child: Container(
+                                  color: const Color(0xFF160F2E),
+                                  child: Image(
+                                    image: avatarImage,
+                                    fit: BoxFit.cover,
+                                    filterQuality: FilterQuality.high,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              displayNick,
+                              style: GoogleFonts.poppins(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Pizzica con due dita per fare zoom • Scorri giù per chiudere',
+                              style: GoogleFonts.inter(
+                                fontSize: 11.5,
+                                color: const Color(0xFFAAA1C7),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 12,
+                    right: 16,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1B1433).withValues(alpha: 0.9),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFCEFF32).withValues(alpha: 0.6)),
+                      ),
+                      child: IconButton(
+                        icon: const Icon(Icons.close_rounded, color: Colors.white, size: 22),
+                        tooltip: 'Chiudi anteprima',
+                        onPressed: () => Navigator.of(dialogCtx).pop(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _mostraModalCambioFoto() {
     final customUrlController = TextEditingController();
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: const Color(0xFF1B1433),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onHorizontalDragEnd: (details) {
-          if ((details.primaryVelocity ?? 0) > 320) {
-            Navigator.pop(ctx);
-          }
-        },
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: 20.0,
-            right: 20.0,
-            top: 12.0,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24.0,
-          ),
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF5D4E89),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
+      isDismissible: true,
+      enableDrag: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.72),
+      builder: (ctx) => DraggableScrollableSheet(
+        initialChildSize: 0.75,
+        minChildSize: 0.42,
+        maxChildSize: 0.92,
+        expand: false,
+        shouldCloseOnMinExtent: true,
+        builder: (sheetCtx, scrollController) {
+          final displayNick = _viewModel.utente.nickname.isNotEmpty
+              ? '@${_viewModel.utente.nickname}'
+              : _viewModel.utente.nome;
+          final currentImg = _viewModel.currentAvatarImage;
+
+          return GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onHorizontalDragEnd: (details) {
+              if ((details.primaryVelocity ?? 0) > 320) {
+                Navigator.pop(ctx);
+              }
+            },
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Color(0xFF1B1433),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                border: Border(
+                  top: BorderSide(color: Color(0xFFCEFF32), width: 1.4),
                 ),
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
+              ),
+              child: ListView(
+                controller: scrollController,
+                physics: const ClampingScrollPhysics(),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.only(
+                  left: 20.0,
+                  right: 20.0,
+                  top: 12.0,
+                  bottom: MediaQuery.of(ctx).viewInsets.bottom + 28.0,
+                ),
+                children: [
+                  Center(
+                    child: Container(
+                      width: 46,
+                      height: 5,
+                      margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF100B20),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFF493B73)),
-                      ),
-                      child: IconButton(
-                        padding: EdgeInsets.zero,
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          color: Colors.white,
-                          size: 21,
-                        ),
-                        tooltip: 'Torna indietro',
-                        onPressed: () => Navigator.pop(ctx),
+                        color: const Color(0xFF8177A8),
+                        borderRadius: BorderRadius.circular(99),
                       ),
                     ),
-                    Expanded(
-                      child: Text(
-                        'Foto Profilo',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    const SizedBox(width: 40, height: 40),
-                  ],
-                ),
-              const SizedBox(height: 16),
-
-              // ANTEPRIMA INGRANDITA DELLA FOTO ATTUALE
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFCEFF32), Color(0xFF6E10F7)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFCEFF32).withValues(alpha: 0.3),
-                        blurRadius: 16,
-                        spreadRadius: 2,
-                      ),
-                    ],
                   ),
-                  child: CircleAvatar(
-                    radius: 65,
-                    backgroundColor: const Color(0xFF493B73),
-                    backgroundImage: _viewModel.currentAvatarImage,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Center(
-                child: Text(
-                  _viewModel.utente.nickname.isNotEmpty ? '@${_viewModel.utente.nickname}' : _viewModel.utente.nome,
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFFE9E5F8),
-                  ),
-                ),
-              ),
-              Center(
-                child: Text(
-                  'Foto profilo attuale',
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    color: const Color(0xFFAAA1C7),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Divider(color: Color(0xFF493B73), thickness: 1),
-              const SizedBox(height: 12),
-
-              Text(
-                'Vuoi cambiare la tua foto?',
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-
-            // OPZIONE 1: SCATTA UNA FOTO IN QUESTO MOMENTO (Fotocamera Reale)
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.pop(ctx);
-                _scattaFotoConFotocamera();
-              },
-              icon: const Icon(Icons.camera_alt_rounded, color: Color(0xFF100B20), size: 20),
-              label: Text(
-                'Scatta una foto adesso',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: const Color(0xFF100B20), fontSize: 13),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFCEFF32),
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // OPZIONE 2: CARICA DALLA TUA GALLERIA (Galleria Reale)
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.pop(ctx);
-                _scegliFotoDaGalleria();
-              },
-              icon: const Icon(Icons.photo_library_rounded, color: Colors.white, size: 20),
-              label: Text(
-                'Carica dalla galleria',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6E10F7),
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // OPZIONE 3: SCEGLI UNO DEI 10 PERSONAGGI UFFICIALI FANTAEVENTI
-            Text(
-              'Oppure scegli uno dei 10 Personaggi FantaEventi:',
-              style: GoogleFonts.poppins(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFFCEFF32),
-              ),
-            ),
-            const SizedBox(height: 10),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _viewModel.avatarsPredefiniti.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 5,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 8,
-                childAspectRatio: 0.76,
-              ),
-              itemBuilder: (context, index) {
-                final url = _viewModel.avatarsPredefiniti[index];
-                final label = index < ProfileViewModel.presetAvatarLabels.length
-                    ? ProfileViewModel.presetAvatarLabels[index]
-                    : 'Avatar ${index + 1}';
-                final bool isSelected = _viewModel.utente.avatarUrl.trim() == url;
-                return GestureDetector(
-                  onTap: () async {
-                    Navigator.pop(ctx);
-                    try {
-                      await _viewModel.impostaAvatarUrl(url);
-                      if (mounted) {
-                        AppToast.showSuccess(
-                          this.context,
-                          'Personaggio Selezionato ✨',
-                          'Ora indossi il personaggio "$label"!',
-                        );
-                      }
-                    } catch (e) {
-                      if (mounted) {
-                        AppToast.showError(
-                          this.context,
-                          'Errore Salvataggio Foto',
-                          e.toString().replaceAll('Exception: ', ''),
-                        );
-                      }
-                    }
-                  },
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                  Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(2),
+                        width: 40,
+                        height: 40,
                         decoration: BoxDecoration(
+                          color: const Color(0xFF100B20),
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected
-                                ? const Color(0xFFCEFF32)
-                                : const Color(0xFF6E10F7).withValues(alpha: 0.75),
-                            width: isSelected ? 2.5 : 1.6,
+                          border: Border.all(color: const Color(0xFF493B73)),
+                        ),
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: Colors.white,
+                            size: 21,
                           ),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: const Color(0xFFCEFF32).withValues(alpha: 0.35),
-                                    blurRadius: 10,
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        child: CircleAvatar(
-                          radius: 23,
-                          backgroundColor: const Color(0xFF1B1433),
-                          backgroundImage: getAvatarImageProvider(url),
+                          tooltip: 'Torna indietro',
+                          onPressed: () => Navigator.pop(ctx),
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(
-                          fontSize: 9.5,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? const Color(0xFFCEFF32) : const Color(0xFFD8D2EE),
+                      Expanded(
+                        child: Text(
+                          'Foto Profilo',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
                       ),
+                      const SizedBox(width: 40, height: 40),
                     ],
                   ),
-                );
-              },
-            ),
-            const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-            // OPZIONE 4: CUSTOM URL
-            TextField(
-              controller: customUrlController,
-              style: const TextStyle(color: Colors.white),
-              decoration: InputDecoration(
-                hintText: 'Oppure incolla URL foto...',
-                hintStyle: const TextStyle(color: Color(0xFF8177A8), fontSize: 12),
-                prefixIcon: const Icon(Icons.link, color: Color(0xFF6E10F7)),
-                filled: true,
-                fillColor: const Color(0xFF100B20),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
+                  // ANTEPRIMA CLICCABILE DELLA FOTO ATTUALE (TOCCA PER INGRANDIRE A TUTTO SCHERMO)
+                  Center(
+                    child: GestureDetector(
+                      onTap: () => _apriFotoProfiloFullScreen(currentImg, displayNick),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFCEFF32), Color(0xFF6E10F7)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFCEFF32).withValues(alpha: 0.3),
+                                  blurRadius: 16,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
+                            child: CircleAvatar(
+                              radius: 62,
+                              backgroundColor: const Color(0xFF493B73),
+                              backgroundImage: currentImg,
+                            ),
+                          ),
+                          Positioned(
+                            right: 2,
+                            bottom: 2,
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF100B20),
+                                shape: BoxShape.circle,
+                                border: Border.all(color: const Color(0xFFCEFF32), width: 1.5),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.45),
+                                    blurRadius: 6,
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(
+                                Icons.zoom_out_map_rounded,
+                                size: 15,
+                                color: Color(0xFFCEFF32),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: Text(
+                      displayNick,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFFE9E5F8),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: GestureDetector(
+                      onTap: () => _apriFotoProfiloFullScreen(currentImg, displayNick),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 8),
+                        child: Text(
+                          'Tocca l\'immagine per ingrandirla',
+                          style: GoogleFonts.inter(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFFCEFF32).withValues(alpha: 0.9),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Divider(color: Color(0xFF493B73), thickness: 1),
+                  const SizedBox(height: 12),
 
-            ElevatedButton(
-              onPressed: () async {
-                final newUrl = customUrlController.text.trim();
-                if (newUrl.isNotEmpty) {
-                  Navigator.pop(ctx);
-                  try {
-                    await _viewModel.impostaAvatarUrl(newUrl);
-                    if (mounted) {
-                      AppToast.showSuccess(
-                        context,
-                        'Avatar Aggiornato ✨',
-                        'Foto profilo aggiornata con successo!',
+                  Text(
+                    'Vuoi cambiare la tua foto?',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 14),
+
+                  // OPZIONE 1: SCATTA UNA FOTO IN QUESTO MOMENTO (Fotocamera Reale)
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _scattaFotoConFotocamera();
+                    },
+                    icon: const Icon(Icons.camera_alt_rounded, color: Color(0xFF100B20), size: 20),
+                    label: Text(
+                      'Scatta una foto adesso',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: const Color(0xFF100B20), fontSize: 13),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFCEFF32),
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // OPZIONE 2: CARICA DALLA TUA GALLERIA (Galleria Reale)
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _scegliFotoDaGalleria();
+                    },
+                    icon: const Icon(Icons.photo_library_rounded, color: Colors.white, size: 20),
+                    label: Text(
+                      'Carica dalla galleria',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 13),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6E10F7),
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // OPZIONE 3: SCEGLI UNO DEI 10 PERSONAGGI UFFICIALI FANTAEVENTI
+                  Text(
+                    'Oppure scegli uno dei 10 Personaggi FantaEventi:',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFFCEFF32),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _viewModel.avatarsPredefiniti.length,
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 5,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 8,
+                      childAspectRatio: 0.76,
+                    ),
+                    itemBuilder: (context, index) {
+                      final url = _viewModel.avatarsPredefiniti[index];
+                      final label = index < ProfileViewModel.presetAvatarLabels.length
+                          ? ProfileViewModel.presetAvatarLabels[index]
+                          : 'Avatar ${index + 1}';
+                      final bool isSelected = _viewModel.utente.avatarUrl.trim() == url;
+                      return GestureDetector(
+                        onTap: () async {
+                          Navigator.pop(ctx);
+                          try {
+                            await _viewModel.impostaAvatarUrl(url);
+                            if (mounted) {
+                              AppToast.showSuccess(
+                                this.context,
+                                'Personaggio Selezionato ✨',
+                                'Ora indossi il personaggio "$label"!',
+                              );
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              AppToast.showError(
+                                this.context,
+                                'Errore Salvataggio Foto',
+                                e.toString().replaceAll('Exception: ', ''),
+                              );
+                            }
+                          }
+                        },
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isSelected
+                                      ? const Color(0xFFCEFF32)
+                                      : const Color(0xFF6E10F7).withValues(alpha: 0.75),
+                                  width: isSelected ? 2.5 : 1.6,
+                                ),
+                                boxShadow: isSelected
+                                    ? [
+                                        BoxShadow(
+                                          color: const Color(0xFFCEFF32).withValues(alpha: 0.35),
+                                          blurRadius: 10,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: CircleAvatar(
+                                radius: 23,
+                                backgroundColor: const Color(0xFF1B1433),
+                                backgroundImage: getAvatarImageProvider(url),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.inter(
+                                fontSize: 9.5,
+                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                color: isSelected ? const Color(0xFFCEFF32) : const Color(0xFFD8D2EE),
+                              ),
+                            ),
+                          ],
+                        ),
                       );
-                    }
-                  } catch (e) {
-                    if (mounted) {
-                      AppToast.showError(
-                        context,
-                        'Errore Salvataggio Foto',
-                        e.toString().replaceAll('Exception: ', ''),
-                      );
-                    }
-                  }
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF493B73),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: Text(
-                'SALVA URL FOTO',
-                style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold),
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // OPZIONE 4: CUSTOM URL
+                  TextField(
+                    controller: customUrlController,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      hintText: 'Oppure incolla URL foto...',
+                      hintStyle: const TextStyle(color: Color(0xFF8177A8), fontSize: 12),
+                      prefixIcon: const Icon(Icons.link, color: Color(0xFF6E10F7)),
+                      filled: true,
+                      fillColor: const Color(0xFF100B20),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  ElevatedButton(
+                    onPressed: () async {
+                      final newUrl = customUrlController.text.trim();
+                      if (newUrl.isNotEmpty) {
+                        Navigator.pop(ctx);
+                        try {
+                          await _viewModel.impostaAvatarUrl(newUrl);
+                          if (mounted) {
+                            AppToast.showSuccess(
+                              context,
+                              'Avatar Aggiornato ✨',
+                              'Foto profilo aggiornata con successo!',
+                            );
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            AppToast.showError(
+                              context,
+                              'Errore Salvataggio Foto',
+                              e.toString().replaceAll('Exception: ', ''),
+                            );
+                          }
+                        }
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF493B73),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: Text(
+                      'SALVA URL FOTO',
+                      style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-        ),
-        ),
+          );
+        },
       ),
     );
   }

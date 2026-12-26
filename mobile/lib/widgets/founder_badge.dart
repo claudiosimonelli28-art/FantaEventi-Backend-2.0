@@ -8,6 +8,7 @@ class FounderInfo {
   final String subtitle;
   final String emoji;
   final String iconAsset;
+  final double iconAspectRatio;
   final List<Color> gradientColors;
   final Color borderColor;
   final Color textColor;
@@ -18,6 +19,7 @@ class FounderInfo {
     required this.subtitle,
     required this.emoji,
     required this.iconAsset,
+    this.iconAspectRatio = 1.0,
     required this.gradientColors,
     required this.borderColor,
     required this.textColor,
@@ -38,7 +40,7 @@ class FounderBadge extends StatefulWidget {
   static FounderInfo? getFounderInfo(String nickname) {
     final clean = nickname.replaceAll(' ', '').trim().toLowerCase();
 
-    // 1. Claude / Claudio / Cloud -> Fondatore & Mastermind
+    // 1. Cloud -> Fondatore & Mastermind
     if (clean == 'cloud' || clean == 'claude' || clean == 'claudio') {
       return const FounderInfo(
         title: 'FONDATORE • MASTERMIND',
@@ -77,6 +79,36 @@ class FounderBadge extends StatefulWidget {
         borderColor: Color(0xFF55C7FF),
         textColor: Color(0xFFD9F4FF),
         shadowColor: Color(0xFF55C7FF),
+      );
+    }
+
+    // 4. ca(senzatet)terina -> Graphic Designer & Art Director
+    if (clean == 'ca(senzatet)terina' || clean == 'casenzatetterina') {
+      return const FounderInfo(
+        title: 'GRAPHIC DESIGNER • ART DIRECTOR',
+        subtitle: 'Firma Visiva & Stile Ufficiale di FantaEventi',
+        emoji: '🎨',
+        iconAsset: AcidNightAssets.graphicDesignerBadge,
+        iconAspectRatio: 1.0,
+        gradientColors: [Color(0xFF3B0E78), Color(0xFF1F1142), Color(0xFF5C3E09)],
+        borderColor: Color(0xFFCEFF32),
+        textColor: Color(0xFFF3FFAD),
+        shadowColor: Color(0xFFB99AFF),
+      );
+    }
+
+    // 5. Andrej  koyMaschi -> Pappone • Buongustaio (Co-Fondatore & Socio in Azioni)
+    if (clean == 'andrejkoymaschi' || clean == 'andrejkoimaschi') {
+      return const FounderInfo(
+        title: 'PAPPONE • BUONGUSTAIO',
+        subtitle: 'Co-Fondatore & Socio in Azioni',
+        emoji: '🎩',
+        iconAsset: AcidNightAssets.papponeBadge,
+        iconAspectRatio: 1.87,
+        gradientColors: [Color(0xFF4A127A), Color(0xFF231144), Color(0xFF7A4E08)],
+        borderColor: Color(0xFFFFD54F),
+        textColor: Color(0xFFFFF0A8),
+        shadowColor: Color(0xFFFFD54F),
       );
     }
 
@@ -123,6 +155,9 @@ class _FounderBadgeState extends State<FounderBadge>
           final shimmerPos = _animController.value;
 
           if (widget.isLarge) {
+            final double largeIconH = info.iconAspectRatio > 1.2 ? 27.0 : 25.0;
+            final double largeIconW = largeIconH * info.iconAspectRatio;
+
             return Container(
               margin: const EdgeInsets.only(top: 8, bottom: 4),
               decoration: BoxDecoration(
@@ -158,38 +193,49 @@ class _FounderBadgeState extends State<FounderBadge>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           SizedBox(
-                            width: 24,
-                            height: 24,
+                            width: largeIconW,
+                            height: largeIconH,
                             child: Center(
                               child: Transform.scale(
                                 scale: 1.0 + (pulse * 0.10),
-                                child: Acid3dIcon(info.iconAsset, size: 22),
+                                child: Acid3dIcon(
+                                  info.iconAsset,
+                                  size: largeIconH,
+                                  width: largeIconW,
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(width: 10),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                info.title,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.8,
-                                  color: info.textColor,
+                          Flexible(
+                            fit: FlexFit.loose,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  info.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.7,
+                                    color: info.textColor,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                info.subtitle,
-                                style: GoogleFonts.inter(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white.withValues(alpha: 0.9),
+                                Text(
+                                  info.subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.inter(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -222,6 +268,9 @@ class _FounderBadgeState extends State<FounderBadge>
           }
 
           // Versione Pill Compatta 3D Acid Night (per liste amici, store e classifiche)
+          final double compactIconH = info.iconAspectRatio > 1.2 ? 15.0 : 14.0;
+          final double compactIconW = compactIconH * info.iconAspectRatio;
+
           return Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(9),
@@ -257,16 +306,25 @@ class _FounderBadgeState extends State<FounderBadge>
                       children: [
                         Transform.scale(
                           scale: 1.0 + (pulse * 0.08),
-                          child: Acid3dIcon(info.iconAsset, size: 13.5),
+                          child: Acid3dIcon(
+                            info.iconAsset,
+                            size: compactIconH,
+                            width: compactIconW,
+                          ),
                         ),
                         const SizedBox(width: 4.5),
-                        Text(
-                          info.title,
-                          style: GoogleFonts.poppins(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.4,
-                            color: info.textColor,
+                        Flexible(
+                          fit: FlexFit.loose,
+                          child: Text(
+                            info.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.4,
+                              color: info.textColor,
+                            ),
                           ),
                         ),
                       ],

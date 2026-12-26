@@ -174,6 +174,12 @@ class UserTarghettaPill extends StatelessWidget {
     if (cleanId == 'tag_cofounder_ale04') {
       return FounderBadge(nickname: 'ale04', isLarge: !compact);
     }
+    if (cleanId == 'tag_cofounder_caterina') {
+      return FounderBadge(nickname: 'ca(senzatet)terina', isLarge: !compact);
+    }
+    if (cleanId == 'tag_cofounder_andrej') {
+      return FounderBadge(nickname: 'andrejkoymaschi', isLarge: !compact);
+    }
     if (cleanId == 'tag_vip_club') {
       return VipBadge(isLarge: !compact);
     }
@@ -481,6 +487,9 @@ class FantaStoreItemVisualPreview extends StatelessWidget {
                 child: Acid3dIcon(
                   item.iconAsset,
                   size: (size * 0.62).clamp(22.0, 38.0),
+                  width: item.iconAsset == AcidNightAssets.papponeBadge
+                      ? (size * 0.86).clamp(30.0, 54.0)
+                      : null,
                 ),
               ),
             ),
